@@ -230,7 +230,7 @@
         <button class="btn-pill active" id="btn-mode-desktop">Desktop</button>
         <button class="btn-pill" id="btn-mode-mobile">Mobile</button>
       </div>
-      <button id="btn-toggle-mic" class="btn-mic">MIC OFF</button>
+      <button id="btn-toggle-mic" class="btn-mic">ÁUDIO OFF</button>
       <button id="btn-toggle-drawer" class="btn-top active">AJUSTES</button>
     </div>
   </header>
@@ -382,7 +382,16 @@
     <details open>
       <summary>Processamento de Áudio</summary>
       <div class="section-body">
-        <div class="ctrl-row"><label>Dispositivo</label><select id="select-audio-input" style="max-width:58%;"></select></div>
+        <div class="ctrl-row"><label>Origem Áudio</label>
+          <select id="select-audio-source" style="max-width:58%;">
+            <option value="mic">Microfone / Entrada</option>
+            <option value="system">Áudio do Sistema (Tela/Aba)</option>
+          </select>
+        </div>
+        <div id="audio-mic-device-row" class="ctrl-row"><label>Dispositivo</label><select id="select-audio-input" style="max-width:58%;"></select></div>
+        <div id="audio-system-hint" style="display:none; font-size:10px; color:var(--text-muted); font-family:var(--font-mono); line-height:1.35;">
+          Ao ativar, selecione a Aba/Janela/Tela e marque "Compartilhar áudio".
+        </div>
         <div class="ctrl-row"><label>Sensibilidade</label><input type="range" id="p-audio-sens" min="0.5" max="8" step="0.25" value="4.0"><span class="ctrl-val" id="v-audio-sens">4.0</span></div>
         <div class="ctrl-row"><label>Ganho</label><input type="range" id="p-audio-gain" min="0.1" max="3" step="0.1" value="1.2"><span class="ctrl-val" id="v-audio-gain">1.2</span></div>
         <div class="ctrl-row"><label>Noise Gate</label><input type="range" id="p-noise-gate" min="0.0" max="0.25" step="0.01" value="0.04"><span class="ctrl-val" id="v-noise-gate">0.04</span></div>
@@ -596,7 +605,6 @@
       return clamp(y, -0.45, 0.45);
     }
 
-    // Parâmetros contínuos de cada anel sem descontinuidades de fase ou corte radial
     void ringChannelParams(float idx, float baseFreq, float ph, float react, out float rBase, out float phaseCh, out float freq1, out float freq2, out float weightAudio) {
       float aDrive = clamp(u_audio, 0.0, 1.0);
       float s1 = sin(idx * 12.9898 + 1.414) * 43758.5453;
@@ -619,12 +627,10 @@
       rBase = (0.13 + idx * 0.078) * (0.15 + 0.85 * aDrive) + bandMod * 0.068 * (0.72 + h1 * 0.85);
     }
 
-    // Avaliação puramente trigonométrica e contínua em dir=(cosA, sinA): zero costura/corte na linha horizontal
     float circleWaveRadiusDir(float cosA, float sinA, float idx, float rBase, float phaseCh, float freq1, float freq2, float weightAudio, float react, float amp) {
       float aDrive = clamp(u_audio, 0.0, 1.0);
       if (aDrive <= 0.0005 || weightAudio <= 0.0005) return 0.0;
 
-      // Usa combinações contínuas de cosA e sinA em vez de atan() para eliminar salto/corte horizontal
       float c1 = cosA, s1 = sinA;
       float c2 = c1 * cosA - s1 * sinA;
       float s2 = s1 * cosA + c1 * sinA;
@@ -1017,6 +1023,8 @@
     class AudioEngine {
       constructor() {
         this.ctx = null; this.analyser = null; this.gainNode = null; this.stream = null; this.source = null;
+        this.sourceMode = 'mic'; // 'mic' | 'system'
+        this.onStreamEnded = null;
         this.freqData = new Uint8Array(128);
         this.timeData = new Uint8Array(128);
         this.timeData.fill(128);
@@ -1026,15 +1034,58 @@
         this.envelope = 0.0; this.fuzzDrive = 0.0; this.energy = { bass: 0, mid: 0, treble: 0, total: 0 };
         this.wavePhase = 0.0; this.spinPhase = 0.0;
       }
-      async init(devId = null) {
+      async init(devId = null, mode = null) {
+        if (mode) this.sourceMode = mode;
         if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
         if (this.ctx.state === 'suspended') await this.ctx.resume();
-        if (this.stream) this.stream.getTracks().forEach(t => t.stop());
-        const constraints = { audio: devId ? { deviceId: { exact: devId } } : true, video: false };
-        try { this.stream = await navigator.mediaDevices.getUserMedia(constraints); }
-        catch(e) { this.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-        if (this.source) this.source.disconnect();
-        this.source = this.ctx.createMediaStreamSource(this.stream);
+        if (this.stream) {
+          this.stream.getTracks().forEach(t => { t.onended = null; t.stop(); });
+          this.stream = null;
+        }
+        if (this.source) {
+          try { this.source.disconnect(); } catch (e) {}
+          this.source = null;
+        }
+
+        if (this.sourceMode === 'system') {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+            throw new Error("Captura de áudio do sistema não suportada neste navegador.");
+          }
+          const displayStream = await navigator.mediaDevices.getDisplayMedia({
+            video: true,
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false
+            }
+          });
+          const audioTracks = displayStream.getAudioTracks();
+          if (!audioTracks || audioTracks.length === 0) {
+            displayStream.getTracks().forEach(t => t.stop());
+            throw new Error("Nenhuma faixa de áudio foi compartilhada. Marque 'Compartilhar áudio' na janela do navegador.");
+          }
+          // Para faixas de vídeo imediatamente para economizar recursos; mantém áudio ativo
+          displayStream.getVideoTracks().forEach(vt => vt.stop());
+          this.stream = new MediaStream(audioTracks);
+          audioTracks[0].onended = () => {
+            this.disconnect();
+            if (typeof this.onStreamEnded === 'function') this.onStreamEnded();
+          };
+          this.source = this.ctx.createMediaStreamSource(this.stream);
+        } else {
+          const constraints = { audio: devId ? { deviceId: { exact: devId } } : true, video: false };
+          try { this.stream = await navigator.mediaDevices.getUserMedia(constraints); }
+          catch(e) { this.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+          const aTracks = this.stream.getAudioTracks();
+          if (aTracks && aTracks[0]) {
+            aTracks[0].onended = () => {
+              this.disconnect();
+              if (typeof this.onStreamEnded === 'function') this.onStreamEnded();
+            };
+          }
+          this.source = this.ctx.createMediaStreamSource(this.stream);
+        }
+
         if (!this.gainNode) {
           this.gainNode = this.ctx.createGain(); this.analyser = this.ctx.createAnalyser();
           this.analyser.fftSize = 256; this.analyser.smoothingTimeConstant = this.smoothing;
@@ -1047,8 +1098,14 @@
         this.isReady = true; this.isMuted = false;
       }
       disconnect() {
-        if (this.stream) this.stream.getTracks().forEach(t => t.stop());
-        if (this.source) { this.source.disconnect(); this.source = null; }
+        if (this.stream) {
+          this.stream.getTracks().forEach(t => { t.onended = null; t.stop(); });
+          this.stream = null;
+        }
+        if (this.source) {
+          try { this.source.disconnect(); } catch (e) {}
+          this.source = null;
+        }
         this.isReady = false; this.isMuted = true;
         this.envelope = 0.0; this.fuzzDrive = 0.0;
         this.energy.total = 0.0; this.energy.bass = 0.0; this.energy.mid = 0.0; this.energy.treble = 0.0;
@@ -1063,7 +1120,7 @@
       }
       update(dt) {
         const safeDt = Math.min(dt, 0.05);
-        if (!this.isReady || this.isMuted) {
+        if (!this.isReady || this.isMuted || !this.analyser) {
           this.zeroAll();
           return;
         }
@@ -1815,7 +1872,7 @@
       exportPreset() {
         return {
           version: "v26", activeId: this.activeId, masterBrightness: this.masterBrightness,
-          audio: { sens: this.audio.sens, gain: this.audio.gain, gate: this.audio.gate, smoothing: this.audio.smoothing, bassAtt: this.audio.bassAtt },
+          audio: { sens: this.audio.sens, gain: this.audio.gain, gate: this.audio.gate, smoothing: this.audio.smoothing, bassAtt: this.audio.bassAtt, sourceMode: this.audio.sourceMode },
           surfaces: this.surfaces.map(s => this.serializeSurface(s))
         };
       }
@@ -1824,7 +1881,10 @@
         this.surfaces.forEach(s => { if (s.renderer) s.renderer.destroy(); if (s.dom) s.dom.remove(); });
         this.surfaces = []; d.surfaces.forEach(s => this.add(s)); this.setActive(d.activeId || this.surfaces[0].id);
         if (d.masterBrightness !== undefined) { this.masterBrightness = d.masterBrightness; window.dispatchEvent(new CustomEvent('brightness-sync')); }
-        if (d.audio) Object.assign(this.audio, d.audio);
+        if (d.audio) {
+          Object.assign(this.audio, d.audio);
+          if (d.audio.sourceMode) window.dispatchEvent(new CustomEvent('audio-source-sync'));
+        }
         this.save();
       }
     }
@@ -2254,6 +2314,47 @@
       });
 
       const btnMic = document.getElementById('btn-toggle-mic'), selIn = document.getElementById('select-audio-input');
+      const selAudioSrc = document.getElementById('select-audio-source'), micDevRow = document.getElementById('audio-mic-device-row'), sysHint = document.getElementById('audio-system-hint');
+
+      function updateAudioSourceUI() {
+        const isSys = audio.sourceMode === 'system';
+        selAudioSrc.value = audio.sourceMode;
+        micDevRow.style.display = isSys ? 'none' : 'flex';
+        sysHint.style.display = isSys ? 'block' : 'none';
+        if (audio.isReady && !audio.isMuted) {
+          btnMic.classList.add('active');
+          btnMic.innerText = isSys ? "SYS ON" : "MIC ON";
+        } else {
+          btnMic.classList.remove('active');
+          btnMic.innerText = "ÁUDIO OFF";
+        }
+      }
+
+      audio.onStreamEnded = () => {
+        updateAudioSourceUI();
+      };
+
+      window.addEventListener('audio-source-sync', () => {
+        updateAudioSourceUI();
+      });
+
+      selAudioSrc.addEventListener('change', async (e) => {
+        audio.sourceMode = e.target.value;
+        updateAudioSourceUI();
+        if (!audio.isMuted) {
+          try {
+            await audio.init(selIn.value, audio.sourceMode);
+            if (audio.sourceMode === 'mic') await listMics();
+            updateAudioSourceUI();
+          } catch (err) {
+            audio.disconnect();
+            updateAudioSourceUI();
+            document.getElementById('permission-modal-msg').innerText = err.message || "Falha ao capturar o áudio selecionado.";
+            document.getElementById('permission-modal').classList.add('active');
+          }
+        }
+      });
+
       document.getElementById('btn-close-modal').addEventListener('click', () => document.getElementById('permission-modal').classList.remove('active'));
       async function listMics() {
         try {
@@ -2263,14 +2364,24 @@
       }
       btnMic.addEventListener('click', async () => {
         if (audio.isMuted) {
-          try { await audio.init(selIn.value); await listMics(); btnMic.classList.add('active'); btnMic.innerText = "MIC ON"; }
-          catch(e) {
-            document.getElementById('permission-modal-msg').innerText = "Permita o microfone no navegador ou execute em HTTPS / localhost.";
+          try {
+            await audio.init(selIn.value, audio.sourceMode);
+            if (audio.sourceMode === 'mic') await listMics();
+            updateAudioSourceUI();
+          } catch(e) {
+            audio.disconnect();
+            updateAudioSourceUI();
+            document.getElementById('permission-modal-msg').innerText = e.message || (audio.sourceMode === 'system'
+              ? "Selecione uma aba/janela/tela e marque 'Compartilhar áudio' para usar o áudio do sistema."
+              : "Permita o microfone no navegador ou execute em HTTPS / localhost.");
             document.getElementById('permission-modal').classList.add('active');
           }
-        } else { audio.disconnect(); btnMic.classList.remove('active'); btnMic.innerText = "MIC OFF"; }
+        } else {
+          audio.disconnect();
+          updateAudioSourceUI();
+        }
       });
-      selIn.addEventListener('change', () => { if (!audio.isMuted) audio.init(selIn.value); });
+      selIn.addEventListener('change', () => { if (!audio.isMuted && audio.sourceMode === 'mic') audio.init(selIn.value, 'mic'); });
 
       const inCloudUser = document.getElementById('input-cloud-user'), inCloudPreset = document.getElementById('input-preset-name');
       const selCloud = document.getElementById('select-cloud-presets'), status = document.getElementById('cloud-status');
@@ -2327,6 +2438,7 @@
       document.getElementById('btn-fullscreen').addEventListener('click', () => { !document.fullscreenElement ? document.documentElement.requestFullscreen() : document.exitFullscreen(); });
       document.getElementById('btn-reset-all').addEventListener('click', () => { if (confirm("Resetar todas as áreas?")) manager.surfaces.forEach(s => manager.resetPins(s)); });
 
+      updateAudioSourceUI();
       syncUI();
     });
   </script>
