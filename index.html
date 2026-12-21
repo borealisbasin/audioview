@@ -165,6 +165,22 @@
       box-shadow: none !important;
     }
 
+    .hud-audio-top-box {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(0, 245, 212, 0.32);
+      background: linear-gradient(135deg, rgba(0, 245, 212, 0.11), rgba(123, 44, 255, 0.09));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .hud-audio-top-box summary {
+      padding: 2px 0 8px 0;
+      color: var(--accent-cyan);
+      letter-spacing: 0.06em;
+    }
+    .hud-audio-top-box summary:hover { background: transparent; }
+    .hud-audio-top-box .section-body {
+      padding: 4px 0 2px 0;
+      gap: 8px;
+    }
     .hud-glass-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 9px 14px; border-bottom: 1px solid var(--border);
@@ -258,6 +274,29 @@
   </header>
 
   <aside id="sidebar-drawer">
+    <!-- Áudio Global -->
+    <details open class="hud-audio-top-box">
+      <summary>Fonte &amp; Processamento de Áudio</summary>
+      <div class="section-body">
+        <div class="ctrl-row"><label>Origem Áudio</label>
+          <select id="select-audio-source" style="max-width:58%;">
+            <option value="mic">Microfone / Entrada</option>
+            <option value="system">Áudio do Sistema (Tela/Aba)</option>
+          </select>
+        </div>
+        <div id="audio-mic-device-row" class="ctrl-row"><label>Dispositivo</label><select id="select-audio-input" style="max-width:58%;"></select></div>
+        <div id="audio-system-hint" style="display:none; font-size:10px; color:var(--text-muted); font-family:var(--font-mono); line-height:1.35;">
+          Ao ativar, selecione a Aba/Janela/Tela e marque "Compartilhar áudio".
+        </div>
+        <div class="ctrl-row"><label>Sensibilidade</label><input type="range" id="p-audio-sens" min="0.5" max="8" step="0.25" value="4.0"><span class="ctrl-val" id="v-audio-sens">4.0</span></div>
+        <div class="ctrl-row"><label>Ganho</label><input type="range" id="p-audio-gain" min="0.1" max="3" step="0.1" value="1.2"><span class="ctrl-val" id="v-audio-gain">1.2</span></div>
+        <div class="ctrl-row"><label>Noise Gate</label><input type="range" id="p-noise-gate" min="0.0" max="0.25" step="0.01" value="0.04"><span class="ctrl-val" id="v-noise-gate">0.04</span></div>
+        <div class="ctrl-row"><label>Suavização</label><input type="range" id="p-audio-smooth" min="0" max="100" step="1" value="25"><span class="ctrl-val" id="v-audio-smooth">25%</span></div>
+        <div class="ctrl-row"><label>Atenuação Grave</label><input type="range" id="p-bass-att" min="0.1" max="1.6" step="0.05" value="0.75"><span class="ctrl-val" id="v-bass-att">0.75</span></div>
+        <canvas id="spectrum-canvas" width="320" height="40"></canvas>
+      </div>
+    </details>
+
     <div class="hud-glass-bar">
       <span>Transparência HUD</span>
       <div style="display:flex; align-items:center; gap:6px;">
@@ -424,28 +463,6 @@
       </div>
     </details>
 
-    <!-- Áudio Global -->
-    <details open>
-      <summary>Processamento de Áudio</summary>
-      <div class="section-body">
-        <div class="ctrl-row"><label>Origem Áudio</label>
-          <select id="select-audio-source" style="max-width:58%;">
-            <option value="mic">Microfone / Entrada</option>
-            <option value="system">Áudio do Sistema (Tela/Aba)</option>
-          </select>
-        </div>
-        <div id="audio-mic-device-row" class="ctrl-row"><label>Dispositivo</label><select id="select-audio-input" style="max-width:58%;"></select></div>
-        <div id="audio-system-hint" style="display:none; font-size:10px; color:var(--text-muted); font-family:var(--font-mono); line-height:1.35;">
-          Ao ativar, selecione a Aba/Janela/Tela e marque "Compartilhar áudio".
-        </div>
-        <div class="ctrl-row"><label>Sensibilidade</label><input type="range" id="p-audio-sens" min="0.5" max="8" step="0.25" value="4.0"><span class="ctrl-val" id="v-audio-sens">4.0</span></div>
-        <div class="ctrl-row"><label>Ganho</label><input type="range" id="p-audio-gain" min="0.1" max="3" step="0.1" value="1.2"><span class="ctrl-val" id="v-audio-gain">1.2</span></div>
-        <div class="ctrl-row"><label>Noise Gate</label><input type="range" id="p-noise-gate" min="0.0" max="0.25" step="0.01" value="0.04"><span class="ctrl-val" id="v-noise-gate">0.04</span></div>
-        <div class="ctrl-row"><label>Suavização</label><input type="range" id="p-audio-smooth" min="0" max="100" step="1" value="25"><span class="ctrl-val" id="v-audio-smooth">25%</span></div>
-        <div class="ctrl-row"><label>Atenuação Grave</label><input type="range" id="p-bass-att" min="0.1" max="1.6" step="0.05" value="0.75"><span class="ctrl-val" id="v-bass-att">0.75</span></div>
-        <canvas id="spectrum-canvas" width="320" height="40"></canvas>
-      </div>
-    </details>
 
     <!-- Shader Dot Grid -->
     <div id="container-style-1">
@@ -682,21 +699,29 @@
     }
 
     float neonHeight(vec2 p, float t, float react, float warpAmt) {
-      float bassW = softSat(u_bass * react, 1.35);
-      float midW = softSat(u_mid * react, 1.35);
-      float trebW = softSat((u_treb + u_fuzz) * react, 1.35);
+      // Graves: ondas amplas e profundas (swells)
+      float bassW = softSat(u_bass * react * 1.45, 1.50);
+      // Médios: turbulência / redemoinhos intermediários
+      float midW = softSat(u_mid * react * 1.55, 1.55);
+      // Agudos: marolas finas e cáusticas na superfície
+      float trebW = softSat((u_treb + u_fuzz) * react * 1.65, 1.65);
+
+      float swell = sin(p.x * 0.9 + t * 0.55) * cos(p.y * 0.85 - t * 0.42) * (0.28 + bassW * 0.45);
 
       vec2 q = vec2(
-        fbm(p + vec2(0.0, 0.0) + vec2(t * 0.22, -t * 0.19)),
-        fbm(p + vec2(5.2, 1.3) + vec2(-t * 0.18, t * 0.25))
+        fbm(p * 0.85 + vec2(t * 0.24, -t * 0.20) + swell * 0.45),
+        fbm(p * 0.85 + vec2(5.2, 1.3) + vec2(-t * 0.21, t * 0.26) - swell * 0.35)
       );
 
       vec2 r = vec2(
-        fbm(p + warpAmt * (1.2 + bassW * 0.55) * q + vec2(1.7, 9.2) + vec2(t * 0.31, t * 0.14)),
-        fbm(p + warpAmt * (1.2 + midW * 0.60) * q + vec2(8.3, 2.8) + vec2(-t * 0.27, t * 0.21))
+        fbm(p * 1.15 + warpAmt * (0.95 + bassW * 0.75) * q + vec2(1.7, 9.2) + vec2(t * 0.30, t * 0.16)),
+        fbm(p * 1.15 + warpAmt * (0.95 + midW * 0.85) * q + vec2(8.3, 2.8) + vec2(-t * 0.28, t * 0.22))
       );
 
-      return fbm(p + warpAmt * (1.1 + trebW * 0.45) * r);
+      float baseH = fbm(p * 1.05 + warpAmt * (0.85 + midW * 0.55) * r + swell * 0.22);
+      // Ondulação fina controlada pelos agudos
+      float ripples = fbm(p * 2.8 + r * 1.6 + vec2(-t * 0.48, t * 0.42)) * (0.12 + trebW * 0.24);
+      return baseH * 0.84 + ripples;
     }
 
     vec3 renderStyle3(vec2 uv) {
@@ -708,52 +733,61 @@
       float specGain = clamp(u_neonSpec, 0.2, 2.5);
       float masterB = clamp(u_masterBright, 0.2, 2.5);
 
-      float t = u_waveP * 0.42 * speed + u_spinP * 0.20 * speed;
+      float bassE = softSat(u_bass * react * 1.4, 1.45);
+      float midE  = softSat(u_mid  * react * 1.5, 1.45);
+      float trebE = softSat((u_treb + u_fuzz) * react * 1.6, 1.45);
+
+      float t = (u_waveP * 0.38 + u_spinP * 0.18) * speed;
       vec2 p = uv * scale;
 
-      float ang = 0.25 * sin(t * 0.35) + u_spinP * 0.18 * speed;
+      float ang = 0.20 * sin(t * 0.32) + u_spinP * 0.16 * speed;
       mat2 rot = mat2(cos(ang), -sin(ang), sin(ang), cos(ang));
       p = rot * p;
 
       float h = neonHeight(p, t, react, warpAmt);
 
-      float eps = 0.025;
+      // Normais suaves para aspecto realista de água
+      float eps = 0.020;
       float hx = neonHeight(p + vec2(eps, 0.0), t, react, warpAmt);
       float hy = neonHeight(p + vec2(0.0, eps), t, react, warpAmt);
-      vec3 N = normalize(vec3((h - hx) / eps, (h - hy) / eps, 0.35));
+      vec3 N = normalize(vec3((h - hx) / eps, (h - hy) / eps, 0.48));
 
       vec3 V = vec3(0.0, 0.0, 1.0);
-      vec3 L1 = normalize(vec3(cos(t * 0.5), sin(t * 0.4), 0.72));
-      vec3 L2 = normalize(vec3(-sin(t * 0.35), cos(t * 0.6), 0.55));
+      vec3 L1 = normalize(vec3(cos(t * 0.45), sin(t * 0.38), 0.78));
+      vec3 L2 = normalize(vec3(-sin(t * 0.32), cos(t * 0.52), 0.62));
       vec3 H1 = normalize(L1 + V);
       vec3 H2 = normalize(L2 + V);
 
       float diff1 = max(dot(N, L1), 0.0);
       float diff2 = max(dot(N, L2), 0.0);
-      float spec1 = pow(max(dot(N, H1), 0.0), 42.0);
-      float spec2 = pow(max(dot(N, H2), 0.0), 28.0);
-      float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+      float spec1 = pow(max(dot(N, H1), 0.0), 64.0);
+      float spec2 = pow(max(dot(N, H2), 0.0), 40.0);
+      float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.6);
 
-      float vein = pow(smoothstep(0.42, 0.88, abs(sin((h * 8.5 + t * 0.6) * 3.14159))), 2.2);
-      float ridge = smoothstep(0.50, 0.92, h);
+      // Cáusticas nítidas (estilo luz refratada em água)
+      float caust = pow(smoothstep(0.38, 0.92, abs(sin((h * 9.5 + (hx - hy) * 1.4 + t * 0.55) * 3.14159))), 3.2);
+      float depth = smoothstep(0.12, 0.88, h);
 
-      float bassE = softSat(u_bass * react, 1.35);
-      float midE = softSat(u_mid * react, 1.35);
-      float trebE = softSat((u_treb + u_fuzz) * react, 1.35);
+      // Fundo aquático profundo (evita branco estourado)
+      vec3 deepWater = u_neonCol3 * 0.08 + vec3(0.01, 0.02, 0.04);
+      vec3 midWater = mix(u_neonCol1, u_neonCol3, smoothstep(0.20, 0.75, depth));
+      vec3 crestWater = mix(midWater, u_neonCol2, smoothstep(0.45, 0.92, h + 0.16 * sin(p.x * 1.2 - p.y * 1.1 + t)));
 
-      vec3 baseCol = mix(u_neonCol3 * 0.14, u_neonCol1, smoothstep(0.18, 0.68, h));
-      baseCol = mix(baseCol, u_neonCol2, smoothstep(0.48, 0.90, h + 0.18 * sin(p.x * 1.4 - p.y * 1.2 + t)));
+      vec3 col = mix(deepWater, crestWater, depth) * (0.24 + 0.52 * diff1 + 0.34 * diff2);
+      // Cáusticas reagem aos agudos e médios
+      col += mix(u_neonCol1, u_neonCol2, 0.5 + 0.5 * sin(t * 0.8 + h * 4.5)) * caust * (0.28 + midE * 0.45 + trebE * 0.52);
+      // Reflexos especulares realistas na crista das ondas
+      col += (u_neonCol1 * spec1 * 1.15 + u_neonCol2 * spec2 * 0.90) * specGain * (0.30 + trebE * 0.85);
+      // Brilho Fresnel suave nas bordas das ondas (graves + médios)
+      col += mix(u_neonCol1, u_neonCol3, 0.45) * fresnel * (0.35 + bassE * 0.45 + midE * 0.35) * specGain;
 
-      vec3 col = baseCol * (0.28 + 0.55 * diff1 + 0.42 * diff2) * (0.45 + 0.95 * ridge);
-      col += mix(u_neonCol1, u_neonCol2, 0.5 + 0.5 * sin(t + h * 4.0)) * vein * (0.55 + bassE * 0.95);
-      col += (u_neonCol1 * spec1 * 1.45 + u_neonCol2 * spec2 * 1.15) * specGain * (0.45 + trebE * 1.1);
-      col += mix(u_neonCol1, u_neonCol3, 0.5) * fresnel * (0.75 + midE * 0.85) * specGain;
+      float vig = smoothstep(2.0, 0.22, length(uv));
+      float audioLift = 0.22 + 0.78 * aDrive;
+      col *= vig * audioLift * (masterB * 0.78);
 
-      float vig = smoothstep(1.95, 0.25, length(uv));
-      float audioLift = 0.08 + 0.92 * aDrive;
-      col *= vig * audioLift * masterB * 1.15;
-
-      return acesToneMap(col);
+      // Tone mapping suave preservando saturação psicodélica sem estourar
+      col = acesToneMap(col * 0.95);
+      return col;
     }
 
     vec3 opticalPrismPalette(float t, vec3 userCol) {
@@ -776,96 +810,117 @@
 
     vec3 renderStyle1(vec2 uv){
       float aDrive = clamp(u_audio, 0.0, 1.0);
-      float react = max(0.05, u_colorReact);
-      float bassMod = softSat(u_bass * react, 1.25);
-      float midMod  = softSat(u_mid  * react, 1.25);
-      float trebMod = softSat((u_treb + u_fuzz) * react, 1.25);
+      float react = max(0.10, u_colorReact);
+      float bassMod = softSat(u_bass * react * 1.55, 1.65);
+      float midMod  = softSat(u_mid  * react * 1.55, 1.65);
+      float trebMod = softSat((u_treb + u_fuzz) * react * 1.65, 1.75);
+      float peakForce = clamp(max(bassMod, max(midMod, trebMod)) * 0.85 + u_audio * 0.45, 0.0, 1.6);
+
+      float maxScaleNorm = clamp(u_maxScale / 2.5, 0.35, 2.2);
+      float waveModNorm  = clamp(u_waveMod / 1.8, 0.0, 2.4);
 
       vec2 pRaw = uv / max(u_zoom, 0.25);
-      pRaw /= max(0.55, 1.0 + bassMod * 0.12);
+      // Graves fazem toda a projeção respirar com força
+      pRaw /= max(0.45, 1.0 + bassMod * 0.22 * maxScaleNorm);
 
       float r = length(pRaw);
       float theta = atan(pRaw.y, pRaw.x);
-      float t = u_waveP * 0.24;
+      float t = u_waveP * 0.30;
 
-      // Rotação suave e leve torção espiral
-      theta += u_spinP * 0.14 + r * (u_twist + u_fuzz * 0.08);
+      // Espiral em 'catraca': a bateria/graves embalam a direção e o torque da rotação
+      float ratchetImpulse = sin(u_waveP * 0.85) * (0.25 + bassMod * 0.65) + cos(u_spinP * 0.70) * midMod * 0.45;
+      float ratchetTwist = (u_twist * 1.65 + u_fuzz * 0.25 + ratchetImpulse * 0.45) * (0.65 + 0.55 * smoothstep(0.0, 1.2, r));
+      float thetaSpin = theta + u_spinP * (0.18 + midMod * 0.14) + ratchetImpulse * 0.22;
+      float thetaSpiral = thetaSpin + r * ratchetTwist;
 
-      // Dobra caleidoscópica simétrica (padrão 8 segmentos como no vídeo de referência)
       float segs = max(3.0, floor(u_segments + 0.5));
-      float aFold = theta;
+      float aFold = thetaSpiral;
       if (u_kaleidoEnable) {
         float seg = TAU / segs;
-        aFold = abs(mod(theta, seg) - seg * 0.5);
+        aFold = abs(mod(thetaSpiral, seg) - seg * 0.5);
       }
-      // Normalizado dentro de cada pétala [0..1]
+      float aFoldMandala = thetaSpin;
+      if (u_kaleidoEnable) {
+        float segM = TAU / (segs * 1.0);
+        aFoldMandala = abs(mod(thetaSpin - u_spinP * 0.28, segM) - segM * 0.5);
+      }
       float petalPhase = (aFold / (TAU / segs)) * 2.0;
 
-      // Base de cor em transição temporal fiel ao vídeo (lima/ciano -> azul/violeta/magenta -> ouro/âmbar)
-      float cycle = t * 0.10 + u_mid * 0.08;
+      float cycle = t * 0.13 + midMod * 0.12 + bassMod * 0.05;
       vec3 colCore  = opticalPrismPalette(cycle + 0.02, u_dotColor);
-      vec3 colInner = opticalPrismPalette(cycle + 0.42, u_dotColor);
+      vec3 colInner = opticalPrismPalette(cycle + 0.38, u_dotColor);
       vec3 colMid   = opticalPrismPalette(cycle + 0.18, u_dotColor);
-      vec3 colOuter = opticalPrismPalette(cycle + 0.28, u_dotColor);
+      vec3 colOuter = opticalPrismPalette(cycle + 0.56, u_dotColor);
+      vec3 colRay   = opticalPrismPalette(cycle + 0.78, u_dotColor);
 
-      // Fundo preto profundo (zero névoa branca)
       vec3 col = vec3(0.0);
 
-      // 1) NÚCLEO: Estrela / Flor de lótus afiada com raios brilhantes e vãos escuros
-      float rayWave = abs(cos(aFold * segs * 1.0 + sin(r * 10.0 - t * 1.6) * 0.18));
-      float raySharp = pow(rayWave, 3.8);
-      float coreMask = smoothstep(0.32 + bassMod * 0.03, 0.04, r);
-      float coreCenter = exp(-r * 14.0);
-      float corePetals = raySharp * exp(-r * 4.8) * (0.85 + 0.35 * sin(r * 24.0 - t * 3.0));
-      col += colCore * corePetals * (0.95 + bassMod * 0.55);
-      col += mix(colCore, vec3(1.0, 0.98, 0.85), 0.55) * coreCenter * (0.75 + bassMod * 0.35);
+      // 1) MANDALA CENTRAL RICA (múltiplas camadas contra-rotativas para quebrar o centro uniforme)
+      float corePulseR = 0.08 + 0.045 * sin(t * 2.4) + bassMod * 0.075;
+      float starA = pow(max(0.0, cos(aFold * segs + sin(r * 16.0 - t * 2.8) * (0.35 + midMod * 0.55))), 4.0);
+      float starB = pow(max(0.0, cos(aFoldMandala * segs * 2.0 - r * 14.0 + t * 2.1)), 5.0);
+      float mandalaPetal = (starA * 0.65 + starB * 0.85) * exp(-r * 3.4);
+      float coreRing1 = exp(-pow(r - corePulseR, 2.0) * 340.0) * (0.70 + bassMod * 0.90);
+      float coreRing2 = exp(-pow(r - (corePulseR * 1.85 + 0.02 * sin(aFold * segs * 2.0)), 2.0) * 260.0) * (0.55 + midMod * 0.85);
+      float coreCenter = exp(-r * (14.0 - bassMod * 4.5)) * (0.65 + bassMod * 0.75);
+      col += colCore * (mandalaPetal * (0.90 + bassMod * 0.55) + coreRing1 * 0.85 + coreRing2 * 0.70);
+      col += mix(colCore, vec3(1.0, 0.97, 0.88), 0.52) * coreCenter;
 
-      // 2) ANEL INTERNO: Pétalas / gotas saturadas contrastantes ao redor do núcleo (ex: rosa/âmbar/roxo)
-      float innerRingR = 0.22 + 0.025 * sin(aFold * segs * 2.0 + t * 2.0);
+      // 2) ANEL INTERNO DE PÉTALAS / CATRACA: formas saturadas preenchendo bem ao redor da mandala
+      float innerRingR = 0.24 + 0.045 * waveModNorm * sin(aFold * segs * 2.0 + t * 2.6 + bassMod * 1.2);
       float innerDist = abs(r - innerRingR);
-      float innerDots = pow(max(0.0, 0.5 + 0.5 * cos(aFold * segs * 2.0 - t * 1.4)), 4.5);
-      float innerGlow = exp(-innerDist * innerDist * 280.0) * (0.28 + innerDots * 1.15);
-      col += colInner * innerGlow * (0.85 + midMod * 0.55);
+      float innerDots = pow(max(0.0, 0.5 + 0.5 * cos(aFold * segs * 2.0 - t * 2.0 + r * 8.0)), 3.2);
+      float innerGlow = exp(-innerDist * innerDist * 190.0) * (0.38 + innerDots * 1.25);
+      col += colInner * innerGlow * (0.85 + midMod * 0.65);
 
-      // 3) ANEL MÉDIO: Arcos e contas/pontos brilhantes facetados em grade polar
-      float density = 0.24 / max(u_spacing, 0.12);
-      vec2 gridMid = vec2(petalPhase * 3.2 * density, (r - 0.26) * 14.0 * density - t * (0.9 + bassMod * 0.5));
+      // 3) RAIOS DISPARADOS DO CENTRO ATÉ AS BORDAS/CANTOS (escalam alcance e força com o pico de áudio)
+      float rayCount = segs * 2.0;
+      float rayAngle = mod(thetaSpiral + TAU, TAU / rayCount) - (TAU / rayCount) * 0.5;
+      float rayWidth = mix(0.018, 0.055, clamp(peakForce * 0.65, 0.0, 1.0));
+      float rayBeam = exp(-abs(rayAngle) / max(0.008, rayWidth));
+      // Ondas de disparo saindo do centro para o final da projeção
+      float shootReach = mix(0.45, 2.35, clamp(peakForce * 0.78, 0.0, 1.0));
+      float shootWave1 = pow(max(0.0, sin(r * 10.0 - t * (4.8 + bassMod * 4.5) + aFold * 2.0)), 4.0);
+      float shootWave2 = pow(max(0.0, cos(r * 16.0 - t * (6.2 + trebMod * 5.0) - aFold * 4.0)), 5.0);
+      float rayMask = smoothstep(0.04, 0.16, r) * smoothstep(shootReach + 0.45, 0.15, r);
+      float rayIntensity = rayBeam * (0.28 + shootWave1 * 0.85 + shootWave2 * 0.65) * rayMask * (0.35 + peakForce * 1.15);
+      col += colRay * rayIntensity;
+
+      // 4) ANEL MÉDIO: Arcos e contas/pontos brilhantes facetados em grade polar mais cheia
+      float density = 0.28 / max(u_spacing, 0.12);
+      vec2 gridMid = vec2(petalPhase * 3.8 * density, (r - 0.18) * 14.5 * density - t * (1.15 + bassMod * 0.85));
       vec2 gvMid = fract(gridMid) - 0.5;
       vec2 idMid = floor(gridMid);
       float dMid = length(gvMid);
       float rndMid = hash21(idMid);
-      float waveMid = 0.5 + 0.5 * sin(r * 12.0 - t * 2.6 + rndMid * TAU);
-      float radMid = clamp(u_dotSize * 12.0 * (0.09 + 0.14 * waveMid * (0.45 + 0.55 * aDrive)), 0.035, 0.28);
-      float beadMid = smoothstep(radMid, radMid * 0.18, dMid);
-      float glintMid = exp(-dMid * dMid * 36.0) * (0.45 + trebMod * 0.85);
-      float midBand = smoothstep(0.14, 0.26, r) * smoothstep(0.68, 0.34, r);
-      col += mix(colMid, colOuter, smoothstep(0.25, 0.55, r)) * (beadMid * 0.95 + glintMid * 0.65) * midBand * (0.75 + midMod * 0.45);
+      float waveMid = 0.5 + 0.5 * sin(r * 11.0 - t * 2.9 + rndMid * TAU);
+      float radMid = clamp(u_dotSize * 15.5 * maxScaleNorm * (0.10 + 0.16 * waveMid * (0.45 + 0.55 * aDrive)), 0.035, 0.34);
+      float beadMid = smoothstep(radMid, radMid * 0.16, dMid);
+      float glintMid = exp(-dMid * dMid * 28.0) * (0.48 + trebMod * 0.95);
+      float midBand = smoothstep(0.08, 0.22, r) * smoothstep(1.15, 0.40, r);
+      col += mix(colMid, colOuter, smoothstep(0.22, 0.78, r)) * (beadMid * 1.0 + glintMid * 0.72) * midBand * (0.78 + midMod * 0.55);
 
-      // Arcos ondulados sutis de pétalas concêntricas (efeito espelho do caleidoscópio)
       if (u_concentricEnable) {
-        float rs = max(0.5, u_ringScale) * 2.4;
-        float arcWave = sin(r * rs - t * 1.8 + cos(aFold * segs) * 0.85);
-        float arcLine = pow(max(0.0, arcWave), 9.0) * smoothstep(0.16, 0.28, r) * smoothstep(0.75, 0.32, r);
-        col += colMid * arcLine * (0.35 + midMod * 0.30);
+        float rs = max(0.5, u_ringScale) * 2.6;
+        float arcWave = sin(r * rs - t * (2.2 + bassMod * 1.8) + cos(aFold * segs) * (0.85 + 0.45 * waveModNorm));
+        float arcLine = pow(max(0.0, arcWave), 6.5) * smoothstep(0.10, 0.24, r) * smoothstep(1.85, 0.35, r);
+        col += colMid * arcLine * (0.42 + midMod * 0.45);
       }
 
-      // 4) PERIFERIA: Fundo escuro com pontos/riscos esparsos irradiando para fora (como tubo óptico)
-      vec2 gridOut = vec2(petalPhase * 4.5 * density, log(max(r, 0.05)) * 7.5 * density - t * 0.65);
+      // 5) PERIFERIA / CANTOS: Espirais e rastros luminosos indo até o fim da tela (melhor preenchimento)
+      vec2 gridOut = vec2(petalPhase * 5.2 * density, log(max(r, 0.05)) * 8.2 * density - t * (0.95 + bassMod * 0.90));
       vec2 gvOut = fract(gridOut) - 0.5;
-      // Estica levemente no sentido radial para lembrar reflexo no espelho do caleidoscópio
-      vec2 gvStretch = vec2(gvOut.x * 1.75, gvOut.y * 0.72);
+      vec2 gvStretch = vec2(gvOut.x * 2.05, gvOut.y * 0.46);
       float dOut = length(gvStretch);
-      float idMask = step(0.42, hash21(floor(gridOut) + vec2(3.7, 9.1)));
-      float outerDot = exp(-dOut * dOut * 42.0) * idMask;
-      float outerBand = smoothstep(0.42, 0.62, r) * smoothstep(1.35, 0.70, r);
-      col += colOuter * outerDot * outerBand * (0.65 + trebMod * 0.55);
+      float idMask = step(0.16, hash21(floor(gridOut) + vec2(3.7, 9.1)));
+      float outerStreak = exp(-dOut * dOut * 28.0) * idMask;
+      float outerBand = smoothstep(0.30, 0.55, r) * smoothstep(2.20, 0.85, r);
+      col += mix(colOuter, colRay, 0.45) * outerStreak * outerBand * (0.78 + peakForce * 0.85);
 
-      // Controle de brilho e sensibilidade seguro (sem estourar para branco)
       float audioLift = 0.28 + 0.72 * aDrive;
       float dotGain = clamp(u_dotBright, 0.15, 2.5) * clamp(u_masterBright, 0.15, 2.0) * audioLift;
       col *= dotGain * 0.92;
 
-      // Tone mapping exponencial para preservar cores saturadas e evitar branco chapado
       col = 1.0 - exp(-col * 1.25);
       return col;
     }
@@ -874,23 +929,30 @@
       float aDrive = clamp(u_audio, 0.0, 1.0);
       if (aDrive <= 0.0005) return 0.0;
       float clampedX = clamp(xNorm, 0.0, 1.0);
+      // Amostra tanto o espectro FFT (r) quanto a forma de onda no tempo (g)
       vec4 aud = texture2D(u_audioTex, vec2(clampedX, 0.5));
       float sampleWave = ((aud.g - 0.5) * 2.0) * aDrive;
       float sampleSpec = aud.r * aDrive;
 
-      float e = softSat(u_audio * react, 1.55);
-      float b = softSat(u_bass * react, 1.45);
-      float m = softSat(u_mid * react, 1.45);
-      float t = softSat((u_treb + u_fuzz) * react, 1.45);
+      float e = softSat(u_audio * react * 1.15, 1.65);
+      float b = softSat(u_bass * react * 1.25, 1.55);
+      float m = softSat(u_mid * react * 1.25, 1.55);
+      float t = softSat((u_treb + u_fuzz) * react * 1.35, 1.60);
+
+      // Pesos por banda ao longo do eixo X (graves à esquerda, médios ao centro, agudos à direita)
+      float wBass = smoothstep(0.55, 0.02, clampedX);
+      float wMid  = exp(-pow((clampedX - 0.48) * 3.2, 2.0));
+      float wTreb = smoothstep(0.45, 0.98, clampedX);
 
       float win = sin(clampedX * 3.14159265);
-      float w1 = sin(clampedX * TAU * freq + ph + laneOffset) * (0.12 + b * 0.34);
-      float w2 = cos(clampedX * TAU * (freq * 1.85) - ph * 1.25 + laneOffset * 1.7) * (0.06 + m * 0.25);
-      float w3 = sin(clampedX * TAU * (freq * 3.4) + ph * 2.1) * (0.03 + t * 0.18);
+      float w1 = sin(clampedX * TAU * freq + ph + laneOffset) * (0.10 + b * (0.30 + wBass * 0.25));
+      float w2 = cos(clampedX * TAU * (freq * 2.15) - ph * 1.35 + laneOffset * 1.7) * (0.06 + m * (0.24 + wMid * 0.22));
+      float w3 = sin(clampedX * TAU * (freq * 4.20) + ph * 2.4 + laneOffset * 0.9) * (0.03 + t * (0.18 + wTreb * 0.20));
 
-      float live = sampleWave * (0.15 + e * 0.45) + (sampleSpec - 0.15) * 0.08 * b;
-      float y = (live + (w1 + w2 + w3) * (0.25 + e * 0.90)) * win * softSat(amp, 2.15) * 0.44 * aDrive;
-      return clamp(y, -0.45, 0.45);
+      float specKick = (sampleSpec - 0.12) * (0.16 + 0.22 * (wBass * b + wMid * m + wTreb * t));
+      float live = sampleWave * (0.22 + e * 0.52) + specKick;
+      float y = (live + (w1 + w2 + w3) * (0.28 + e * 0.92)) * win * softSat(amp, 2.25) * 0.46 * aDrive;
+      return clamp(y, -0.46, 0.46);
     }
 
     void ringChannelParams(float idx, float baseFreq, float ph, float react, out float rBase, out float phaseCh, out float freq1, out float freq2, out float weightAudio) {
@@ -1124,99 +1186,114 @@
     }
 
     vec3 kdModeDotGrid(float r, float a, float t, float n) {
+      float bass = softSat(u_bass * 1.85, 1.8);
+      float mid  = softSat(u_mid  * 1.85, 1.8);
+      float treb = softSat((u_treb + u_fuzz) * 1.95, 1.9);
       float logR = log(max(r, 0.004));
-      float twistedA = a + u_kdTwist * logR * 0.35 + sin(logR * 2.2 - t * 0.6) * 0.12;
-      float radialPhase = logR * u_kdDensity * 0.85 - t * 1.1;
+      float twistedA = a + (u_kdTwist + mid * 0.95) * logR * 0.40 + sin(logR * (2.2 + bass * 2.4) - t * (0.8 + bass * 0.9)) * (0.14 + mid * 0.22);
+      float radialPhase = logR * (u_kdDensity * (0.85 + bass * 0.28)) - t * (1.1 + bass * 0.95);
       float angWave1 = 0.5 + 0.5 * cos(twistedA * n);
       float radWave1 = 0.5 + 0.5 * cos(radialPhase * TAU);
       float dotField1 = angWave1 * radWave1;
       float angWave2 = 0.5 + 0.5 * cos((twistedA + 3.14159265 / n) * n);
       float radWave2 = 0.5 + 0.5 * cos((radialPhase + 0.5) * TAU);
       float dotField2 = angWave2 * radWave2;
-      float sharpness = mix(12.0, 2.0, clamp(u_kdDotSize / 2.8, 0.0, 1.0));
+      float sharpness = mix(12.0, 1.8, clamp((u_kdDotSize + bass * 0.45) / 2.8, 0.0, 1.0));
       float dots1 = pow(max(dotField1, 0.0), sharpness);
-      float dots2 = pow(max(dotField2, 0.0), sharpness * 1.15) * 0.78;
-      float trail = pow(max(angWave1, 0.0), 3.2) * (0.25 + 0.75 * (0.5 + 0.5 * sin(logR * 3.5 - t * 1.3)));
-      float sparkle = u_treb * 0.85 * pow(max(dotField1, 0.0), sharpness * 0.65);
-      float energy = (dots1 + dots2) * (1.25 + u_bass * 0.65) + trail * 0.28 + sparkle;
-      float colT = logR * 0.26 - t * 0.08 + 0.2 * cos(twistedA * n * 0.5);
+      float dots2 = pow(max(dotField2, 0.0), sharpness * 1.1) * (0.78 + mid * 0.45);
+      float trail = pow(max(angWave1, 0.0), 3.0) * (0.28 + 0.72 * (0.5 + 0.5 * sin(logR * 3.8 - t * (1.5 + bass * 1.4))));
+      float sparkle = treb * 1.35 * pow(max(dotField1, 0.0), max(1.0, sharpness * 0.55));
+      float burstRing = exp(-pow(r - fract(t * 0.45) * 2.2, 2.0) * 18.0) * bass * 0.85;
+      float energy = (dots1 + dots2) * (1.15 + bass * 1.15) + trail * (0.28 + mid * 0.45) + sparkle + burstRing;
+      float colT = logR * 0.28 - t * 0.10 + 0.25 * cos(twistedA * n * 0.5) + mid * 0.15;
       vec3 col = kdGetPalette(colT) * energy;
-      float core = pow(max(dots1, dots2), 2.5);
-      col += vec3(1.0, 0.92, 0.78) * core * (0.75 + u_mid * 0.65);
+      float core = pow(max(dots1, dots2), 2.2);
+      col += vec3(1.0, 0.92, 0.78) * core * (0.75 + mid * 0.85 + treb * 0.55);
       return col;
     }
 
     vec3 kdModeFireMandala(float r, float a, float t, float n) {
+      float bass = softSat(u_bass * 1.85, 1.8);
+      float mid  = softSat(u_mid  * 1.85, 1.8);
+      float treb = softSat((u_treb + u_fuzz) * 1.95, 1.9);
       float logR = log(max(r, 0.004));
-      float twistedA = a + u_kdTwist * r * 0.35;
-      vec2 harmonic = vec2(cos(twistedA * n), sin(twistedA * n)) * (0.85 + r * 0.65);
-      vec2 p = vec2(logR * (u_kdDensity * 0.28) - t * 0.45, 0.0) + harmonic;
-      float w1 = fbm(p * 1.35 + vec2(t * 0.10, -t * 0.08));
-      float w2 = fbm(p * 2.15 + w1 * (1.55 + u_mid * 0.5));
-      float w3 = fbm(p * 3.10 - vec2(w2 * 1.1, t * 0.14));
+      float twistedA = a + (u_kdTwist + mid * 0.75) * r * 0.42;
+      vec2 harmonic = vec2(cos(twistedA * n), sin(twistedA * n)) * (0.85 + r * (0.65 + bass * 0.45));
+      vec2 p = vec2(logR * (u_kdDensity * 0.28) - t * (0.55 + bass * 0.55), 0.0) + harmonic;
+      float w1 = fbm(p * 1.35 + vec2(t * 0.14, -t * 0.10));
+      float w2 = fbm(p * 2.15 + w1 * (1.55 + mid * 1.15));
+      float w3 = fbm(p * 3.10 - vec2(w2 * 1.25, t * (0.18 + treb * 0.25)));
       float ridge1 = 1.0 - abs(w2 * 2.0 - 1.0);
       float ridge2 = 1.0 - abs(w3 * 2.0 - 1.0);
-      float thickness = mix(0.20, 0.92, clamp(u_kdDotSize / 2.6, 0.0, 1.0));
-      float veins1 = pow(max(ridge1, 0.0), mix(15.0, 3.0, thickness));
-      float veins2 = pow(max(ridge2, 0.0), mix(18.0, 4.2, thickness)) * 0.72;
-      float petal = pow(max(0.5 + 0.5 * cos(twistedA * n + sin(logR * 2.8 - t * 0.55) * 0.5), 0.0), 1.6);
-      float pulse = 0.45 + 0.55 * cos(logR * 4.5 - t * 0.85);
-      float intensity = (veins1 + veins2) * (0.5 + petal) * (0.6 + 0.6 * pulse);
-      intensity *= (1.15 + u_bass * 0.75 + u_mid * 0.35);
-      vec3 col = kdGetPalette(w2 * 0.68 + logR * 0.16 - t * 0.05) * intensity;
-      col += vec3(1.0, 0.90, 0.62) * pow(max(veins1, 0.0), 2.3) * (0.55 + u_treb * 0.65);
-      col += kdGetPalette(0.25 - t * 0.04) * exp(-r * 3.4) * (0.45 + u_bass * 0.65);
+      float thickness = mix(0.20, 0.95, clamp((u_kdDotSize + bass * 0.55) / 2.6, 0.0, 1.0));
+      float veins1 = pow(max(ridge1, 0.0), mix(14.0, 2.6, thickness));
+      float veins2 = pow(max(ridge2, 0.0), mix(17.0, 3.8, thickness)) * (0.72 + mid * 0.45);
+      float petal = pow(max(0.5 + 0.5 * cos(twistedA * n + sin(logR * 2.8 - t * (0.65 + bass * 0.65)) * (0.5 + mid * 0.45)), 0.0), 1.4);
+      float pulse = 0.45 + 0.55 * cos(logR * 4.5 - t * (1.1 + bass * 1.4));
+      float intensity = (veins1 + veins2) * (0.5 + petal) * (0.6 + 0.7 * pulse);
+      intensity *= (1.15 + bass * 1.25 + mid * 0.65);
+      vec3 col = kdGetPalette(w2 * 0.72 + logR * 0.18 - t * 0.07 + treb * 0.12) * intensity;
+      col += vec3(1.0, 0.90, 0.62) * pow(max(veins1, 0.0), 2.1) * (0.55 + treb * 1.15);
+      col += kdGetPalette(0.25 - t * 0.05) * exp(-r * (3.4 - bass * 1.2)) * (0.45 + bass * 1.25);
       return col;
     }
 
     vec3 kdModeLiquidKaleido(float r, float a, float t, float n) {
+      float bass = softSat(u_bass * 1.85, 1.8);
+      float mid  = softSat(u_mid  * 1.85, 1.8);
+      float treb = softSat((u_treb + u_fuzz) * 1.95, 1.9);
       float logR = log(max(r, 0.004));
-      float twistedA = a + u_kdTwist * sin(r * 1.6 - t * 0.3) * 0.65;
+      float twistedA = a + (u_kdTwist + mid * 0.85) * sin(r * 1.6 - t * (0.45 + bass * 0.55)) * 0.75;
       vec2 h1 = vec2(cos(twistedA * n), sin(twistedA * n));
-      vec2 h2 = vec2(cos(twistedA * n * 2.0 - t * 0.4), sin(twistedA * n * 2.0 - t * 0.4));
-      float wave1 = sin(r * u_kdDensity * 1.1 - t * 1.2 + h1.x * 2.2);
-      float wave2 = cos(logR * u_kdDensity * 0.7 + t * 0.9 + h2.y * 1.8);
-      float wave3 = sin((h1.y + h2.x) * 2.4 + r * 3.2 - t * 0.7);
-      float plasma = 0.5 + 0.5 * sin(wave1 * 1.6 + wave2 * 1.4 + wave3 * 1.1);
-      float expPower = mix(6.5, 1.4, clamp(u_kdDotSize / 2.8, 0.0, 1.0));
+      vec2 h2 = vec2(cos(twistedA * n * 2.0 - t * (0.45 + mid * 0.5)), sin(twistedA * n * 2.0 - t * (0.45 + mid * 0.5)));
+      float wave1 = sin(r * (u_kdDensity * (1.1 + bass * 0.35)) - t * (1.35 + bass * 1.15) + h1.x * (2.2 + mid * 0.95));
+      float wave2 = cos(logR * u_kdDensity * 0.75 + t * (1.0 + mid * 0.75) + h2.y * (1.8 + bass * 0.85));
+      float wave3 = sin((h1.y + h2.x) * (2.4 + treb * 0.9) + r * 3.2 - t * 0.85);
+      float plasma = 0.5 + 0.5 * sin(wave1 * 1.65 + wave2 * 1.45 + wave3 * 1.15);
+      float expPower = mix(6.5, 1.25, clamp((u_kdDotSize + bass * 0.45) / 2.8, 0.0, 1.0));
       float bands = pow(max(plasma, 0.0), expPower);
-      float sheen = pow(max(0.5 + 0.5 * cos(wave1 * 2.2 - wave2 * 1.8), 0.0), 4.0);
-      float energy = bands * (1.25 + u_bass * 0.6) + sheen * (0.35 + u_mid * 0.45);
-      float colT = plasma * 0.55 + logR * 0.22 - t * 0.07;
+      float sheen = pow(max(0.5 + 0.5 * cos(wave1 * 2.2 - wave2 * 1.8), 0.0), 3.6);
+      float energy = bands * (1.25 + bass * 1.15) + sheen * (0.35 + mid * 0.85 + treb * 0.55);
+      float colT = plasma * 0.60 + logR * 0.22 - t * 0.08 + mid * 0.14;
       vec3 col = kdGetPalette(colT) * energy;
-      col += vec3(1.0, 0.98, 0.92) * pow(max(bands, 0.0), 3.0) * (0.4 + u_treb * 0.6);
+      col += vec3(1.0, 0.98, 0.92) * pow(max(bands, 0.0), 2.6) * (0.42 + treb * 1.1);
       return col;
     }
 
     vec3 kdModeTunnelVortex(float r, float a, float t, float n) {
+      float bass = softSat(u_bass * 1.85, 1.8);
+      float mid  = softSat(u_mid  * 1.85, 1.8);
+      float treb = softSat((u_treb + u_fuzz) * 1.95, 1.9);
       float invR = 1.0 / max(r, 0.035);
-      float spiralA = a + u_kdTwist * invR * 0.14 + t * 0.18;
-      float depth = invR * (u_kdDensity * 0.35) - t * 1.85;
+      float spiralA = a + (u_kdTwist + mid * 0.45) * invR * 0.15 + t * (0.20 + mid * 0.22);
+      float depth = invR * (u_kdDensity * 0.35) - t * (1.85 + bass * 1.55);
       float ring = 0.5 + 0.5 * cos(depth * TAU);
       float spoke = 0.5 + 0.5 * cos(spiralA * n);
       float vortexField = ring * spoke;
-      float dotExp = mix(14.0, 2.2, clamp(u_kdDotSize / 2.8, 0.0, 1.0));
+      float dotExp = mix(14.0, 1.9, clamp((u_kdDotSize + bass * 0.50) / 2.8, 0.0, 1.0));
       float dots = pow(max(vortexField, 0.0), dotExp);
-      float ring2 = 0.5 + 0.5 * cos((depth + 0.5) * TAU + cos(spiralA * n) * 1.2);
-      float spoke2 = 0.5 + 0.5 * cos((spiralA - t * 0.25) * n);
-      float dots2 = pow(max(ring2 * spoke2, 0.0), dotExp * 0.85) * 0.68;
-      float depthFade = smoothstep(0.0, 0.22, r);
-      float energy = ((dots + dots2) * (1.35 + u_bass * 0.7)) * depthFade;
-      vec3 col = kdGetPalette(depth * 0.18 + 0.15 * cos(spiralA * n * 0.5) - t * 0.05) * energy;
-      col += vec3(1.0, 0.94, 0.82) * pow(max(dots, dots2), 2.4) * depthFade * (0.65 + u_treb * 0.6);
+      float ring2 = 0.5 + 0.5 * cos((depth + 0.5) * TAU + cos(spiralA * n) * (1.2 + mid * 0.65));
+      float spoke2 = 0.5 + 0.5 * cos((spiralA - t * 0.28) * n);
+      float dots2 = pow(max(ring2 * spoke2, 0.0), max(1.2, dotExp * 0.8)) * (0.68 + mid * 0.55);
+      float depthFade = smoothstep(0.0, 0.20, r);
+      float energy = ((dots + dots2) * (1.35 + bass * 1.25)) * depthFade;
+      vec3 col = kdGetPalette(depth * 0.18 + 0.15 * cos(spiralA * n * 0.5) - t * 0.06 + treb * 0.10) * energy;
+      col += vec3(1.0, 0.94, 0.82) * pow(max(dots, dots2), 2.1) * depthFade * (0.65 + treb * 1.15);
       return col;
     }
 
     vec3 renderStyle4(vec2 uv) {
-      float aDrive = 0.35 + 0.65 * clamp(u_audio, 0.0, 1.0);
-      float zoom = max(u_kdZoom, 0.15) * (1.0 - u_bass * 0.05);
+      float bass = softSat(u_bass * 1.5, 1.4);
+      float mid  = softSat(u_mid  * 1.5, 1.4);
+      float aDrive = 0.30 + 0.70 * clamp(u_audio, 0.0, 1.0);
+      float zoom = max(u_kdZoom, 0.15) * (1.0 - bass * 0.14);
       vec2 p = uv * 2.0 * zoom;
-      float rot = u_waveP * 0.07 * u_kdSpeed;
+      float rot = (u_waveP * 0.09 + u_spinP * 0.08 * (0.4 + mid)) * u_kdSpeed;
       float cr = cos(rot), sr = sin(rot);
       p = mat2(cr, -sr, sr, cr) * p;
       float r = length(p);
       float a = atan(p.y, p.x);
-      float t = u_waveP * 0.45 * u_kdSpeed;
+      float t = (u_waveP * 0.52 + u_spinP * 0.22) * u_kdSpeed;
       float n = max(3.0, floor(u_kdSymmetry + 0.5));
       vec3 col = vec3(0.0);
       if (u_kdMode == 0) col = kdModeDotGrid(r, a, t, n);
@@ -1224,7 +1301,7 @@
       else if (u_kdMode == 2) col = kdModeLiquidKaleido(r, a, t, n);
       else col = kdModeTunnelVortex(r, a, t, n);
       col *= u_kdGlow * clamp(u_masterBright, 0.2, 2.5) * aDrive;
-      col = 1.0 - exp(-col * 1.18);
+      col = 1.0 - exp(-col * 1.22);
       return col;
     }
 
@@ -1246,6 +1323,8 @@
       gl_FragColor = vec4(outCol, 1.0);
     }
   </script>
+
+  
 
     <script id="fs-trails" type="x-shader/x-fragment">
     precision highp float;
@@ -1759,7 +1838,7 @@
         gl.uniform1f(this.uD.mid, audio.energy.mid); gl.uniform1f(this.uD.treb, audio.energy.treble);
         gl.uniform1f(this.uD.fuzz, audio.fuzzDrive); gl.uniform1f(this.uD.waveP, audio.wavePhase);
         gl.uniform1f(this.uD.spinP, audio.spinPhase); gl.uniform1f(this.uD.masterBright, masterBright);
-        gl.uniform1f(this.uD.fisheye, (surf.maskFisheye !== undefined ? surf.maskFisheye : 0) / 100.0);
+        gl.uniform1f(this.uD.fisheye, (surf.maskShape === 'circle' && surf.maskFisheye !== undefined) ? (surf.maskFisheye / 100.0) : 0.0);
 
         const p1 = surf.s1;
         gl.uniform3fv(this.uD.dotColor, p1.dotColor);
