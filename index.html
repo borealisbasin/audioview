@@ -73,6 +73,14 @@
     .warp-pin:hover, .warp-pin.active { background: rgba(255, 255, 255, 0.42); border-color: #fff; box-shadow: 0 0 12px rgba(255,255,255,0.35); }
     .warp-pin::after { content: attr(data-corner); position: absolute; top: -17px; left: 50%; transform: translateX(-50%); font-size: 10px; font-family: var(--font-mono); font-weight: 600; color: rgba(255,255,255,0.8); text-shadow: 0 1px 3px #000; }
 
+    .warp-edge-hit {
+      position: fixed; z-index: 1450; display: none; touch-action: none;
+      background: transparent; transition: background 0.15s ease;
+    }
+    .warp-edge-hit:hover, .warp-edge-hit.active { background: rgba(0, 245, 212, 0.16); }
+    .warp-edge-hit.edge-h { height: 18px; transform: translateY(-50%); cursor: ns-resize; }
+    .warp-edge-hit.edge-v { width: 18px; transform: translateX(-50%); cursor: ew-resize; }
+
     #btn-hud-float {
       position: fixed; bottom: 16px; left: 16px; z-index: 3000;
       background: var(--panel-soft);
@@ -147,6 +155,7 @@
     body.hud-is-hidden.hud-sleeping #sidebar-drawer,
     body.hud-is-hidden.hud-sleeping #btn-hud-float,
     body.hud-is-hidden.hud-sleeping .warp-pin,
+    body.hud-is-hidden.hud-sleeping .warp-edge-hit,
     body.hud-is-hidden.hud-sleeping .mask-svg-overlay {
       opacity: 0 !important;
       pointer-events: none !important;
@@ -197,6 +206,13 @@
     .check-row input { accent-color: #ffffff; width: 15px; height: 15px; cursor: pointer; }
     .check-row.phosphor-check input { accent-color: #ffffff; }
     .sub-card { display: flex; flex-direction: column; gap: 8px; background: rgba(255,255,255,0.04); padding: 10px; border-radius: 11px; border: 1px solid var(--border); }
+    .preset-row { display: flex; gap: 5px; flex-wrap: wrap; }
+    .preset-chip {
+      flex: 1; min-width: 72px; padding: 6px 8px; border-radius: 7px; font-size: 10px;
+      font-family: var(--font-mono); font-weight: 600; cursor: pointer;
+      background: rgba(255,255,255,0.07); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .preset-chip:hover, .preset-chip.active { background: rgba(0,245,212,0.18); border-color: rgba(0,245,212,0.45); color: #fff; }
     #spectrum-canvas { width: 100%; height: 40px; background: rgba(12,12,16,0.45); border-radius: 8px; border: 1px solid var(--border); }
 
     #permission-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(12px); z-index: 5000; display: none; align-items: center; justify-content: center; padding: 16px; }
@@ -208,6 +224,10 @@
 
   <div id="projection-stage">
     <div id="surfaces-layer"></div>
+    <div class="warp-edge-hit edge-h" id="edge-top" title="Arrastar borda superior (Shift: proporção, Alt: centro)"></div>
+    <div class="warp-edge-hit edge-h" id="edge-bottom" title="Arrastar borda inferior (Shift: proporção, Alt: centro)"></div>
+    <div class="warp-edge-hit edge-v" id="edge-left" title="Arrastar borda esquerda (Shift: proporção, Alt: centro)"></div>
+    <div class="warp-edge-hit edge-v" id="edge-right" title="Arrastar borda direita (Shift: proporção, Alt: centro)"></div>
     <div class="warp-pin" id="pin-0" data-corner="TL"></div>
     <div class="warp-pin" id="pin-1" data-corner="TR"></div>
     <div class="warp-pin" id="pin-2" data-corner="BR"></div>
@@ -223,6 +243,7 @@
       <div class="style-group">
         <button class="btn-pill active" id="btn-select-s1">Dot Grid</button>
         <button class="btn-pill" id="btn-select-s2">Osciloscibe</button>
+        <button class="btn-pill" id="btn-select-s3">Neon</button>
       </div>
     </div>
     <div class="top-right">
@@ -271,6 +292,7 @@
           <select id="select-surface-source" style="max-width:58%;">
             <option value="shader-0">Shader: Dot Grid</option>
             <option value="shader-1">Shader: Osciloscibe</option>
+            <option value="shader-2">Shader: Neon</option>
             <option value="camera">Câmera (Photism FX)</option>
             <option value="image">Imagem / Foto (Photism FX)</option>
             <option value="draw">Mesa Digitalizadora (Desenho)</option>
@@ -296,6 +318,12 @@
             <input type="file" id="input-image-file" accept="image/*" style="display:none;">
             <input type="text" id="input-image-url" placeholder="Ou cole URL direta da imagem">
           </div>
+          <div class="preset-row">
+            <button type="button" class="preset-chip" data-ph-preset="natural">Natural</button>
+            <button type="button" class="preset-chip" data-ph-preset="halation">Halation</button>
+            <button type="button" class="preset-chip" data-ph-preset="glass">Glass Cam</button>
+            <button type="button" class="preset-chip" data-ph-preset="reset">Reset</button>
+          </div>
           <div class="ctrl-row"><label>Deformação</label>
             <select id="p-ph-mode" style="max-width:58%;">
               <option value="0">Smear / Arrasto</option>
@@ -305,12 +333,14 @@
               <option value="4">Turbulência / Caos</option>
             </select>
           </div>
-          <div class="ctrl-row"><label>Reatividade</label><input type="range" id="p-ph-react" min="0" max="2.5" step="0.05" value="1.15"><span class="ctrl-val" id="v-ph-react">1.15</span></div>
-          <div class="ctrl-row"><label>Intensidade</label><input type="range" id="p-ph-intensity" min="0" max="2.0" step="0.05" value="0.75"><span class="ctrl-val" id="v-ph-intensity">0.75</span></div>
-          <div class="ctrl-row"><label>Rastro (Decay)</label><input type="range" id="p-ph-decay" min="0" max="0.95" step="0.01" value="0.82"><span class="ctrl-val" id="v-ph-decay">0.82</span></div>
-          <div class="ctrl-row"><label>Velocidade</label><input type="range" id="p-ph-speed" min="0" max="2.5" step="0.05" value="1.0"><span class="ctrl-val" id="v-ph-speed">1.00</span></div>
+          <div class="ctrl-row"><label>Reatividade</label><input type="range" id="p-ph-react" min="0" max="2.5" step="0.05" value="1.05"><span class="ctrl-val" id="v-ph-react">1.05</span></div>
+          <div class="ctrl-row"><label>Intensidade</label><input type="range" id="p-ph-intensity" min="0" max="2.0" step="0.05" value="0.55"><span class="ctrl-val" id="v-ph-intensity">0.55</span></div>
+          <div class="ctrl-row"><label>Rastro (Decay)</label><input type="range" id="p-ph-decay" min="0" max="0.92" step="0.01" value="0.62"><span class="ctrl-val" id="v-ph-decay">0.62</span></div>
+          <div class="ctrl-row"><label>Velocidade</label><input type="range" id="p-ph-speed" min="0" max="2.5" step="0.05" value="0.85"><span class="ctrl-val" id="v-ph-speed">0.85</span></div>
           <div class="ctrl-row"><label>Matiz (Hue)</label><input type="range" id="p-ph-hue" min="-1" max="1" step="0.02" value="0.0"><span class="ctrl-val" id="v-ph-hue">0.00</span></div>
-          <div class="ctrl-row"><label>Contraste</label><input type="range" id="p-ph-contrast" min="0.6" max="2.0" step="0.05" value="1.10"><span class="ctrl-val" id="v-ph-contrast">1.10</span></div>
+          <div class="ctrl-row"><label>Contraste</label><input type="range" id="p-ph-contrast" min="0.6" max="1.8" step="0.05" value="1.08"><span class="ctrl-val" id="v-ph-contrast">1.08</span></div>
+          <div class="ctrl-row"><label>Vidro / Bloom</label><input type="range" id="p-ph-glass" min="0" max="1.5" step="0.05" value="0.55"><span class="ctrl-val" id="v-ph-glass">0.55</span></div>
+          <div class="ctrl-row"><label>Aberração Borda</label><input type="range" id="p-ph-ca" min="0" max="1.0" step="0.05" value="0.20"><span class="ctrl-val" id="v-ph-ca">0.20</span></div>
         </div>
 
         <!-- Controles Mesa Digitalizadora -->
@@ -362,7 +392,7 @@
           <button id="btn-surface-reset-pins" class="btn-sub" style="flex:1;">Resetar Pinos</button>
         </div>
 
-        <!-- Desenho Livre da Área de Projeção (Máscara / Polígono) -->
+        <!-- Desenho Livre da Área de Projeção (Máscara / Polígono / Círculo Perfeito) -->
         <div class="sub-card">
           <div style="font-size:10px; font-family:var(--font-mono); color:var(--text); font-weight:600;">RECORTAR / DESENHAR ÁREA (MÁSCARA)</div>
           <div style="display:flex; gap:6px;">
@@ -370,9 +400,14 @@
             <button id="btn-mask-poly" class="btn-sub btn-sub-gold" style="flex:1;">Editar Pontos</button>
           </div>
           <div style="display:flex; gap:6px;">
-            <button id="btn-mask-done" class="btn-sub btn-sub-cyan" style="flex:1; display:none;">Concluir Recorte</button>
+            <button id="btn-mask-circle" class="btn-sub btn-sub-cyan" style="flex:1;">Círculo</button>
             <button id="btn-mask-reset" class="btn-sub" style="flex:1;">Resetar Recorte</button>
           </div>
+          <div id="mask-circle-controls" style="display:none; flex-direction:column; gap:6px;">
+            <div class="ctrl-row"><label>Raio Círculo</label><input type="range" id="p-mask-circle-r" min="0.15" max="0.98" step="0.01" value="0.88"><span class="ctrl-val" id="v-mask-circle-r">0.88</span></div>
+            <div class="ctrl-row"><label>Suavizar Borda</label><input type="range" id="p-mask-circle-soft" min="0.0" max="0.12" step="0.005" value="0.01"><span class="ctrl-val" id="v-mask-circle-soft">0.010</span></div>
+          </div>
+          <button id="btn-mask-done" class="btn-sub btn-sub-cyan" style="display:none;">Concluir Recorte</button>
           <div id="mask-status" style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">Sem recorte (Quad completo)</div>
         </div>
       </div>
@@ -407,6 +442,7 @@
         <summary>Dot Grid (Área Ativa)</summary>
         <div class="section-body">
           <div class="ctrl-row"><label>Brilho Dot Grid</label><input type="range" id="p1-bright" min="0.20" max="3.50" step="0.05" value="1.60"><span class="ctrl-val" id="v1-bright">1.60</span></div>
+          <div class="ctrl-row"><label>Reflexo Vidro</label><input type="range" id="p1-glass" min="0.0" max="1.60" step="0.05" value="0.65"><span class="ctrl-val" id="v1-glass">0.65</span></div>
           <div class="ctrl-row"><label>Cor</label><input type="color" id="p1-dot-color" value="#e5ba00"></div>
           <div class="ctrl-row"><label>Tamanho</label><input type="range" id="p1-dot-size" min="0.004" max="0.05" step="0.002" value="0.012"><span class="ctrl-val" id="v1-dot-size">0.012</span></div>
           <div class="ctrl-row"><label>Espaçamento</label><input type="range" id="p1-spacing" min="0.15" max="1.2" step="0.025" value="0.40"><span class="ctrl-val" id="v1-spacing">0.40</span></div>
@@ -460,6 +496,24 @@
           <div class="ctrl-row"><label>Espessura Traço</label><input type="range" id="p2-thickness" min="0.002" max="0.018" step="0.001" value="0.004"><span class="ctrl-val" id="v2-thickness">0.004</span></div>
           <div class="ctrl-row"><label>Brilho Fósforo</label><input type="range" id="p2-glow" min="0.1" max="1.8" step="0.05" value="0.75"><span class="ctrl-val" id="v2-glow">0.75</span></div>
           <div class="ctrl-row"><label>Persistência / Rastro</label><input type="range" id="p2-persistence" min="0" max="0.90" step="0.01" value="0.45"><span class="ctrl-val" id="v2-persistence">0.45</span></div>
+        </div>
+      </details>
+    </div>
+
+    <!-- Shader Neon (Líquido Volumétrico / Especular) -->
+    <div id="container-style-3" style="display:none;">
+      <details open>
+        <summary>Neon (Área Ativa)</summary>
+        <div class="section-body">
+          <div class="ctrl-row"><label>Cor Primária</label><input type="color" id="p3-col1" value="#00f5d4"></div>
+          <div class="ctrl-row"><label>Cor Secundária</label><input type="color" id="p3-col2" value="#ff1e8e"></div>
+          <div class="ctrl-row"><label>Cor Acento</label><input type="color" id="p3-col3" value="#7b2cff"></div>
+          <div class="ctrl-row"><label>Reatividade</label><input type="range" id="p3-react" min="0.2" max="2.5" step="0.05" value="1.40"><span class="ctrl-val" id="v3-react">1.40</span></div>
+          <div class="ctrl-row"><label>Fluidez / Warp</label><input type="range" id="p3-warp" min="0.4" max="3.0" step="0.05" value="1.55"><span class="ctrl-val" id="v3-warp">1.55</span></div>
+          <div class="ctrl-row"><label>Velocidade</label><input type="range" id="p3-speed" min="0.1" max="2.5" step="0.05" value="0.95"><span class="ctrl-val" id="v3-speed">0.95</span></div>
+          <div class="ctrl-row"><label>Escala Líquido</label><input type="range" id="p3-scale" min="0.8" max="4.0" step="0.05" value="2.10"><span class="ctrl-val" id="v3-scale">2.10</span></div>
+          <div class="ctrl-row"><label>Brilho Especular</label><input type="range" id="p3-spec" min="0.2" max="2.5" step="0.05" value="1.35"><span class="ctrl-val" id="v3-spec">1.35</span></div>
+          <div class="ctrl-row"><label>Rastro Líquido</label><input type="range" id="p3-persistence" min="0.0" max="0.92" step="0.01" value="0.62"><span class="ctrl-val" id="v3-persistence">0.62</span></div>
         </div>
       </details>
     </div>
@@ -531,21 +585,30 @@
 
     // Style 1: Dot Grid
     uniform vec3 u_dotColor;
-    uniform float u_dotBright;
+    uniform float u_dotBright, u_dotGlass;
     uniform float u_gridW, u_gridH, u_dotSize, u_spacing, u_maxScale, u_waveMod, u_colorReact, u_twist, u_zoom, u_ringScale;
     uniform bool u_kaleidoEnable, u_concentricEnable;
     uniform float u_segments;
 
-    // Style 2: Osciloscibe (Linhas contínuas + Circular oscilante estilo Scope)
+    // Style 2: Osciloscibe
     uniform vec3 u_oscCol1, u_oscCol2;
     uniform float u_oscReact, u_oscAmp, u_oscFreq, u_oscThick, u_oscRays, u_oscRingFade, u_oscGlow, u_oscZoom;
     uniform bool u_oscPhosphorMode, u_oscGridEnable;
     uniform float u_oscSubMode;
 
+    // Style 3: Neon
+    uniform vec3 u_neonCol1, u_neonCol2, u_neonCol3;
+    uniform float u_neonReact, u_neonWarp, u_neonSpeed, u_neonScale, u_neonSpec;
+
     #define TAU 6.28318530718
 
     vec3 softClamp(vec3 c, float knee) {
       return c / (1.0 + max(vec3(0.0), c - vec3(knee)) * 0.65);
+    }
+
+    vec3 acesToneMap(vec3 x) {
+      float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+      return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
     }
 
     float softSat(float v, float cap) {
@@ -555,6 +618,110 @@
     vec2 liquidFlow(vec2 p, float phase, float amt){
       return vec2(sin(p.y*6.0+phase+cos(p.x*5.0)), cos(p.x*6.0+phase+sin(p.y*5.0)))*(amt*0.7)
            + vec2(sin(p.x*10.0-phase*1.3), cos(p.y*10.0-phase*1.3))*(amt*0.3);
+    }
+
+    float hash21(vec2 p) {
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
+    }
+
+    float vnoise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      float a = hash21(i);
+      float b = hash21(i + vec2(1.0, 0.0));
+      float c = hash21(i + vec2(0.0, 1.0));
+      float d = hash21(i + vec2(1.0, 1.0));
+      return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+    }
+
+    float fbm(vec2 p) {
+      float v = 0.0;
+      float amp = 0.5;
+      mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+      for (int i = 0; i < 5; i++) {
+        v += amp * vnoise(p);
+        p = rot * p * 2.03 + vec2(17.1, 31.7);
+        amp *= 0.5;
+      }
+      return v;
+    }
+
+    float neonHeight(vec2 p, float t, float react, float warpAmt) {
+      float bassW = softSat(u_bass * react, 1.35);
+      float midW = softSat(u_mid * react, 1.35);
+      float trebW = softSat((u_treb + u_fuzz) * react, 1.35);
+
+      vec2 q = vec2(
+        fbm(p + vec2(0.0, 0.0) + vec2(t * 0.22, -t * 0.19)),
+        fbm(p + vec2(5.2, 1.3) + vec2(-t * 0.18, t * 0.25))
+      );
+
+      vec2 r = vec2(
+        fbm(p + warpAmt * (1.2 + bassW * 0.55) * q + vec2(1.7, 9.2) + vec2(t * 0.31, t * 0.14)),
+        fbm(p + warpAmt * (1.2 + midW * 0.60) * q + vec2(8.3, 2.8) + vec2(-t * 0.27, t * 0.21))
+      );
+
+      return fbm(p + warpAmt * (1.1 + trebW * 0.45) * r);
+    }
+
+    vec3 renderStyle3(vec2 uv) {
+      float aDrive = clamp(u_audio, 0.0, 1.0);
+      float react = clamp(u_neonReact, 0.2, 2.5);
+      float warpAmt = clamp(u_neonWarp, 0.4, 3.0);
+      float speed = clamp(u_neonSpeed, 0.1, 2.5);
+      float scale = clamp(u_neonScale, 0.8, 4.0);
+      float specGain = clamp(u_neonSpec, 0.2, 2.5);
+      float masterB = clamp(u_masterBright, 0.2, 2.5);
+
+      float t = u_waveP * 0.42 * speed + u_spinP * 0.20 * speed;
+      vec2 p = uv * scale;
+
+      float ang = 0.25 * sin(t * 0.35) + u_spinP * 0.18 * speed;
+      mat2 rot = mat2(cos(ang), -sin(ang), sin(ang), cos(ang));
+      p = rot * p;
+
+      float h = neonHeight(p, t, react, warpAmt);
+
+      float eps = 0.025;
+      float hx = neonHeight(p + vec2(eps, 0.0), t, react, warpAmt);
+      float hy = neonHeight(p + vec2(0.0, eps), t, react, warpAmt);
+      vec3 N = normalize(vec3((h - hx) / eps, (h - hy) / eps, 0.35));
+
+      vec3 V = vec3(0.0, 0.0, 1.0);
+      vec3 L1 = normalize(vec3(cos(t * 0.5), sin(t * 0.4), 0.72));
+      vec3 L2 = normalize(vec3(-sin(t * 0.35), cos(t * 0.6), 0.55));
+      vec3 H1 = normalize(L1 + V);
+      vec3 H2 = normalize(L2 + V);
+
+      float diff1 = max(dot(N, L1), 0.0);
+      float diff2 = max(dot(N, L2), 0.0);
+      float spec1 = pow(max(dot(N, H1), 0.0), 42.0);
+      float spec2 = pow(max(dot(N, H2), 0.0), 28.0);
+      float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+
+      float vein = pow(smoothstep(0.42, 0.88, abs(sin((h * 8.5 + t * 0.6) * 3.14159))), 2.2);
+      float ridge = smoothstep(0.50, 0.92, h);
+
+      float bassE = softSat(u_bass * react, 1.35);
+      float midE = softSat(u_mid * react, 1.35);
+      float trebE = softSat((u_treb + u_fuzz) * react, 1.35);
+
+      vec3 baseCol = mix(u_neonCol3 * 0.14, u_neonCol1, smoothstep(0.18, 0.68, h));
+      baseCol = mix(baseCol, u_neonCol2, smoothstep(0.48, 0.90, h + 0.18 * sin(p.x * 1.4 - p.y * 1.2 + t)));
+
+      vec3 col = baseCol * (0.28 + 0.55 * diff1 + 0.42 * diff2) * (0.45 + 0.95 * ridge);
+      col += mix(u_neonCol1, u_neonCol2, 0.5 + 0.5 * sin(t + h * 4.0)) * vein * (0.55 + bassE * 0.95);
+      col += (u_neonCol1 * spec1 * 1.45 + u_neonCol2 * spec2 * 1.15) * specGain * (0.45 + trebE * 1.1);
+      col += mix(u_neonCol1, u_neonCol3, 0.5) * fresnel * (0.75 + midE * 0.85) * specGain;
+
+      float vig = smoothstep(1.95, 0.25, length(uv));
+      float audioLift = 0.08 + 0.92 * aDrive;
+      col *= vig * audioLift * masterB * 1.15;
+
+      return acesToneMap(col);
     }
 
     vec3 renderStyle1(vec2 uv){
@@ -579,7 +746,28 @@
       spec = mix(spec, vec3(0.08, 1.0, 0.90), smoothstep(0.45, 1.0, clamp(r*1.5, 0.0, 1.0))) + vec3(0.25, 0.05, 0.42) * softSat(u_fuzz * wave * u_colorReact, 0.9);
       float dotGain = clamp(u_dotBright, 0.2, 3.5) * clamp(u_masterBright, 0.2, 2.5) * (0.12 + 0.88 * aDrive);
       vec3 col = spec * (dotMask * 1.65 + glow * 1.25) * (0.35 + softSat(u_audio * u_colorReact, 1.0) * 1.35) * dotGain;
-      return softClamp(col, 5.2);
+
+      // Passe de vidro fotorealista (preserva base, adiciona especular suave + Fresnel + micro-caustic)
+      float glassAmt = clamp(u_dotGlass, 0.0, 1.6);
+      if (glassAmt > 0.001) {
+        vec2 nUv = uv * 0.82;
+        float dome = clamp(1.0 - dot(nUv, nUv), 0.0, 1.0);
+        vec3 gN = normalize(vec3(nUv * 1.35, sqrt(dome) + 0.25));
+        vec3 gV = vec3(0.0, 0.0, 1.0);
+        float rotL = u_waveP * 0.16;
+        vec3 gL = normalize(vec3(cos(rotL) * 0.55 - 0.25, sin(rotL) * 0.55 + 0.35, 0.78));
+        vec3 gH = normalize(gL + gV);
+        float specBand = pow(max(dot(gN, gH), 0.0), 48.0);
+        float streak = smoothstep(0.72, 0.995, cos((uv.x * 0.75 + uv.y * 0.55) * 3.2 + sin(u_waveP * 0.25) * 0.6));
+        float fresnel = pow(1.0 - clamp(gN.z, 0.0, 1.0), 3.4);
+        float domeMask = smoothstep(1.25, 0.20, r);
+        vec3 glassTint = mix(vec3(0.92, 0.97, 1.0), spec, 0.28);
+        vec3 glassLayer = glassTint * (specBand * 0.72 + streak * 0.24 * domeMask) * (0.35 + 0.65 * aDrive);
+        glassLayer += mix(vec3(0.08, 0.95, 0.88), vec3(1.0, 0.90, 0.45), 0.45 + 0.45 * sin(theta * 3.0 + u_waveP * 0.3)) * fresnel * 0.34 * domeMask;
+        col += glassLayer * glassAmt * clamp(u_masterBright, 0.4, 2.0);
+      }
+
+      return softClamp(col, 5.4);
     }
 
     float oscLineY(float xNorm, float ph, float react, float amp, float freq, float laneOffset) {
@@ -786,7 +974,10 @@
         return;
       }
       vec2 uv = (gl_FragCoord.xy - 0.5*u_resolution) / min(u_resolution.x, u_resolution.y);
-      vec3 outCol = u_style < 0.5 ? renderStyle1(uv) : renderStyle2(uv);
+      vec3 outCol;
+      if (u_style < 0.5) outCol = renderStyle1(uv);
+      else if (u_style < 1.5) outCol = renderStyle2(uv);
+      else outCol = renderStyle3(uv);
       gl_FragColor = vec4(outCol, 1.0);
     }
   </script>
@@ -808,8 +999,8 @@
         gl_FragColor = vec4(cur, 1.0);
         return;
       }
-      float freshBoost = (u_style < 0.5 ? 0.35 : 0.08) * aDrive;
-      vec3 blended = max(cur, prev) + cur * freshBoost;
+      float freshBoost = (u_style < 0.5 ? 0.35 : (u_style < 1.5 ? 0.08 : 0.14)) * aDrive;
+      vec3 blended = (u_style > 1.5) ? mix(prev, cur, clamp(1.0 - p * 0.85, 0.12, 1.0)) + cur * freshBoost * 0.45 : max(cur, prev) + cur * freshBoost;
       float bScale = u_style < 0.5 ? clamp(u_dotBright, 0.2, 3.5) * 1.4 : 1.0;
       float knee = (u_style < 0.5 ? 4.5 : 1.85) * max(0.6, clamp(u_masterBright, 0.2, 2.5) * 0.8 * bScale);
       vec3 clamped = blended / (1.0 + max(vec3(0.0), blended - vec3(knee)) * 0.65);
@@ -817,13 +1008,13 @@
     }
   </script>
 
-  <!-- SHADER PHOTISM (Câmera ao vivo & Imagem com Deformações + Motion/Áudio) -->
+  <!-- SHADER PHOTISM (Câmera / Imagem fotorealista + controles seguros) -->
   <script id="fs-photism" type="x-shader/x-fragment">
     precision highp float;
     varying vec2 vUv;
     uniform sampler2D u_srcCur, u_srcPrev, u_fbPrev;
     uniform float u_time, u_audio, u_bass, u_mid, u_treb;
-    uniform float u_mode, u_react, u_intensity, u_decay, u_speed, u_hue, u_contrast, u_masterBright;
+    uniform float u_mode, u_react, u_intensity, u_decay, u_speed, u_hue, u_contrast, u_glass, u_ca, u_masterBright;
     uniform bool u_mirrorX, u_hasSource;
 
     #define TAU 6.28318530718
@@ -841,6 +1032,18 @@
       float cosA = cos(a);
       return col * cosA + cross(k, col) * sin(a) + k * dot(k, col) * (1.0 - cosA);
     }
+    vec3 acesToneMap(vec3 x) {
+      float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+      return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+    }
+    vec3 sampleCA(sampler2D tex, vec2 uv, float edgeFactor, float caAmt) {
+      vec2 dir = (uv - 0.5);
+      float shift = caAmt * 0.0065 * edgeFactor;
+      float r = texture2D(tex, clamp(uv + dir * shift, 0.002, 0.998)).r;
+      float g = texture2D(tex, clamp(uv, 0.002, 0.998)).g;
+      float b = texture2D(tex, clamp(uv - dir * shift, 0.002, 0.998)).b;
+      return vec3(r, g, b);
+    }
 
     void main() {
       float masterB = clamp(u_masterBright, 0.2, 2.5);
@@ -853,68 +1056,92 @@
       vec3 rawCur = texture2D(u_srcCur, baseUv).rgb;
       vec3 rawPrev = texture2D(u_srcPrev, baseUv).rgb;
       float aDrive = clamp(u_audio, 0.0, 1.0);
-      float motion = clamp(length(rawCur - rawPrev) * 2.8, 0.0, 1.2) * aDrive;
-      float E = 1.6 * (1.0 - exp(-(u_audio * u_react + motion * u_react * 0.7) / 1.6)) * aDrive;
-      float t = u_time * clamp(u_speed, 0.0, 2.5) * aDrive;
+      float motion = clamp(length(rawCur - rawPrev) * 1.8, 0.0, 0.75) * aDrive;
+
+      // Curva logarítmica suave para evitar estourar com picos de áudio
+      float reactSafe = clamp(u_react, 0.0, 2.5);
+      float E = (1.0 - exp(-(u_audio * reactSafe * 1.15 + motion * reactSafe * 0.45))) * aDrive;
+      float t = u_time * clamp(u_speed, 0.0, 2.5) * (0.35 + 0.65 * aDrive);
 
       vec2 srcUv = baseUv;
       vec2 fbUv = vUv;
-      float inten = clamp(u_intensity, 0.0, 2.0) * E;
+      float inten = clamp(u_intensity, 0.0, 2.0) * (0.18 + 0.82 * E);
 
-      if (inten > 0.0005) {
+      if (inten > 0.001) {
         if (u_mode < 0.5) {
           float luma = dot(rawCur, vec3(0.3, 0.59, 0.11));
-          vec2 flow = vec2(sin(luma * 8.0 + t * 1.4), cos(vUv.x * 6.0 - t * 1.1)) * 0.015 * inten;
-          srcUv = clamp(baseUv + flow * 0.8, 0.002, 0.998);
-          fbUv = clamp(vUv + flow * 1.3 + vec2(0.0, -0.003 * inten), 0.002, 0.998);
+          vec2 flow = vec2(sin(luma * 5.5 + t * 1.1), cos(vUv.x * 4.5 - t * 0.9)) * 0.0075 * inten;
+          srcUv = clamp(baseUv + flow * 0.55, 0.002, 0.998);
+          fbUv = clamp(vUv + flow * 0.85, 0.002, 0.998);
         } else if (u_mode < 1.5) {
           vec2 c = vUv - 0.5;
           float r = length(c);
-          float a = atan(c.y, c.x) + (1.0 - smoothstep(0.0, 0.85, r)) * inten * 0.9 * sin(t * 0.6) + min(0.5, u_mid * 0.3 * u_react * aDrive);
+          float a = atan(c.y, c.x) + (1.0 - smoothstep(0.0, 0.85, r)) * inten * 0.36 * sin(t * 0.5);
           vec2 vort = vec2(cos(a), sin(a)) * r;
           srcUv = clamp(vec2(u_mirrorX ? -vort.x : vort.x, vort.y) + 0.5, 0.002, 0.998);
-          float zoomStep = 0.978 - 0.02 * min(1.2, E);
-          float rotStep = 0.016 * inten;
+          float zoomStep = 0.991 - 0.008 * min(1.0, E);
+          float rotStep = 0.006 * inten;
           mat2 rMat = mat2(cos(rotStep), -sin(rotStep), sin(rotStep), cos(rotStep));
           fbUv = clamp(rMat * (c * zoomStep) + 0.5, 0.002, 0.998);
         } else if (u_mode < 2.5) {
           vec2 c = vUv - 0.5;
-          fbUv = clamp(c * (0.986 - 0.018 * min(1.2, E)) + 0.5 + vec2(sin(t), cos(t)) * 0.0025 * inten, 0.002, 0.998);
-          srcUv = clamp(baseUv + vec2(cos(vUv.y * 12.0 + t), sin(vUv.x * 12.0 - t)) * 0.005 * inten, 0.002, 0.998);
+          fbUv = clamp(c * (0.994 - 0.008 * min(1.0, E)) + 0.5, 0.002, 0.998);
+          srcUv = clamp(baseUv + vec2(cos(vUv.y * 9.0 + t), sin(vUv.x * 9.0 - t)) * 0.0025 * inten, 0.002, 0.998);
         } else if (u_mode < 3.5) {
           vec2 c = vUv - 0.5;
           float r = length(c);
-          float segs = 4.0 + floor(clamp(u_intensity * 3.0, 0.0, 8.0));
+          float segs = 4.0 + floor(clamp(u_intensity * 2.0, 0.0, 6.0));
           float seg = TAU / segs;
-          float a = atan(c.y, c.x) + t * 0.25;
+          float a = atan(c.y, c.x) + t * 0.16;
           a = abs(mod(a, seg) - seg * 0.5);
           vec2 mir = vec2(cos(a), sin(a)) * r;
           srcUv = clamp(abs(fract(mir + 0.5) * 2.0 - 1.0), 0.002, 0.998);
-          fbUv = clamp((vUv - 0.5) * 0.982 + 0.5, 0.002, 0.998);
+          fbUv = clamp((vUv - 0.5) * 0.992 + 0.5, 0.002, 0.998);
         } else {
-          float n1 = noise(vUv * 5.0 + vec2(t * 0.7, -t * 0.5)) - 0.5;
-          float n2 = noise(vUv * 5.0 + vec2(-t * 0.6, t * 0.8) + 12.3) - 0.5;
-          vec2 warp = vec2(n1, n2) * 0.075 * inten;
+          float n1 = noise(vUv * 4.0 + vec2(t * 0.45, -t * 0.35)) - 0.5;
+          float n2 = noise(vUv * 4.0 + vec2(-t * 0.4, t * 0.5) + 12.3) - 0.5;
+          vec2 warp = vec2(n1, n2) * 0.028 * inten;
           srcUv = clamp(baseUv + warp, 0.002, 0.998);
-          fbUv = clamp(vUv + warp * 0.4, 0.002, 0.998);
+          fbUv = clamp(vUv + warp * 0.35, 0.002, 0.998);
         }
       }
 
-      vec3 sCol = texture2D(u_srcCur, srcUv).rgb;
+      float edgeDist = smoothstep(0.18, 0.72, length((vUv - 0.5) * 1.45));
+      vec3 sCol = sampleCA(u_srcCur, srcUv, edgeDist, clamp(u_ca, 0.0, 1.0));
       vec3 fCol = texture2D(u_fbPrev, fbUv).rgb;
 
-      float ctr = clamp(u_contrast, 0.6, 2.0);
-      sCol = clamp((sCol - 0.5) * ctr + 0.5, 0.0, 1.0);
-      if (abs(u_hue) > 0.01 || E > 0.2) {
-        fCol = hueShift(fCol, u_hue * 0.12 * aDrive + min(0.06, E * 0.025));
-      }
-      sCol = hueShift(sCol, u_hue * 0.5 * aDrive);
+      // Halation suave nos highlights
+      vec3 bloom = (texture2D(u_srcCur, clamp(srcUv + vec2(0.003, 0.0), 0.002, 0.998)).rgb
+                  + texture2D(u_srcCur, clamp(srcUv - vec2(0.003, 0.0), 0.002, 0.998)).rgb
+                  + texture2D(u_srcCur, clamp(srcUv + vec2(0.0, 0.003), 0.002, 0.998)).rgb
+                  + texture2D(u_srcCur, clamp(srcUv - vec2(0.0, 0.003), 0.002, 0.998)).rgb) * 0.25;
+      vec3 hiMask = max(vec3(0.0), bloom - vec3(0.68));
+      sCol += hiMask * vec3(1.06, 0.96, 0.88) * clamp(u_glass, 0.0, 1.5) * 0.42;
 
-      float dec = clamp(u_decay, 0.0, 0.95) * (0.2 + 0.8 * aDrive);
-      float blendFresh = clamp(1.0 - dec * (0.86 + 0.12 * min(1.0, E)), 0.05, 1.0);
-      vec3 outCol = mix(fCol * 0.98, sCol, blendFresh);
-      outCol = max(outCol, sCol * (0.15 + 0.50 * motion)) * masterB * (0.05 + 0.95 * aDrive);
-      gl_FragColor = vec4(clamp(outCol, 0.0, 1.8), 1.0);
+      float ctr = clamp(u_contrast, 0.6, 1.8);
+      sCol = clamp((sCol - 0.5) * ctr + 0.5, 0.0, 1.0);
+      if (abs(u_hue) > 0.01) {
+        sCol = hueShift(sCol, u_hue * 0.35 * (0.25 + 0.75 * aDrive));
+        fCol = hueShift(fCol, u_hue * 0.05 * aDrive);
+      }
+
+      float dec = clamp(u_decay, 0.0, 0.92) * (0.25 + 0.75 * aDrive);
+      float blendFresh = clamp(1.0 - dec * 0.82, 0.14, 1.0);
+      vec3 outCol = mix(fCol * 0.96, sCol, blendFresh);
+
+      // Reflexo tipo vidro na lente da câmera
+      float glassAmt = clamp(u_glass, 0.0, 1.5);
+      if (glassAmt > 0.001) {
+        vec2 pG = (vUv - 0.5) * 2.0;
+        float fres = pow(clamp(length(pG) * 0.82, 0.0, 1.0), 3.0);
+        float glint = smoothstep(0.76, 0.995, cos((pG.x * 0.65 + pG.y * 0.75) * 2.4 + sin(t * 0.3) * 0.35));
+        outCol += vec3(0.88, 0.95, 1.0) * (glint * 0.14 + fres * 0.09) * glassAmt;
+      }
+
+      float vig = smoothstep(1.38, 0.35, length((vUv - 0.5) * 1.45));
+      float audioLift = 0.25 + 0.75 * aDrive;
+      outCol = acesToneMap(outCol * vig * masterB * audioLift * 1.08);
+      gl_FragColor = vec4(outCol, 1.0);
     }
   </script>
 
@@ -1023,7 +1250,7 @@
     class AudioEngine {
       constructor() {
         this.ctx = null; this.analyser = null; this.gainNode = null; this.stream = null; this.source = null;
-        this.sourceMode = 'mic'; // 'mic' | 'system'
+        this.sourceMode = 'mic';
         this.onStreamEnded = null;
         this.freqData = new Uint8Array(128);
         this.timeData = new Uint8Array(128);
@@ -1053,18 +1280,13 @@
           }
           const displayStream = await navigator.mediaDevices.getDisplayMedia({
             video: true,
-            audio: {
-              echoCancellation: false,
-              noiseSuppression: false,
-              autoGainControl: false
-            }
+            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
           });
           const audioTracks = displayStream.getAudioTracks();
           if (!audioTracks || audioTracks.length === 0) {
             displayStream.getTracks().forEach(t => t.stop());
             throw new Error("Nenhuma faixa de áudio foi compartilhada. Marque 'Compartilhar áudio' na janela do navegador.");
           }
-          // Para faixas de vídeo imediatamente para economizar recursos; mantém áudio ativo
           displayStream.getVideoTracks().forEach(vt => vt.stop());
           this.stream = new MediaStream(audioTracks);
           audioTracks[0].onended = () => {
@@ -1185,14 +1407,18 @@
           res: gd('u_resolution'), style: gd('u_style'), isGrid: gd('u_isGrid'), audioTex: gd('u_audioTex'),
           audio: gd('u_audio'), bass: gd('u_bass'), mid: gd('u_mid'), treb: gd('u_treb'), fuzz: gd('u_fuzz'),
           waveP: gd('u_waveP'), spinP: gd('u_spinP'), masterBright: gd('u_masterBright'),
-          dotColor: gd('u_dotColor'), dotBright: gd('u_dotBright'), gridW: gd('u_gridW'), gridH: gd('u_gridH'), dotSize: gd('u_dotSize'),
+          dotColor: gd('u_dotColor'), dotBright: gd('u_dotBright'), dotGlass: gd('u_dotGlass'),
+          gridW: gd('u_gridW'), gridH: gd('u_gridH'), dotSize: gd('u_dotSize'),
           spacing: gd('u_spacing'), maxScale: gd('u_maxScale'), waveMod: gd('u_waveMod'), colorReact: gd('u_colorReact'),
           kaleidoEnable: gd('u_kaleidoEnable'), segments: gd('u_segments'), twist: gd('u_twist'), zoom: gd('u_zoom'),
           concentricEnable: gd('u_concentricEnable'), ringScale: gd('u_ringScale'),
           oscCol1: gd('u_oscCol1'), oscCol2: gd('u_oscCol2'), oscReact: gd('u_oscReact'),
           oscAmp: gd('u_oscAmp'), oscFreq: gd('u_oscFreq'), oscThick: gd('u_oscThick'), oscRays: gd('u_oscRays'),
           oscRingFade: gd('u_oscRingFade'), oscGlow: gd('u_oscGlow'), oscZoom: gd('u_oscZoom'),
-          oscPhosphorMode: gd('u_oscPhosphorMode'), oscGridEnable: gd('u_oscGridEnable'), oscSubMode: gd('u_oscSubMode')
+          oscPhosphorMode: gd('u_oscPhosphorMode'), oscGridEnable: gd('u_oscGridEnable'), oscSubMode: gd('u_oscSubMode'),
+          neonCol1: gd('u_neonCol1'), neonCol2: gd('u_neonCol2'), neonCol3: gd('u_neonCol3'),
+          neonReact: gd('u_neonReact'), neonWarp: gd('u_neonWarp'), neonSpeed: gd('u_neonSpeed'),
+          neonScale: gd('u_neonScale'), neonSpec: gd('u_neonSpec')
         };
         const gt = (n) => gl.getUniformLocation(this.progTrails, n);
         this.uT = { cur: gt('u_cur'), prev: gt('u_prev'), persist: gt('u_persist'), zoom: gt('u_zoom'), style: gt('u_style'), masterBright: gt('u_masterBright'), dotBright: gt('u_dotBright'), audio: gt('u_audio'), enableTrails: gt('u_enableTrails') };
@@ -1219,7 +1445,7 @@
         gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.audioTex);
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, Math.min(128, audio.freqData.length), 1, gl.RGBA, gl.UNSIGNED_BYTE, audio.texBytes);
 
-        const styleVal = surf.styleIdx === 1 ? 1.0 : 0.0;
+        const styleVal = surf.styleIdx === 2 ? 2.0 : (surf.styleIdx === 1 ? 1.0 : 0.0);
         gl.bindFramebuffer(gl.FRAMEBUFFER, this.fboDraw.fb); gl.useProgram(this.progDraw);
         gl.uniform2f(this.uD.res, this.canvas.width, this.canvas.height);
         gl.uniform1i(this.uD.audioTex, 2);
@@ -1230,7 +1456,9 @@
         gl.uniform1f(this.uD.spinP, audio.spinPhase); gl.uniform1f(this.uD.masterBright, masterBright);
 
         const p1 = surf.s1;
-        gl.uniform3fv(this.uD.dotColor, p1.dotColor); gl.uniform1f(this.uD.dotBright, p1.dotBright !== undefined ? p1.dotBright : 1.60);
+        gl.uniform3fv(this.uD.dotColor, p1.dotColor);
+        gl.uniform1f(this.uD.dotBright, p1.dotBright !== undefined ? p1.dotBright : 1.60);
+        gl.uniform1f(this.uD.dotGlass, p1.glassReflect !== undefined ? p1.glassReflect : 0.65);
         gl.uniform1f(this.uD.gridW, p1.gridW); gl.uniform1f(this.uD.gridH, p1.gridH); gl.uniform1f(this.uD.dotSize, p1.dotSize);
         gl.uniform1f(this.uD.spacing, p1.spacing); gl.uniform1f(this.uD.maxScale, p1.maxScale);
         gl.uniform1f(this.uD.waveMod, p1.waveMod); gl.uniform1f(this.uD.colorReact, p1.colorReact);
@@ -1249,10 +1477,16 @@
         gl.uniform1i(this.uD.oscPhosphorMode, p2.oscMode ? 1 : 0);
         gl.uniform1i(this.uD.oscGridEnable, p2.gridEnable ? 1 : 0);
         gl.uniform1f(this.uD.oscSubMode, p2.subMode === 'lines' ? 0.0 : 1.0);
+
+        const p3 = surf.s3;
+        gl.uniform3fv(this.uD.neonCol1, p3.col1); gl.uniform3fv(this.uD.neonCol2, p3.col2); gl.uniform3fv(this.uD.neonCol3, p3.col3);
+        gl.uniform1f(this.uD.neonReact, p3.react); gl.uniform1f(this.uD.neonWarp, p3.warp);
+        gl.uniform1f(this.uD.neonSpeed, p3.speed); gl.uniform1f(this.uD.neonScale, p3.scale);
+        gl.uniform1f(this.uD.neonSpec, p3.spec);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-        const cfg = surf.styleIdx === 1 ? surf.s2 : surf.s1;
-        const persist = surf.styleIdx === 1 ? cfg.persistence : (cfg.trailEnable ? cfg.persistence : 0.0);
+        const cfg = surf.styleIdx === 2 ? surf.s3 : (surf.styleIdx === 1 ? surf.s2 : surf.s1);
+        const persist = surf.styleIdx >= 1 ? cfg.persistence : (cfg.trailEnable ? cfg.persistence : 0.0);
         gl.bindFramebuffer(gl.FRAMEBUFFER, this.fboPong.fb); gl.useProgram(this.progTrails);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.fboDraw.tex); gl.uniform1i(this.uT.cur, 0);
         gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.fboPing.tex); gl.uniform1i(this.uT.prev, 1);
@@ -1304,7 +1538,8 @@
           srcCur: g('u_srcCur'), srcPrev: g('u_srcPrev'), fbPrev: g('u_fbPrev'),
           time: g('u_time'), audio: g('u_audio'), bass: g('u_bass'), mid: g('u_mid'), treb: g('u_treb'),
           mode: g('u_mode'), react: g('u_react'), intensity: g('u_intensity'), decay: g('u_decay'),
-          speed: g('u_speed'), hue: g('u_hue'), contrast: g('u_contrast'), masterBright: g('u_masterBright'),
+          speed: g('u_speed'), hue: g('u_hue'), contrast: g('u_contrast'),
+          glass: g('u_glass'), ca: g('u_ca'), masterBright: g('u_masterBright'),
           mirrorX: g('u_mirrorX'), hasSource: g('u_hasSource')
         };
       }
@@ -1382,6 +1617,8 @@
         gl.uniform1f(this.u.mode, ph.deformMode); gl.uniform1f(this.u.react, ph.react);
         gl.uniform1f(this.u.intensity, ph.intensity); gl.uniform1f(this.u.decay, ph.decay);
         gl.uniform1f(this.u.speed, ph.speed); gl.uniform1f(this.u.hue, ph.hue); gl.uniform1f(this.u.contrast, ph.contrast);
+        gl.uniform1f(this.u.glass, ph.glass !== undefined ? ph.glass : 0.55);
+        gl.uniform1f(this.u.ca, ph.ca !== undefined ? ph.ca : 0.20);
         gl.uniform1f(this.u.masterBright, masterBright);
         gl.uniform1i(this.u.mirrorX, (surf.source === 'camera' && ph.cameraMirror) ? 1 : 0);
         gl.uniform1i(this.u.hasSource, this.hasSource ? 1 : 0);
@@ -1452,8 +1689,10 @@
         const gl = this.gl, fb = gl.createFramebuffer(), tex = gl.createTexture();
         gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.bindTexture(gl.TEXTURE_2D, tex);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, this.canvas.width, this.canvas.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
         return { fb, tex };
       }
@@ -1544,51 +1783,68 @@
         this.surfaces = []; this.activeId = null; this.isGridMode = false; this.pinsVisible = true;
         this.drawPaintActive = true; this.maskEditMode = 'none'; this.masterBrightness = 1.25;
         this.pins = [0,1,2,3].map(i => document.getElementById(`pin-${i}`));
-        this.bindPinDrag(); this.load();
+        this.edges = {
+          top: document.getElementById('edge-top'),
+          bottom: document.getElementById('edge-bottom'),
+          left: document.getElementById('edge-left'),
+          right: document.getElementById('edge-right')
+        };
+        this.bindPinDrag(); this.bindEdgeDrag(); this.load();
       }
       getDefaults() {
         return {
-          s1: { dotColor: [0.898, 0.729, 0.0], dotBright: 1.60, gridW: 187, gridH: 120, dotSize: 0.012, spacing: 0.40, maxScale: 2.5, waveMod: 1.8, colorReact: 0.9, trailEnable: true, persistence: 0.82, zoomRate: 1.005, kaleidoEnable: true, segments: 8, twist: 0.0, zoom: 1.0, concentricEnable: true, ringScale: 2.96 },
+          s1: { dotColor: [0.898, 0.729, 0.0], dotBright: 1.60, glassReflect: 0.65, gridW: 187, gridH: 120, dotSize: 0.012, spacing: 0.40, maxScale: 2.5, waveMod: 1.8, colorReact: 0.9, trailEnable: true, persistence: 0.82, zoomRate: 1.005, kaleidoEnable: true, segments: 8, twist: 0.0, zoom: 1.0, concentricEnable: true, ringScale: 2.96 },
           s2: { col1: [0.0, 0.96, 0.83], col2: [1.0, 0.0, 0.5], react: 1.35, amp: 1.25, freq: 1.60, thickness: 0.004, rayCount: 5, ringFade: 0.55, glow: 0.75, zoom: 1.00, persistence: 0.45, zoomRate: 1.002, oscMode: true, gridEnable: false, subMode: 'circular' },
-          photism: { deformMode: 0, react: 1.15, intensity: 0.75, decay: 0.82, speed: 1.0, hue: 0.0, contrast: 1.10, cameraId: '', cameraMirror: true },
+          s3: { col1: [0.0, 0.96, 0.83], col2: [1.0, 0.12, 0.56], col3: [0.48, 0.17, 1.0], react: 1.40, warp: 1.55, speed: 0.95, scale: 2.10, spec: 1.35, persistence: 0.62, zoomRate: 1.002 },
+          photism: { deformMode: 0, react: 1.05, intensity: 0.55, decay: 0.62, speed: 0.85, hue: 0.0, contrast: 1.08, glass: 0.55, ca: 0.20, cameraId: '', cameraMirror: true },
           drawCfg: { mode: 'psychedelic', color: '#00f5d4', size: 12, eraser: false, meltSpeed: 0.80, meltAudio: 1.0, meltDecay: 0.94 }
         };
       }
       createData(name, pts, src = 'shader-0') {
         const def = this.getDefaults(), W = window.innerWidth, H = window.innerHeight;
-        const parsedStyle = src.startsWith('shader-') ? Math.min(1, parseInt(src.split('-')[1]) || 0) : 0;
+        const parsedStyle = src.startsWith('shader-') ? Math.min(2, Math.max(0, parseInt(src.split('-')[1]) || 0)) : 0;
         return {
           id: 's_' + Math.random().toString(36).substr(2, 8), name: name || `Área ${this.surfaces.length + 1}`,
-          source: src === 'shader-2' ? 'shader-1' : src, styleIdx: parsedStyle,
+          source: src, styleIdx: parsedStyle,
           mediaUrl: '', mediaMuted: true, mediaLoop: true, ytId: '', ytInteractive: false, opacity: 1.0,
           points: pts || [{ x: W * 0.08, y: H * 0.08 }, { x: W * 0.92, y: H * 0.08 }, { x: W * 0.92, y: H * 0.92 }, { x: W * 0.08, y: H * 0.92 }],
           maskPoints: [],
-          s1: JSON.parse(JSON.stringify(def.s1)), s2: JSON.parse(JSON.stringify(def.s2)),
+          maskShape: 'none', maskCircleR: 0.88, maskCircleSoft: 0.01,
+          s1: JSON.parse(JSON.stringify(def.s1)), s2: JSON.parse(JSON.stringify(def.s2)), s3: JSON.parse(JSON.stringify(def.s3)),
           photism: JSON.parse(JSON.stringify(def.photism)), drawCfg: JSON.parse(JSON.stringify(def.drawCfg))
         };
       }
       normalizeData(raw) {
-        const cleanSrc = raw.source === 'shader-2' ? 'shader-1' : raw.source;
+        const cleanSrc = raw.source || 'shader-0';
         const m = this.createData(raw.name, raw.points, cleanSrc);
         m.id = raw.id || m.id;
-        m.styleIdx = raw.styleIdx === 1 || cleanSrc === 'shader-1' ? 1 : 0;
+        m.styleIdx = (raw.styleIdx === 2 || cleanSrc === 'shader-2') ? 2 : ((raw.styleIdx === 1 || cleanSrc === 'shader-1') ? 1 : 0);
         m.mediaUrl = raw.mediaUrl || '';
         m.mediaMuted = raw.mediaMuted !== undefined ? raw.mediaMuted : true;
         m.mediaLoop = raw.mediaLoop !== undefined ? raw.mediaLoop : true;
         m.ytId = raw.ytId || ''; m.ytInteractive = !!raw.ytInteractive;
         m.opacity = raw.opacity !== undefined ? raw.opacity : 1.0;
         m.maskPoints = Array.isArray(raw.maskPoints) ? raw.maskPoints : [];
+        m.maskShape = raw.maskShape || (m.maskPoints.length >= 3 ? 'poly' : 'none');
+        m.maskCircleR = raw.maskCircleR !== undefined ? raw.maskCircleR : 0.88;
+        m.maskCircleSoft = raw.maskCircleSoft !== undefined ? raw.maskCircleSoft : 0.01;
         if (raw.s1) {
           Object.assign(m.s1, raw.s1);
           if (m.s1.dotBright === undefined) m.s1.dotBright = 1.60;
+          if (m.s1.glassReflect === undefined) m.s1.glassReflect = 0.65;
         }
         if (raw.s2 && raw.s2.react !== undefined) {
           Object.assign(m.s2, raw.s2);
-          if (raw.s2.subMode === 'radial') m.s2.subMode = 'circular';
+          if (m.s2.subMode === 'radial') m.s2.subMode = 'circular';
           if (m.s2.zoom === undefined) m.s2.zoom = 1.0;
           if (m.s2.ringFade === undefined) m.s2.ringFade = 0.55;
         }
-        if (raw.photism) Object.assign(m.photism, raw.photism);
+        if (raw.s3) Object.assign(m.s3, raw.s3);
+        if (raw.photism) {
+          Object.assign(m.photism, raw.photism);
+          if (m.photism.glass === undefined) m.photism.glass = 0.55;
+          if (m.photism.ca === undefined) m.photism.ca = 0.20;
+        }
         if (raw.drawCfg) Object.assign(m.drawCfg, raw.drawCfg);
         return m;
       }
@@ -1678,12 +1934,41 @@
         el.classList.toggle('draw-paint-mode', s.source === 'draw' && this.drawPaintActive);
         this.applyClipMask(s); this.renderMaskSvg(s);
       }
+      // Máscara em círculo PERFEITO (compensa a proporção real do quad na tela usando mask-image radial-gradient)
       applyClipMask(s) {
         if (!s.clipEl) return;
-        if (Array.isArray(s.maskPoints) && s.maskPoints.length >= 3) {
+        if (s.maskShape === 'circle') {
+          const [p0, p1, p2, p3] = s.points;
+          const topW = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+          const botW = Math.hypot(p2.x - p3.x, p2.y - p3.y);
+          const leftH = Math.hypot(p3.x - p0.x, p3.y - p0.y);
+          const rightH = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+          const realW = Math.max(1, (topW + botW) * 0.5);
+          const realH = Math.max(1, (leftH + rightH) * 0.5);
+          const minSide = Math.min(realW, realH);
+          const rScale = Math.max(0.15, Math.min(0.98, s.maskCircleR !== undefined ? s.maskCircleR : 0.88));
+          const soft = Math.max(0.0, Math.min(0.12, s.maskCircleSoft !== undefined ? s.maskCircleSoft : 0.01));
+
+          const rPx = (minSide * 0.5) * rScale;
+          const rxPct = (rPx / realW) * 100.0;
+          const ryPct = (rPx / realH) * 100.0;
+          const edgeStart = Math.max(0.0, (1.0 - soft) * 100.0);
+
+          const grad = `radial-gradient(ellipse ${rxPct.toFixed(3)}% ${ryPct.toFixed(3)}% at 50% 50%, #000 ${edgeStart.toFixed(2)}%, transparent 100%)`;
+          s.clipEl.style.clipPath = 'none';
+          s.clipEl.style.webkitClipPath = 'none';
+          s.clipEl.style.maskImage = grad;
+          s.clipEl.style.webkitMaskImage = grad;
+          s.clipEl.style.maskRepeat = 'no-repeat';
+          s.clipEl.style.webkitMaskRepeat = 'no-repeat';
+        } else if (Array.isArray(s.maskPoints) && s.maskPoints.length >= 3) {
+          s.clipEl.style.maskImage = 'none';
+          s.clipEl.style.webkitMaskImage = 'none';
           const poly = s.maskPoints.map(p => `${(p.x * 100).toFixed(2)}% ${(p.y * 100).toFixed(2)}%`).join(', ');
           s.clipEl.style.clipPath = `polygon(${poly})`; s.clipEl.style.webkitClipPath = `polygon(${poly})`;
         } else {
+          s.clipEl.style.maskImage = 'none';
+          s.clipEl.style.webkitMaskImage = 'none';
           s.clipEl.style.clipPath = 'none'; s.clipEl.style.webkitClipPath = 'none';
         }
       }
@@ -1728,6 +2013,7 @@
         });
       }
       handleMaskFreehandDown(e, s) {
+        s.maskShape = 'poly';
         const uv0 = screenToUnitUV(e.clientX, e.clientY, s.points);
         s.maskPoints = [{ x: Math.max(0, Math.min(1, uv0.u)), y: Math.max(0, Math.min(1, uv0.v)) }];
         let lx = e.clientX, ly = e.clientY;
@@ -1746,6 +2032,7 @@
         window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
       }
       handleMaskPolyAdd(e, s) {
+        s.maskShape = 'poly';
         const uv = screenToUnitUV(e.clientX, e.clientY, s.points);
         s.maskPoints.push({ x: Math.max(0, Math.min(1, uv.u)), y: Math.max(0, Math.min(1, uv.v)) });
         this.applyClipMask(s); this.renderMaskSvg(s); this.save();
@@ -1785,26 +2072,137 @@
           a21 = p1.y - p0.y + a31 * p1.y; a22 = p3.y - p0.y + a32 * p3.y; a23 = p0.y;
         }
         s.dom.style.transform = `matrix3d(${a11/w}, ${a21/w}, 0, ${a31/w}, ${a12/h}, ${a22/h}, 0, ${a32/h}, 0, 0, 1, 0, ${a13}, ${a23}, 0, 1.0)`;
+        if (s.maskShape === 'circle') this.applyClipMask(s);
+      }
+      syncEdgeHandles(cur) {
+        if (!cur || !this.pinsVisible) {
+          Object.values(this.edges).forEach(e => e.style.display = 'none');
+          return;
+        }
+        const [p0, p1, p2, p3] = cur.points;
+        const placeSegment = (el, a, b, isHoriz) => {
+          const len = Math.hypot(b.x - a.x, b.y - a.y);
+          const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+          const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
+          el.style.display = 'block';
+          if (isHoriz) {
+            el.style.width = `${Math.max(24, len - 24)}px`;
+            el.style.left = `${mx - Math.max(24, len - 24) * 0.5}px`;
+            el.style.top = `${my}px`;
+            el.style.transform = `translateY(-50%) rotate(${ang}deg)`;
+          } else {
+            el.style.height = `${Math.max(24, len - 24)}px`;
+            el.style.left = `${mx}px`;
+            el.style.top = `${my - Math.max(24, len - 24) * 0.5}px`;
+            el.style.transform = `translateX(-50%) rotate(${ang}deg)`;
+          }
+        };
+        placeSegment(this.edges.top, p0, p1, true);
+        placeSegment(this.edges.right, p1, p2, false);
+        placeSegment(this.edges.bottom, p3, p2, true);
+        placeSegment(this.edges.left, p0, p3, false);
       }
       syncPins() {
         const cur = this.getActive();
-        if (!cur || !this.pinsVisible) { this.pins.forEach(p => p.style.display = 'none'); return; }
+        if (!cur || !this.pinsVisible) {
+          this.pins.forEach(p => p.style.display = 'none');
+          this.syncEdgeHandles(null);
+          return;
+        }
         for (let i = 0; i < 4; i++) {
           this.pins[i].style.display = 'block'; this.pins[i].style.left = `${cur.points[i].x}px`; this.pins[i].style.top = `${cur.points[i].y}px`;
         }
+        this.syncEdgeHandles(cur);
       }
       bindPinDrag() {
+        const opposite = [2, 3, 0, 1];
         for (let i = 0; i < 4; i++) {
-          const pin = this.pins[i]; let dragging = false;
-          const onDown = (e) => { e.preventDefault(); e.stopPropagation(); dragging = true; pin.classList.add('active'); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp); };
-          const onMove = (e) => {
-            if (!dragging) return; const cur = this.getActive(); if (!cur) return;
-            cur.points[i].x = e.clientX; cur.points[i].y = e.clientY;
-            pin.style.left = `${e.clientX}px`; pin.style.top = `${e.clientY}px`; this.updateMatrix(cur);
+          const pin = this.pins[i]; let dragging = false, startPts = null, startX = 0, startY = 0;
+          const onDown = (e) => {
+            e.preventDefault(); e.stopPropagation();
+            const cur = this.getActive(); if (!cur) return;
+            dragging = true;
+            startPts = cur.points.map(p => ({ ...p }));
+            startX = e.clientX; startY = e.clientY;
+            pin.classList.add('active');
+            window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
           };
-          const onUp = () => { dragging = false; pin.classList.remove('active'); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); this.save(); };
+          const onMove = (e) => {
+            if (!dragging) return; const cur = this.getActive(); if (!cur || !startPts) return;
+            const dx = e.clientX - startX, dy = e.clientY - startY;
+            if (e.shiftKey) {
+              const anchor = startPts[opposite[i]];
+              const v0x = startPts[i].x - anchor.x, v0y = startPts[i].y - anchor.y;
+              const v1x = e.clientX - anchor.x, v1y = e.clientY - anchor.y;
+              const l0 = Math.max(1, Math.hypot(v0x, v0y));
+              const scale = Math.max(0.15, Math.hypot(v1x, v1y) / l0);
+              for (let k = 0; k < 4; k++) {
+                cur.points[k].x = anchor.x + (startPts[k].x - anchor.x) * scale;
+                cur.points[k].y = anchor.y + (startPts[k].y - anchor.y) * scale;
+              }
+            } else {
+              cur.points[i].x = startPts[i].x + dx;
+              cur.points[i].y = startPts[i].y + dy;
+              if (e.altKey) {
+                const opp = opposite[i];
+                cur.points[opp].x = startPts[opp].x - dx;
+                cur.points[opp].y = startPts[opp].y - dy;
+              }
+            }
+            this.updateMatrix(cur); this.syncPins();
+          };
+          const onUp = () => { dragging = false; startPts = null; pin.classList.remove('active'); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); this.save(); };
           pin.addEventListener('pointerdown', onDown);
         }
+      }
+      bindEdgeDrag() {
+        const specs = [
+          { el: this.edges.top, idxA: 0, idxB: 1, oppA: 3, oppB: 2 },
+          { el: this.edges.bottom, idxA: 3, idxB: 2, oppA: 0, oppB: 1 },
+          { el: this.edges.left, idxA: 0, idxB: 3, oppA: 1, oppB: 2 },
+          { el: this.edges.right, idxA: 1, idxB: 2, oppA: 0, oppB: 3 }
+        ];
+        specs.forEach(({ el, idxA, idxB, oppA, oppB }) => {
+          let dragging = false, startPts = null, startX = 0, startY = 0;
+          const onDown = (e) => {
+            e.preventDefault(); e.stopPropagation();
+            const cur = this.getActive(); if (!cur) return;
+            dragging = true;
+            startPts = cur.points.map(p => ({ ...p }));
+            startX = e.clientX; startY = e.clientY;
+            el.classList.add('active');
+            window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
+          };
+          const onMove = (e) => {
+            if (!dragging) return;
+            const cur = this.getActive(); if (!cur || !startPts) return;
+            const dx = e.clientX - startX, dy = e.clientY - startY;
+            cur.points[idxA].x = startPts[idxA].x + dx;
+            cur.points[idxA].y = startPts[idxA].y + dy;
+            cur.points[idxB].x = startPts[idxB].x + dx;
+            cur.points[idxB].y = startPts[idxB].y + dy;
+            if (e.altKey) {
+              cur.points[oppA].x = startPts[oppA].x - dx;
+              cur.points[oppA].y = startPts[oppA].y - dy;
+              cur.points[oppB].x = startPts[oppB].x - dx;
+              cur.points[oppB].y = startPts[oppB].y - dy;
+            }
+            if (e.shiftKey) {
+              const cx = (startPts[0].x + startPts[1].x + startPts[2].x + startPts[3].x) * 0.25;
+              const cy = (startPts[0].y + startPts[1].y + startPts[2].y + startPts[3].y) * 0.25;
+              const d0 = Math.max(10, Math.hypot((startPts[idxA].x + startPts[idxB].x) * 0.5 - cx, (startPts[idxA].y + startPts[idxB].y) * 0.5 - cy));
+              const d1 = Math.max(10, Math.hypot((cur.points[idxA].x + cur.points[idxB].x) * 0.5 - cx, (cur.points[idxA].y + cur.points[idxB].y) * 0.5 - cy));
+              const kScale = d1 / d0;
+              for (let k = 0; k < 4; k++) {
+                cur.points[k].x = cx + (startPts[k].x - cx) * kScale;
+                cur.points[k].y = cy + (startPts[k].y - cy) * kScale;
+              }
+            }
+            this.updateMatrix(cur); this.syncPins();
+          };
+          const onUp = () => { dragging = false; startPts = null; el.classList.remove('active'); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); this.save(); };
+          el.addEventListener('pointerdown', onDown);
+        });
       }
       startPan(e, s) {
         let dragging = true, lx = e.clientX, ly = e.clientY;
@@ -1846,18 +2244,19 @@
       }
       serializeSurface(s) {
         return {
-          id: s.id, name: s.name, source: s.source, styleIdx: s.styleIdx === 1 ? 1 : 0,
+          id: s.id, name: s.name, source: s.source, styleIdx: s.styleIdx,
           mediaUrl: s.mediaUrl && !s.mediaUrl.startsWith('blob:') ? s.mediaUrl : '',
           mediaMuted: s.mediaMuted, mediaLoop: s.mediaLoop, ytId: s.ytId, ytInteractive: s.ytInteractive,
           opacity: s.opacity, points: s.points, maskPoints: s.maskPoints,
-          s1: s.s1, s2: s.s2, photism: s.photism, drawCfg: s.drawCfg
+          maskShape: s.maskShape, maskCircleR: s.maskCircleR, maskCircleSoft: s.maskCircleSoft,
+          s1: s.s1, s2: s.s2, s3: s.s3, photism: s.photism, drawCfg: s.drawCfg
         };
       }
       save() {
-        localStorage.setItem('audioview_m_v26', JSON.stringify({ activeId: this.activeId, masterBrightness: this.masterBrightness, surfaces: this.surfaces.map(s => this.serializeSurface(s)) }));
+        localStorage.setItem('audioview_m_v28', JSON.stringify({ activeId: this.activeId, masterBrightness: this.masterBrightness, surfaces: this.surfaces.map(s => this.serializeSurface(s)) }));
       }
       load() {
-        const raw = localStorage.getItem('audioview_m_v26') || localStorage.getItem('audioview_m_v25') || localStorage.getItem('audioview_m_v24') || localStorage.getItem('audioview_m_v23') || localStorage.getItem('audioview_m_v22') || localStorage.getItem('audioview_m_v21') || localStorage.getItem('audioview_m_v20');
+        const raw = localStorage.getItem('audioview_m_v28') || localStorage.getItem('audioview_m_v27') || localStorage.getItem('audioview_m_v26') || localStorage.getItem('audioview_m_v25') || localStorage.getItem('audioview_m_v24') || localStorage.getItem('audioview_m_v23') || localStorage.getItem('audioview_m_v22') || localStorage.getItem('audioview_m_v21') || localStorage.getItem('audioview_m_v20');
         if (raw) {
           try {
             const d = JSON.parse(raw);
@@ -1871,7 +2270,7 @@
       }
       exportPreset() {
         return {
-          version: "v26", activeId: this.activeId, masterBrightness: this.masterBrightness,
+          version: "v28", activeId: this.activeId, masterBrightness: this.masterBrightness,
           audio: { sens: this.audio.sens, gain: this.audio.gain, gate: this.audio.gate, smoothing: this.audio.smoothing, bassAtt: this.audio.bassAtt, sourceMode: this.audio.sourceMode },
           surfaces: this.surfaces.map(s => this.serializeSurface(s))
         };
@@ -1925,9 +2324,9 @@
       const rgbToHex = (r) => (!Array.isArray(r) || r.length < 3) ? "#ffffff" : `#${Math.round(r[0]*255).toString(16).padStart(2,'0')}${Math.round(r[1]*255).toString(16).padStart(2,'0')}${Math.round(r[2]*255).toString(16).padStart(2,'0')}`;
       const parseYt = (t) => { if (!t) return null; t = t.trim(); if (/^[a-zA-Z0-9_-]{11}$/.test(t)) return t; const m = t.match(/^.*(youtu.be\/|v\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/); return (m && m[2].length === 11) ? m[2] : null; };
 
-      const hudPrefsRaw = localStorage.getItem('audioview_hud_prefs_v26') || localStorage.getItem('audioview_hud_prefs_v25') || localStorage.getItem('audioview_hud_prefs_v24') || localStorage.getItem('audioview_hud_prefs_v23') || localStorage.getItem('audioview_hud_prefs_v22') || localStorage.getItem('audioview_hud_prefs_v21') || localStorage.getItem('audioview_hud_prefs_v20');
+      const hudPrefsRaw = localStorage.getItem('audioview_hud_prefs_v28') || localStorage.getItem('audioview_hud_prefs_v27') || localStorage.getItem('audioview_hud_prefs_v26') || localStorage.getItem('audioview_hud_prefs_v25');
       const hudPrefs = hudPrefsRaw ? JSON.parse(hudPrefsRaw) : { hudAlpha: 0.38, deviceMode: window.innerWidth < 768 ? 'mobile' : 'desktop' };
-      const saveHudPrefs = () => localStorage.setItem('audioview_hud_prefs_v26', JSON.stringify(hudPrefs));
+      const saveHudPrefs = () => localStorage.setItem('audioview_hud_prefs_v28', JSON.stringify(hudPrefs));
 
       const hudOpSlider = document.getElementById('p-hud-opacity'), hudOpVal = document.getElementById('v-hud-opacity');
       function applyHudAlpha(a) {
@@ -1980,7 +2379,7 @@
       function wakeHudTemporarily(e) {
         if (!hudCinemaHidden || Date.now() < hudWakeLockUntil) return;
         document.body.classList.remove('hud-sleeping');
-        if (e && e.target && e.target.closest('#sidebar-drawer, #top-bar, #btn-hud-float, .warp-pin')) clearSleepTimer();
+        if (e && e.target && e.target.closest('#sidebar-drawer, #top-bar, #btn-hud-float, .warp-pin, .warp-edge-hit')) clearSleepTimer();
         else scheduleSleep();
       }
       function setCinemaHud(hidden) {
@@ -2015,7 +2414,7 @@
         topSel.value = manager.activeId; sideSel.value = manager.activeId;
         const cur = manager.getActive(); if (!cur) return;
 
-        inName.value = cur.name; inSrc.value = cur.source === 'shader-2' ? 'shader-1' : cur.source;
+        inName.value = cur.name; inSrc.value = cur.source;
         opSlide.value = cur.opacity !== undefined ? cur.opacity : 1.0;
         opVal.innerText = Number(opSlide.value).toFixed(2);
 
@@ -2037,6 +2436,8 @@
         setPh('p-ph-react', ph.react); setPh('p-ph-intensity', ph.intensity);
         setPh('p-ph-decay', ph.decay); setPh('p-ph-speed', ph.speed);
         setPh('p-ph-hue', ph.hue); setPh('p-ph-contrast', ph.contrast);
+        setPh('p-ph-glass', ph.glass !== undefined ? ph.glass : 0.55);
+        setPh('p-ph-ca', ph.ca !== undefined ? ph.ca : 0.20);
 
         const dc = cur.drawCfg;
         document.getElementById('p-draw-mode').value = dc.mode;
@@ -2053,26 +2454,38 @@
         setPh('p-draw-melt', dc.meltSpeed); setPh('p-draw-audio', dc.meltAudio); setPh('p-draw-decay', dc.meltDecay, 3);
 
         const mStat = document.getElementById('mask-status');
+        const circleCtrl = document.getElementById('mask-circle-controls');
         document.getElementById('btn-mask-done').style.display = manager.maskEditMode !== 'none' ? 'block' : 'none';
+        document.getElementById('btn-mask-circle').classList.toggle('active', cur.maskShape === 'circle');
+        circleCtrl.style.display = cur.maskShape === 'circle' ? 'flex' : 'none';
+        document.getElementById('p-mask-circle-r').value = cur.maskCircleR !== undefined ? cur.maskCircleR : 0.88;
+        document.getElementById('v-mask-circle-r').innerText = Number(document.getElementById('p-mask-circle-r').value).toFixed(2);
+        document.getElementById('p-mask-circle-soft').value = cur.maskCircleSoft !== undefined ? cur.maskCircleSoft : 0.01;
+        document.getElementById('v-mask-circle-soft').innerText = Number(document.getElementById('p-mask-circle-soft').value).toFixed(3);
+
         if (manager.maskEditMode === 'freehand') mStat.innerText = "Arraste na área para traçar o contorno...";
         else if (manager.maskEditMode === 'poly') mStat.innerText = `Clique para adicionar pontos (${cur.maskPoints.length}) e arraste vértices.`;
+        else if (cur.maskShape === 'circle') mStat.innerText = "Recorte ativo: Círculo perfeito";
         else mStat.innerText = (cur.maskPoints && cur.maskPoints.length >= 3) ? `Recorte ativo (${cur.maskPoints.length} pontos)` : "Sem recorte (Quad completo)";
 
-        const sIdx = cur.source.startsWith('shader-') ? (cur.styleIdx === 1 ? 1 : 0) : -1;
+        const sIdx = cur.source.startsWith('shader-') ? (cur.styleIdx === 2 ? 2 : (cur.styleIdx === 1 ? 1 : 0)) : -1;
         document.getElementById('btn-select-s1').classList.toggle('active', sIdx === 0);
         document.getElementById('btn-select-s2').classList.toggle('active', sIdx === 1);
+        document.getElementById('btn-select-s3').classList.toggle('active', sIdx === 2);
         document.getElementById('container-style-1').style.display = sIdx === 0 ? 'block' : 'none';
         document.getElementById('container-style-2').style.display = sIdx === 1 ? 'block' : 'none';
+        document.getElementById('container-style-3').style.display = sIdx === 2 ? 'block' : 'none';
 
         const setV = (id, v, f) => {
           const el = document.getElementById(id);
-          if (el) { el.value = v; const vl = document.getElementById(id.replace(/p[12]-/, 'v'+(sIdx+1)+'-')); if (vl) vl.innerText = f !== undefined ? Number(v).toFixed(f) : v; }
+          if (el) { el.value = v; const vl = document.getElementById(id.replace(/p[123]-/, 'v'+(sIdx+1)+'-')); if (vl) vl.innerText = f !== undefined ? Number(v).toFixed(f) : v; }
         };
         const setC = (id, rgb) => { const el = document.getElementById(id); if (el) el.value = rgbToHex(rgb); };
 
         if (sIdx === 0) {
           const p = cur.s1;
           setV('p1-bright', p.dotBright !== undefined ? p.dotBright : 1.60, 2);
+          setV('p1-glass', p.glassReflect !== undefined ? p.glassReflect : 0.65, 2);
           setV('p1-dot-size', p.dotSize, 3); setV('p1-spacing', p.spacing, 2); setV('p1-max-scale', p.maxScale, 1);
           setV('p1-wave-mod', p.waveMod, 1); setV('p1-color-react', p.colorReact, 2); setV('p1-segments', p.segments);
           setV('p1-twist', p.twist, 2); setV('p1-zoom', p.zoom, 2); setV('p1-ring-scale', p.ringScale, 2);
@@ -2093,6 +2506,12 @@
           setV('p2-react', p.react, 2); setV('p2-amp', p.amp, 2); setV('p2-freq', p.freq, 2);
           setV('p2-thickness', p.thickness, 3); setV('p2-glow', p.glow !== undefined ? p.glow : 0.75, 2);
           setV('p2-persistence', p.persistence, 2);
+        } else if (sIdx === 2) {
+          const p = cur.s3;
+          setC('p3-col1', p.col1); setC('p3-col2', p.col2); setC('p3-col3', p.col3);
+          setV('p3-react', p.react, 2); setV('p3-warp', p.warp, 2);
+          setV('p3-speed', p.speed, 2); setV('p3-scale', p.scale, 2);
+          setV('p3-spec', p.spec, 2); setV('p3-persistence', p.persistence, 2);
         }
       }
 
@@ -2113,27 +2532,26 @@
 
       function setSrc(type) {
         const cur = manager.getActive(); if (!cur) return;
-        cur.source = type; if (type.startsWith('shader-')) cur.styleIdx = parseInt(type.split('-')[1]) === 1 ? 1 : 0;
+        cur.source = type;
+        if (type.startsWith('shader-')) cur.styleIdx = Math.min(2, Math.max(0, parseInt(type.split('-')[1]) || 0));
         manager.rebuildContent(cur); manager.save(); syncUI();
       }
       inSrc.addEventListener('change', (e) => setSrc(e.target.value));
       document.getElementById('btn-select-s1').addEventListener('click', () => setSrc('shader-0'));
       document.getElementById('btn-select-s2').addEventListener('click', () => setSrc('shader-1'));
+      document.getElementById('btn-select-s3').addEventListener('click', () => setSrc('shader-2'));
 
       document.getElementById('p2-osc-mode').addEventListener('change', (e) => {
         const cur = manager.getActive(); if (!cur) return;
-        cur.s2.oscMode = e.target.checked;
-        manager.save(); syncUI();
+        cur.s2.oscMode = e.target.checked; manager.save(); syncUI();
       });
       document.getElementById('p2-grid-enable').addEventListener('change', (e) => {
         const cur = manager.getActive(); if (!cur) return;
-        cur.s2.gridEnable = e.target.checked;
-        manager.save();
+        cur.s2.gridEnable = e.target.checked; manager.save();
       });
       document.getElementById('p2-osc-submode').addEventListener('change', (e) => {
         const cur = manager.getActive(); if (!cur) return;
-        cur.s2.subMode = e.target.value;
-        manager.save(); syncUI();
+        cur.s2.subMode = e.target.value; manager.save(); syncUI();
       });
 
       const selCam = document.getElementById('select-camera-device');
@@ -2197,8 +2615,23 @@
         } catch(e) { alert("Pressione Ctrl+V na janela para colar a imagem copiada."); }
       });
 
+      const phPresets = {
+        natural:  { deformMode: 0, react: 0.75, intensity: 0.25, decay: 0.35, speed: 0.65, hue: 0.0, contrast: 1.05, glass: 0.25, ca: 0.08 },
+        halation: { deformMode: 2, react: 1.05, intensity: 0.45, decay: 0.68, speed: 0.80, hue: 0.0, contrast: 1.12, glass: 1.15, ca: 0.28 },
+        glass:    { deformMode: 0, react: 0.90, intensity: 0.35, decay: 0.48, speed: 0.75, hue: 0.0, contrast: 1.14, glass: 1.35, ca: 0.42 },
+        reset:    { deformMode: 0, react: 1.05, intensity: 0.55, decay: 0.62, speed: 0.85, hue: 0.0, contrast: 1.08, glass: 0.55, ca: 0.20 }
+      };
+      document.querySelectorAll('[data-ph-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cur = manager.getActive(); if (!cur) return;
+          const preset = phPresets[btn.dataset.phPreset]; if (!preset) return;
+          Object.assign(cur.photism, preset);
+          manager.save(); syncUI();
+        });
+      });
+
       document.getElementById('p-ph-mode').addEventListener('change', (e) => { const cur = manager.getActive(); if (cur) { cur.photism.deformMode = parseInt(e.target.value); manager.save(); } });
-      [['p-ph-react','react'],['p-ph-intensity','intensity'],['p-ph-decay','decay'],['p-ph-speed','speed'],['p-ph-hue','hue'],['p-ph-contrast','contrast']].forEach(([id, k]) => {
+      [['p-ph-react','react'],['p-ph-intensity','intensity'],['p-ph-decay','decay'],['p-ph-speed','speed'],['p-ph-hue','hue'],['p-ph-contrast','contrast'],['p-ph-glass','glass'],['p-ph-ca','ca']].forEach(([id, k]) => {
         document.getElementById(id).addEventListener('input', (e) => {
           const cur = manager.getActive(); if (!cur) return;
           const v = parseFloat(e.target.value); cur.photism[k] = v;
@@ -2223,10 +2656,29 @@
 
       document.getElementById('btn-mask-freehand').addEventListener('click', () => { manager.maskEditMode = manager.maskEditMode === 'freehand' ? 'none' : 'freehand'; manager.syncMaskOverlays(); syncUI(); });
       document.getElementById('btn-mask-poly').addEventListener('click', () => { manager.maskEditMode = manager.maskEditMode === 'poly' ? 'none' : 'poly'; manager.syncMaskOverlays(); syncUI(); });
+      document.getElementById('btn-mask-circle').addEventListener('click', () => {
+        const cur = manager.getActive(); if (!cur) return;
+        cur.maskShape = cur.maskShape === 'circle' ? 'none' : 'circle';
+        manager.maskEditMode = 'none';
+        manager.applyClipMask(cur); manager.syncMaskOverlays(); manager.save(); syncUI();
+      });
+      document.getElementById('p-mask-circle-r').addEventListener('input', (e) => {
+        const cur = manager.getActive(); if (!cur) return;
+        cur.maskCircleR = parseFloat(e.target.value);
+        document.getElementById('v-mask-circle-r').innerText = cur.maskCircleR.toFixed(2);
+        manager.applyClipMask(cur); manager.save();
+      });
+      document.getElementById('p-mask-circle-soft').addEventListener('input', (e) => {
+        const cur = manager.getActive(); if (!cur) return;
+        cur.maskCircleSoft = parseFloat(e.target.value);
+        document.getElementById('v-mask-circle-soft').innerText = cur.maskCircleSoft.toFixed(3);
+        manager.applyClipMask(cur); manager.save();
+      });
       document.getElementById('btn-mask-done').addEventListener('click', () => { manager.maskEditMode = 'none'; manager.syncMaskOverlays(); syncUI(); });
       document.getElementById('btn-mask-reset').addEventListener('click', () => {
         const cur = manager.getActive(); if (!cur) return;
-        cur.maskPoints = []; manager.maskEditMode = 'none'; manager.applyClipMask(cur); manager.syncMaskOverlays(); manager.save(); syncUI();
+        cur.maskPoints = []; cur.maskShape = 'none'; manager.maskEditMode = 'none';
+        manager.applyClipMask(cur); manager.syncMaskOverlays(); manager.save(); syncUI();
       });
 
       const fileIn = document.getElementById('input-media-file');
@@ -2273,9 +2725,9 @@
         el.addEventListener('input', (e) => {
           const cur = manager.getActive(); if (!cur) return;
           const v = isF ? parseFloat(e.target.value) : parseInt(e.target.value);
-          const t = cur.styleIdx === 1 ? cur.s2 : cur.s1;
+          const t = cur.styleIdx === 2 ? cur.s3 : (cur.styleIdx === 1 ? cur.s2 : cur.s1);
           t[p] = v;
-          const vEl = document.getElementById(id.replace(/p[12]-/, 'v'+(cur.styleIdx+1)+'-'));
+          const vEl = document.getElementById(id.replace(/p[123]-/, 'v'+(cur.styleIdx+1)+'-'));
           if (vEl) vEl.innerText = isF ? v.toFixed(stp) : v;
           manager.save();
         });
@@ -2284,11 +2736,12 @@
         const el = document.getElementById(id); if (!el) return;
         el.addEventListener('input', (e) => {
           const cur = manager.getActive(); if (!cur) return;
-          const t = cur.styleIdx === 1 ? cur.s2 : cur.s1;
+          const t = cur.styleIdx === 2 ? cur.s3 : (cur.styleIdx === 1 ? cur.s2 : cur.s1);
           t[p] = hexToRgb(e.target.value); manager.save();
         });
       }
       bindS('p1-bright', 'dotBright', true, 2);
+      bindS('p1-glass', 'glassReflect', true, 2);
       bindS('p1-dot-size', 'dotSize', true, 3); bindS('p1-spacing', 'spacing', true, 2); bindS('p1-max-scale', 'maxScale', true, 1);
       bindS('p1-wave-mod', 'waveMod', true, 1); bindS('p1-color-react', 'colorReact', true, 2); bindS('p1-segments', 'segments', false);
       bindS('p1-twist', 'twist', true, 2); bindS('p1-zoom', 'zoom', true, 2); bindS('p1-ring-scale', 'ringScale', true, 2); bindC('p1-dot-color', 'dotColor');
@@ -2302,6 +2755,11 @@
       bindS('p2-react', 'react', true, 2); bindS('p2-amp', 'amp', true, 2); bindS('p2-freq', 'freq', true, 2);
       bindS('p2-thickness', 'thickness', true, 3); bindS('p2-glow', 'glow', true, 2);
       bindS('p2-persistence', 'persistence', true, 2);
+
+      bindC('p3-col1', 'col1'); bindC('p3-col2', 'col2'); bindC('p3-col3', 'col3');
+      bindS('p3-react', 'react', true, 2); bindS('p3-warp', 'warp', true, 2);
+      bindS('p3-speed', 'speed', true, 2); bindS('p3-scale', 'scale', true, 2);
+      bindS('p3-spec', 'spec', true, 2); bindS('p3-persistence', 'persistence', true, 2);
 
       ['p-audio-smooth', 'p-audio-sens', 'p-audio-gain', 'p-noise-gate', 'p-bass-att'].forEach(id => {
         document.getElementById(id).addEventListener('input', (e) => {
@@ -2330,13 +2788,8 @@
         }
       }
 
-      audio.onStreamEnded = () => {
-        updateAudioSourceUI();
-      };
-
-      window.addEventListener('audio-source-sync', () => {
-        updateAudioSourceUI();
-      });
+      audio.onStreamEnded = () => { updateAudioSourceUI(); };
+      window.addEventListener('audio-source-sync', () => { updateAudioSourceUI(); });
 
       selAudioSrc.addEventListener('change', async (e) => {
         audio.sourceMode = e.target.value;
