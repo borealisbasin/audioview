@@ -87,7 +87,7 @@
       backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%);
       border: 1px solid var(--border); color: var(--text); padding: 9px 16px; border-radius: 999px;
       font-size: 10.5px; font-family: var(--font-mono); font-weight: 600; cursor: pointer;
-      transition: opacity 0.25s ease, transform 0.25s ease, background 0.2;
+      transition: opacity 0.25s ease, transform 0.25s ease, background 0.2s;
     }
     #btn-hud-float:hover { background: rgba(255, 255, 255, 0.14); }
     #btn-hud-float.is-auto-mode { background: rgba(255, 255, 255, 0.16); color: #fff; }
@@ -323,7 +323,7 @@
       <details open>
         <summary>Dot Grid (Área Ativa)</summary>
         <div class="section-body">
-          <div class="ctrl-row"><label>Brilho Dot Grid</label><input type="range" id="p1-bright" min="0.20" max="2.50" step="0.05" value="1.05"><span class="ctrl-val" id="v1-bright">1.05</span></div>
+          <div class="ctrl-row"><label>Brilho Dot Grid</label><input type="range" id="p1-bright" min="0.20" max="2.50" step="0.05" value="1.15"><span class="ctrl-val" id="v1-bright">1.15</span></div>
           <div class="ctrl-row"><label>Cor 1 (Halo / Base)</label><input type="color" id="p1-dot-color" value="#1a66ff"></div>
           <div class="ctrl-row"><label>Cor 2 (Membrana / Web)</label><input type="color" id="p1-dot-color2" value="#d970ff"></div>
           <div class="ctrl-row"><label>Cor 3 (Veias / Núcleo)</label><input type="color" id="p1-dot-color3" value="#fff0ff"></div>
@@ -744,43 +744,11 @@
       return acesToneMap(col * vig * audioLift * (masterB * 0.78) * 0.95);
     }
 
-    vec3 opticalPrismPalette(float t, vec3 userCol) {
-      vec3 cLime   = vec3(0.32, 0.95, 0.08);
-      vec3 cGold   = vec3(1.00, 0.72, 0.04);
-      vec3 cCoral  = vec3(0.98, 0.14, 0.28);
-      vec3 cViolet = vec3(0.36, 0.08, 0.96);
-      vec3 cBlue   = vec3(0.06, 0.34, 1.00);
-      vec3 cCyan   = vec3(0.02, 0.82, 0.94);
-      float x = fract(t) * 6.0;
-      vec3 p;
-      if (x < 1.0)      p = mix(cLime,   cCyan,   x);
-      else if (x < 2.0) p = mix(cCyan,   cBlue,   x - 1.0);
-      else if (x < 3.0) p = mix(cBlue,   cViolet, x - 2.0);
-      else if (x < 4.0) p = mix(cViolet, cCoral,  x - 3.0);
-      else if (x < 5.0) p = mix(cCoral,  cGold,   x - 4.0);
-      else              p = mix(cGold,   cLime,   x - 5.0);
-      return mix(p, userCol, 0.24);
-    }
-
-    vec3 dotGridLightOrb(vec2 gv, float radius, float energy, vec3 col, float treb) {
-      float d = length(gv);
-      if (d > radius * 4.5) return vec3(0.0);
-      float core = exp(-(d * d) / max(radius * radius * 0.28, 1e-5));
-      float innerLens = smoothstep(radius, radius * 0.15, d);
-      float aura = (radius * radius * 0.55) / (d * d + radius * radius * 0.42);
-      float glint = exp(-dot(gv - vec2(-0.22, 0.24) * radius, gv - vec2(-0.22, 0.24) * radius) / max(radius * radius * 0.08, 1e-5));
-      vec3 c = col * (innerLens * 0.65 + core * 0.72 + aura * 0.34) * (0.45 + energy * 0.95);
-      c += mix(col, vec3(1.0, 0.97, 0.92), 0.38) * glint * (0.28 + treb * 0.65);
-      return c;
-    }
-
-        // --- Dot Grid v4: Cellular Iris / Bioluminescent Mycelium Web (exact match to video_1.mp4) ---
     vec2 dgHash22(vec2 p) {
       p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
       return fract(sin(p) * 43758.5453);
     }
 
-    // Smooth Voronoi returning (F1, F2 - F1 edge ridge distance)
     vec2 dgVoronoi(vec2 x, float t) {
       vec2 n = floor(x);
       vec2 f = fract(x);
@@ -806,7 +774,6 @@
 
     vec3 renderStyle1(vec2 uv) {
       float aDrive = clamp(u_audio, 0.0, 1.0);
-      // Pure black screen when silent
       if (aDrive <= 0.001) return vec3(0.0);
 
       float react = max(0.10, u_colorReact);
@@ -820,33 +787,27 @@
       float rotAmt = max(0.0, u_dotRot);
       float t = (u_waveP * 0.34 + u_spinP * 0.14) * speed;
 
-      // Tunnel zoom breathing on bass
       vec2 p = uv / max(u_zoom, 0.25);
       p /= max(0.55, 1.0 + bassMod * 0.16 * maxScaleNorm);
 
-      // Optional continuous rotation when u_dotRot > 0
       float smoothRot = (u_waveP * 0.08 + u_spinP * 0.15) * speed * rotAmt;
       p = mat2(cos(smoothRot), -sin(smoothRot), sin(smoothRot), cos(smoothRot)) * p;
 
       float r = length(p);
       float theta = atan(p.y, p.x);
 
-      // Organic twist driven by u_twist & mids
-      float thetaTwist = theta + u_twist * 1.15 * log(max(r, 0.05)) + 0.18 * sin(r * 3.5 - t * 0.8) * waveModNorm;
+      float thetaTwist = theta + u_twist * 1.15 * log(max(r, 0.035)) + 0.18 * sin(r * 3.5 - t * 0.8) * waveModNorm;
 
-      // Optional kaleidoscopic symmetry (creates 00:14 hourglass / 00:20-00:22 X-plume blooms)
       float segs = max(2.0, floor(u_segments + 0.5));
       float seg = TAU / segs;
       float aSym = u_kaleidoEnable
         ? abs(mod(thetaTwist + TAU * 4.0, seg) - seg * 0.5)
         : thetaTwist;
 
-      // Stretched polar space for radiating cellular iris / mycelium membranes
       float cellScale = max(0.5, u_ringScale) * 1.15;
       float radDensity = 0.42 / max(u_spacing, 0.12);
-      float logR = log(max(r, 0.025));
+      float logR = log(max(r, 0.015));
 
-      // Subtle organic domain warp (replicates the living biological undulation in video_1.mp4)
       vec2 warpP = vec2(aSym * 2.2, logR * 1.4 - t * 0.25);
       float w1 = fbm(warpP * (1.2 + 0.4 * waveModNorm) + vec2(t * 0.18, -t * 0.14)) - 0.5;
       float w2 = fbm(warpP * 1.8 + vec2(5.1, 2.7) + vec2(-t * 0.16, t * 0.22)) - 0.5;
@@ -855,68 +816,55 @@
         logR * (1.65 * cellScale) - t * (0.38 + bassMod * 0.28) + w2 * (0.45 + midMod * 0.28)
       );
 
-      // Primary cellular web (stretched translucent honeycomb membranes)
       vec2 v1 = dgVoronoi(qPolar * vec2(1.35, 0.82), t * 0.45 + midMod * 0.6);
       float webLine1 = smoothstep(0.11 + u_dotSize * 1.8, 0.008, v1.y);
       float webHollow1 = smoothstep(0.05, 0.36, v1.y);
 
-      // Secondary fine fibrous network (matches the delicate branching filaments in 00:00, 00:04, 00:14)
       vec2 v2 = dgVoronoi(qPolar * vec2(2.65, 1.55) + vec2(1.7, 3.1), -t * 0.35 + trebMod * 0.5);
       float webLine2 = smoothstep(0.09 + u_dotSize * 1.2, 0.006, v2.y);
 
-      // Fine radial iris striations (high-frequency cilia/crypt lines seen in 00:02 - 00:10)
       float irisWave = sin(aSym * (segs * 14.0 + radDensity * 18.0) + w1 * 7.5 + sin(logR * 8.0 - t) * 1.2);
       float irisFibers = pow(max(0.0, irisWave), 5.0) * (0.45 + 0.55 * trebMod);
 
-      // Bilateral / X-plume architectural modulation (frames 00:14 - 00:22)
       float plumeMask = 1.0;
       if (u_kaleidoEnable) {
         float cosSeg = cos(aSym * segs * 0.5);
         plumeMask = mix(0.38, 1.28, pow(max(0.0, cosSeg), 1.6));
       }
 
-      // Crisp dark pupil / central void (frames 00:00 - 00:12)
-      float pupilR = clamp(0.11 + bassMod * 0.045 + 0.02 * sin(t * 0.8), 0.04, 0.28);
-      float pupilMask = smoothstep(pupilR * 0.72, pupilR * 1.18, r);
+      // Centro compacto para preencher melhor a tela sem buraco grande no zoom mínimo
+      float pupilR = clamp(0.022 + bassMod * 0.014 + 0.006 * sin(t * 0.8), 0.012, 0.062);
+      float pupilMask = smoothstep(pupilR * 0.60, pupilR * 1.15, r);
 
-      // Concentric glowing halo ring around the pupil
-      float haloRing = exp(-pow((r - pupilR * 1.35) / max(0.09, 0.14 + bassMod * 0.06), 2.0));
-      float outerFade = smoothstep(1.95, 0.32, r);
+      float haloRing = exp(-pow((r - pupilR * 1.55) / max(0.05, 0.11 + bassMod * 0.045), 2.0));
+      float outerFade = smoothstep(3.20, 0.72, r);
       float webEnv = u_concentricEnable
-        ? smoothstep(pupilR * 0.85, pupilR * 2.2, r) * outerFade
+        ? smoothstep(pupilR * 0.75, pupilR * 2.1, r) * outerFade
         : outerFade;
 
-      // Color mixing using the 3 user-customizable colors (defaults match video_1.mp4)
-      vec3 cHalo = u_dotColor;   // Electric Cobalt Blue (#1a66ff)
-      vec3 cWeb  = u_dotColor2;  // Orchid / Lilac Pink (#d970ff)
-      vec3 cCore = u_dotColor3;  // Luminous Lavender White (#fff0ff)
+      vec3 cHalo = u_dotColor;
+      vec3 cWeb  = u_dotColor2;
+      vec3 cCore = u_dotColor3;
 
       vec3 col = vec3(0.0);
 
-      // Deep indigo/cobalt inner halo & striated iris bed
       col += cHalo * (haloRing * (0.95 + bassMod * 0.65) + irisFibers * webEnv * 0.42) * plumeMask;
 
-      // Translucent darkened cellular pockets with glowing lilac-pink membrane walls
-      float cellGrad = smoothstep(0.16, 0.88, r);
+      float cellGrad = smoothstep(0.08, 0.92, r);
       vec3 webTint = mix(cHalo, cWeb, clamp(cellGrad * 0.92 + w1 * 0.35 + midMod * 0.22, 0.0, 1.0));
       col += webTint * (webLine1 * 0.92 + webLine2 * 0.48) * webEnv * plumeMask * (0.65 + trebMod * 0.55);
 
-      // Soft translucent membrane sheen inside cells
       col += mix(cHalo, cWeb, 0.65) * (1.0 - webHollow1) * 0.22 * webEnv * plumeMask * (0.45 + bassMod * 0.45);
 
-      // Hot glowing vein crests & delicate core filaments
       float hotVeins = pow(max(0.0, webLine1 * (0.55 + 0.45 * webLine2)), 1.65);
       col += cCore * hotVeins * webEnv * (0.58 + trebMod * 0.85) * plumeMask;
 
-      // Crisp inner rim highlight right at the dark pupil edge
-      float rimEdge = exp(-pow((r - pupilR * 1.02) / 0.022, 2.0));
+      float rimEdge = exp(-pow((r - pupilR * 1.05) / 0.015, 2.0));
       col += mix(cHalo, cCore, 0.55) * rimEdge * (0.65 + bassMod * 0.75);
 
-      // Enforce pure obsidian pupil void
       col *= pupilMask;
 
-      // Master brightness, Dot Grid brightness & audio lift
-      float vig = smoothstep(2.15, 0.28, length(uv));
+      float vig = smoothstep(3.40, 0.65, length(uv));
       float audioLift = 0.18 + 0.82 * aDrive;
       float dotGain = clamp(u_dotBright, 0.15, 2.5) * clamp(u_masterBright, 0.15, 2.0) * audioLift;
       return acesToneMap(col * vig * dotGain * 1.05);
@@ -1086,79 +1034,35 @@
       return p * ((1.0 + k * r * r) / (1.0 + k * 0.55));
     }
 
-    vec3 kdGetPalette(float t) {
-      t = fract(t);
-      if (u_kdPalette == 0) {
-        if (t < 0.35) return mix(vec3(0.18, 0.01, 0.00), vec3(0.95, 0.24, 0.02), t / 0.35);
-        if (t < 0.72) return mix(vec3(0.95, 0.24, 0.02), vec3(1.00, 0.72, 0.14), (t - 0.35) / 0.37);
-        return mix(vec3(1.00, 0.72, 0.14), vec3(1.00, 0.96, 0.78), (t - 0.72) / 0.28);
-      } else if (u_kdPalette == 1) return vec3(0.32, 0.18, 0.56) + vec3(0.55, 0.42, 0.48) * cos(TAU * (t + vec3(0.05, 0.35, 0.72)));
-      else if (u_kdPalette == 2) return vec3(0.45, 0.40, 0.52) + vec3(0.55, 0.55, 0.48) * cos(TAU * (t + vec3(0.82, 0.18, 0.45)));
-      else if (u_kdPalette == 3) {
-        if (t < 0.33) return mix(vec3(0.02, 0.16, 0.22), vec3(0.05, 0.76, 0.78), t / 0.33);
-        if (t < 0.66) return mix(vec3(0.05, 0.76, 0.78), vec3(0.98, 0.78, 0.28), (t - 0.33) / 0.33);
-        return mix(vec3(0.98, 0.78, 0.28), vec3(0.04, 0.32, 0.38), (t - 0.66) / 0.34);
-      }
-      if (t < 0.333) return mix(u_kdCol1, u_kdCol2, t / 0.333);
-      if (t < 0.666) return mix(u_kdCol2, u_kdCol3, (t - 0.333) / 0.333);
-      return mix(u_kdCol3, u_kdCol1, (t - 0.666) / 0.334);
-    }
-
-    // --- KaleidoDot Pro v3: Photorealistic Holographic Laser Fractal Cathedral ---
-    // Replicates the reference video's 3D KIFS mirror-hall geometry:
-    //  * Triangular / hexagonal / 6-fold nested star portals with shifting depth
-    //  * Razor-thin parallel diffraction-grating laser ribs along every geometric edge
-    //  * Pure-black obsidian geometric cutout voids (diamonds/squares/stars)
-    //  * Volumetric smoked-glass haze & micro-grain texture inside recesses
-    //  * Heavy optical RGB prism chromatic dispersion split on bright ridges
-    //  * Independent audio reactivity: Bass (tunnel zoom/voids/core), Mid (folding/twist), Treble+Fuzz (laser sharpness/CA/sparkles)
     vec2 kdRot2(vec2 p, float a) {
       float c = cos(a), s = sin(a);
       return vec2(c * p.x - s * p.y, s * p.x + c * p.y);
     }
 
-    float kdFoldPoly(vec2 p, float n, float phase) {
-      float seg = TAU / max(3.0, n);
-      float a = atan(p.y, p.x) + phase;
-      a = mod(a + TAU * 4.0, seg) - seg * 0.5;
-      return abs(a);
-    }
-
-    // Photorealistic single-layer KIFS holographic fractal
     vec4 kdLayerFractal(vec2 p, float t, float n, float density, float twist, float lineScale, float bass, float mid, float treb, float layerId) {
       float r0 = length(p);
       float a0 = atan(p.y, p.x);
 
-      // Subtle architectural radial twist driven by mid frequencies
       float seg = TAU / max(3.0, n);
       float aTwist = a0 + (twist * 0.42 + mid * 0.35 * u_kdRot) * log(max(r0, 0.02)) * 0.35;
       float aFold = abs(mod(aTwist + TAU * 4.0, seg) - seg * 0.5);
       vec2 z = vec2(cos(aFold), sin(aFold)) * r0;
 
-      // Mode variations for architectural diversity
       if (u_kdMode == 1) {
-        // Mandala de Fogo: tighter hexagonal/star breathing
         z *= 1.0 + 0.14 * sin(t * 0.7 + r0 * 4.0);
       } else if (u_kdMode == 2) {
-        // Caleidoscópio Líquido: organic optical glass warp
         vec2 warp = vec2(
           fbm(z * 1.4 + vec2(t * 0.25, -t * 0.2)),
           fbm(z * 1.4 + vec2(4.2, 7.9) + vec2(-t * 0.22, t * 0.28))
         ) - 0.5;
         z += warp * (0.14 + mid * 0.22);
       } else if (u_kdMode == 3) {
-        // Túnel Psicodélico: deep logarithmic plunge
         z = vec2(aFold * (n * 0.52), log(max(r0, 0.018)) * 0.85 - t * 0.62);
       }
 
-      // Multi-iteration KIFS folding (creates the recursive nested triangles/hexagons/stars from the video)
-      float minEdge = 1e5;
-      float minNode = 1e5;
       float laserAcc = 0.0;
       float diffraction = 0.0;
       float voidDist = 1e5;
-      float trapId = 0.0;
-      float scaleAcc = 1.0;
 
       int iters = int(clamp(3.0 + density * 0.45, 3.0, 8.0));
       float foldAngle = 0.52 + 0.24 * sin(t * 0.23 + layerId * 1.7) + mid * 0.34;
@@ -1169,27 +1073,17 @@
         if (i >= iters) break;
         float fi = float(i);
 
-        // Mirror fold across axes + angular symmetry fold
         z = abs(z);
         if (z.x < z.y) z = z.yx;
         z = kdRot2(z, foldAngle + fi * 0.18 + t * (0.045 + 0.015 * fi) * u_kdRot);
-
-        // Triangle / diamond box fold
         z = z * (1.42 + 0.06 * sin(t * 0.3 + fi)) - vec2(shiftX, shiftY);
-        scaleAcc *= 1.42;
 
-        // Sharp geometric distances for laser edges & obsidian voids
         float dLineX = abs(z.x);
         float dLineY = abs(z.y);
         float dDiag = abs(z.x - z.y) * 0.7071;
         float dTri = max(abs(z.x) * 0.866025 + z.y * 0.5, -z.y);
         float dEdge = min(min(dLineX, dLineY), dDiag);
-        float dNode = length(z);
 
-        minEdge = min(minEdge, dEdge);
-        minNode = min(minNode, dNode);
-
-        // Signature parallel diffraction-grating neon laser ribs (thin glowing stacked lines)
         float wBase = mix(0.0032, 0.014, clamp(lineScale / 2.8, 0.0, 1.0)) * (1.0 + treb * 0.22);
         float edgeBeam = exp(-dEdge / max(wBase, 0.004));
         float ribFreq = 28.0 + density * 3.5 + treb * 12.0;
@@ -1199,24 +1093,18 @@
         laserAcc += edgeBeam * (0.58 + 0.42 / (1.0 + fi * 0.45));
         diffraction += ribs * ribEnv * (0.48 + treb * 0.72) / (1.0 + fi * 0.35);
 
-        // Collect crisp pure-black obsidian cutout voids (squares/diamonds/pentagons)
         if (i >= 1 && i <= 4) {
           float dVoidShape = (mod(fi, 2.0) < 0.5) ? max(abs(z.x), abs(z.y)) : (abs(z.x) + abs(z.y)) * 0.7071;
           voidDist = min(voidDist, dVoidShape);
         }
-
-        trapId += fract(dot(z, vec2(0.41, 0.67)) + fi * 0.19);
       }
 
-      // Deep volumetric smoked-glass texture inside the recesses (prevents flat cartoon look)
       float haze = fbm(p * 3.2 + z * 0.45 + vec2(t * 0.14, -t * 0.11));
       float microGrain = vnoise(p * 26.0 + vec2(t * 0.8, -t * 0.6)) * 0.18 * (0.4 + treb * 0.6);
 
-      // Sharp obsidian cutout mask (matches frames 00:10, 00:12, 00:14)
       float voidRadius = clamp(0.115 - bass * 0.025 + 0.025 * sin(t * 0.55 + layerId), 0.05, 0.16);
       float voidMask = smoothstep(voidRadius - 0.012, voidRadius + 0.012, voidDist);
 
-      // Combine: x = laser/edge glow, y = diffraction ribs, z = smoked haze/depth, w = voidMask
       return vec4(
         clamp(laserAcc * 0.42, 0.0, 2.2),
         clamp(diffraction * 0.68, 0.0, 2.0),
@@ -1225,11 +1113,9 @@
       );
     }
 
-    // Photorealistic spectrum color mapping matching the video's electric RGB + crimson + emerald + cobalt shifts
     vec3 kdVideoSpectrum(float phase, float idShift, float energy) {
       float p = fract(phase);
       if (u_kdPalette == 0) {
-        // Fogo & Âmbar (Crimson laser + molten gold + electric orange + emerald edge flash)
         vec3 c1 = vec3(0.98, 0.04, 0.08);
         vec3 c2 = vec3(1.00, 0.42, 0.02);
         vec3 c3 = vec3(1.00, 0.92, 0.18);
@@ -1240,16 +1126,12 @@
         if (x < 3.0) return mix(c3, c1, x - 2.0);
         return mix(c1, c4, (x - 3.0) * 0.65);
       } else if (u_kdPalette == 1) {
-        // Neon Cósmico (Video exact cycle: Crimson/Gold -> Cobalt/Violet -> Emerald/Cyan)
         return vec3(0.50, 0.42, 0.56) + vec3(0.56, 0.54, 0.50) * cos(TAU * (p + vec3(0.00, 0.33, 0.67)));
       } else if (u_kdPalette == 2) {
-        // Psicodélico Ácido (Emerald/Lime + Electric Red + Yellow diffraction)
         return vec3(0.42, 0.52, 0.38) + vec3(0.58, 0.52, 0.60) * cos(TAU * (p + vec3(0.84, 0.16, 0.52)));
       } else if (u_kdPalette == 3) {
-        // Ciano & Ouro (Optical fiber cyan/cobalt + molten amber)
         return vec3(0.38, 0.50, 0.56) + vec3(0.60, 0.50, 0.46) * cos(TAU * (p + vec3(0.58, 0.18, 0.04)));
       }
-      // Custom 3-color palette
       if (p < 0.333) return mix(u_kdCol1, u_kdCol2, p / 0.333);
       if (p < 0.666) return mix(u_kdCol2, u_kdCol3, (p - 0.333) / 0.333);
       return mix(u_kdCol3, u_kdCol1, (p - 0.666) / 0.334);
@@ -1258,7 +1140,6 @@
     vec3 kdSamplePhotoreal(vec2 p, float t, float n, float density, float twist, float lineScale, float bass, float mid, float treb, float hueShift) {
       float r = length(p);
 
-      // Two-layer parallax depth (foreground razor laser lattice + background deep echoing tunnel)
       vec4 fFront = kdLayerFractal(p, t, n, density, twist, lineScale, bass, mid, treb, 0.0);
       vec2 pBack = kdRot2(p * (1.85 - bass * 0.22), 0.32 - t * 0.085 * u_kdRot);
       vec4 fBack  = kdLayerFractal(pBack, t * 0.72 + 2.4, n, max(2.0, density - 1.5), -twist * 0.7, lineScale * 0.85, bass, mid, treb, 1.0);
@@ -1268,30 +1149,23 @@
       float haze  = fFront.z * 0.68 + fBack.z * 0.32;
       float voidM = min(fFront.w, mix(1.0, fBack.w, 0.62));
 
-      // Intense holographic color shifts flowing radially + across diffraction ribs
       float colorPhase = log(max(r, 0.025)) * 0.22 - t * 0.14 + ribs * 0.32 + haze * 0.24 + mid * 0.18 + hueShift;
       vec3 baseCol   = kdVideoSpectrum(colorPhase, haze, bass);
       vec3 laserCol  = kdVideoSpectrum(colorPhase + 0.28 + treb * 0.12, ribs, treb);
       vec3 hazeCol   = kdVideoSpectrum(colorPhase - 0.35, haze, mid) * 0.28;
 
-      // Minimal deep recessed atmosphere so geometry stays sharp
       vec3 col = hazeCol * haze * 0.14 * smoothstep(0.20, 0.90, haze);
-
-      // Razor-sharp neon laser ridges + crisp diffraction lines
       col += baseCol * pow(ribs, 1.35) * (0.68 + bass * 0.38);
       col += mix(laserCol, vec3(1.0, 0.97, 0.94), 0.32) * pow(laser, 1.55) * (1.05 + treb * 0.55);
 
-      // Subtle micro-sparkles glinting on high-frequency laser intersections
       float sparkle = pow(max(0.0, vnoise(p * 34.0 + vec2(t * 2.2, -t * 1.9))), 14.0) * smoothstep(0.25, 0.95, laser);
       col += vec3(1.0, 0.95, 0.85) * sparkle * (0.85 + treb * 2.1);
 
-      // Enforce crisp pure-black obsidian voids
       return col * voidM;
     }
 
     vec3 renderStyle4(vec2 uv) {
       float peak = clamp(u_audio, 0.0, 1.0);
-      // Zera completamente (tela preta) quando não há áudio
       if (peak <= 0.001) return vec3(0.0);
       float aDrive = smoothstep(0.001, 0.09, peak);
 
@@ -1299,11 +1173,9 @@
       float mid  = softSat(u_mid  * 1.45, 1.45);
       float treb = softSat((u_treb + u_fuzz) * 1.55, 1.55);
 
-      // Tunnel breathing zoom locked to bass
       float zoomScale = max(u_kdZoom, 0.22) * (0.94 - bass * 0.14);
       vec2 p = uv * 1.48 * zoomScale;
 
-      // Rotação controlada por u_kdRot (0 = parado)
       float rot = (u_waveP * 0.055 + u_spinP * 0.085 * (0.35 + mid)) * u_kdSpeed * u_kdRot;
       p = kdRot2(p, rot);
 
@@ -1311,7 +1183,6 @@
       float n = max(3.0, floor(u_kdSymmetry + 0.5));
       float r = length(p);
 
-      // Aberração cromática ultra-sutil para manter as linhas nítidas (sem embaçar)
       float caAmt = (0.0012 + treb * 0.0022) * smoothstep(0.10, 1.25, r);
       vec2 dir = (r > 1e-4) ? (p / r) : vec2(0.0);
 
@@ -1321,11 +1192,9 @@
 
       vec3 col = vec3(colR.r, colG.g, colB.b);
 
-      // Núcleo discreto acompanhando o grave
       float coreLamp = exp(-r * (10.5 - bass * 2.0)) * (0.28 + bass * 0.40);
       col += kdVideoSpectrum(t * 0.14 + mid * 0.18, r, bass) * coreLamp;
 
-      // Linhas radiais finas saindo do centro para fora na batida da caixa/médios (sutil, sem flash)
       float pulseAmt = clamp(1.0 - u_kdRot, 0.0, 1.0);
       if (pulseAmt > 0.01 && mid > 0.02) {
         float ang = atan(p.y, p.x);
@@ -1341,7 +1210,6 @@
         col += kdVideoSpectrum(t * 0.18 + r * 0.35, r, mid) * rayPulse;
       }
 
-      // Vignette limpa para bordas escuras
       float vig = smoothstep(2.10, 0.28, r);
       col *= vig * u_kdGlow * clamp(u_masterBright, 0.2, 2.5) * aDrive * 1.12;
 
@@ -1544,6 +1412,23 @@
       return p;
     }
 
+    // Mantém a resolução interna do shader proporcional ao tamanho real do quad na tela (evita achatamento)
+    function syncCanvasAspect(canvas, surf) {
+      if (!canvas || !surf?.points) return;
+      const [p0, p1, p2, p3] = surf.points;
+      const quadW = Math.max(1, (Math.hypot(p1.x - p0.x, p1.y - p0.y) + Math.hypot(p2.x - p3.x, p2.y - p3.y)) * 0.5);
+      const quadH = Math.max(1, (Math.hypot(p3.x - p0.x, p3.y - p0.y) + Math.hypot(p2.x - p1.x, p2.y - p1.y)) * 0.5);
+      const targetAspect = quadW / quadH;
+      const baseH = 720;
+      const targetW = Math.max(128, Math.min(2560, Math.round(baseH * targetAspect)));
+      if (Math.abs(canvas.width - targetW) > 4 || canvas.height !== baseH) {
+        canvas.width = targetW;
+        canvas.height = baseH;
+        return true;
+      }
+      return false;
+    }
+
     class AudioEngine {
       constructor() {
         this.ctx = null; this.analyser = null; this.gainNode = null; this.stream = null; this.source = null;
@@ -1683,8 +1568,14 @@
         gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
         return { fb, tex };
       }
+      resizeFBO() {
+        const gl = this.gl; if (!gl || !this.fboDraw) return;
+        gl.bindTexture(gl.TEXTURE_2D, this.fboDraw.tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, this.canvas.width, this.canvas.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      }
       render(surf, audio, isGrid, masterBright = 1.25, masterSat = 0.5, dt = 0.016) {
         const gl = this.gl; if (!gl || !this.fboDraw) return;
+        if (syncCanvasAspect(this.canvas, surf)) this.resizeFBO();
         this.time += Math.min(dt, 0.05);
         gl.viewport(0, 0, this.canvas.width, this.canvas.height);
         if (isGrid) {
@@ -1706,7 +1597,7 @@
         gl.uniform1f(this.uD.fisheye, (surf.maskShape === 'circle' && surf.maskFisheye !== undefined) ? (surf.maskFisheye / 100) : 0);
 
         const p1 = surf.s1;
-        gl.uniform3fv(this.uD.dotColor, p1.dotColor); gl.uniform3fv(this.uD.dotColor2, p1.dotColor2 || [0.85, 0.44, 1.0]); gl.uniform3fv(this.uD.dotColor3, p1.dotColor3 || [1.0, 0.94, 1.0]); gl.uniform1f(this.uD.dotBright, p1.dotBright ?? 1.05);
+        gl.uniform3fv(this.uD.dotColor, p1.dotColor); gl.uniform3fv(this.uD.dotColor2, p1.dotColor2 || [0.85, 0.44, 1.0]); gl.uniform3fv(this.uD.dotColor3, p1.dotColor3 || [1.0, 0.94, 1.0]); gl.uniform1f(this.uD.dotBright, p1.dotBright ?? 1.15);
         gl.uniform1f(this.uD.gridW, p1.gridW); gl.uniform1f(this.uD.gridH, p1.gridH); gl.uniform1f(this.uD.dotSize, p1.dotSize);
         gl.uniform1f(this.uD.spacing, p1.spacing); gl.uniform1f(this.uD.maxScale, p1.maxScale); gl.uniform1f(this.uD.waveMod, p1.waveMod);
         gl.uniform1f(this.uD.colorReact, p1.colorReact); gl.uniform1i(this.uD.kaleidoEnable, p1.kaleidoEnable ? 1 : 0);
@@ -1736,7 +1627,7 @@
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(this.progTrails);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.fboDraw.tex); gl.uniform1i(this.uT.cur, 0);
         gl.uniform1f(this.uT.style, styleVal); gl.uniform1f(this.uT.masterBright, masterBright);
-        gl.uniform1f(this.uT.masterSat, masterSat); gl.uniform1f(this.uT.dotBright, p1.dotBright ?? 1.05);
+        gl.uniform1f(this.uT.masterSat, masterSat); gl.uniform1f(this.uT.dotBright, p1.dotBright ?? 1.15);
         gl.uniform1f(this.uT.time, this.time);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
       }
@@ -2092,12 +1983,11 @@
       undo() {
         if (this.undoStack.length <= 1) return;
         this._isRestoring = true;
-        this.undoStack.pop(); // remove current
+        this.undoStack.pop();
         const prev = JSON.parse(this.undoStack[this.undoStack.length - 1]);
         this.masterBrightness = prev.masterBrightness ?? this.masterBrightness;
         this.masterSaturation = prev.masterSaturation ?? this.masterSaturation;
         this.fillMode = prev.fillMode ?? this.fillMode;
-        // Rebuild surfaces cleanly if count/source changed, otherwise update in place
         const sameIds = prev.surfaces.length === this.surfaces.length && prev.surfaces.every((ps, i) => this.surfaces[i] && this.surfaces[i].id === ps.id && this.surfaces[i].source === ps.source);
         if (sameIds) {
           prev.surfaces.forEach((ps, i) => {
@@ -2430,7 +2320,6 @@
       document.getElementById('btn-surface-center').onclick = () => { const c = manager.getActive(); if (c) manager.center(c); };
       document.getElementById('btn-surface-reset-pins').onclick = () => { const c = manager.getActive(); if (c) manager.resetPins(c); };
 
-      // Photism / Câmera / Imagem
       document.getElementById('btn-camera-start').onclick = async () => {
         const c = manager.getActive(); if (!c || !(c.renderer instanceof SurfacePhotismRenderer)) return;
         try {
@@ -2493,7 +2382,6 @@
       bindPh('p-ph-react', 'react'); bindPh('p-ph-intensity', 'intensity'); bindPh('p-ph-decay', 'decay'); bindPh('p-ph-speed', 'speed');
       bindPh('p-ph-hue', 'hue'); bindPh('p-ph-contrast', 'contrast'); bindPh('p-ph-glass', 'glass'); bindPh('p-ph-ca', 'ca');
 
-      // Mesa digitalizadora
       document.getElementById('btn-draw-tool-toggle').onclick = () => { manager.drawPaintActive = !manager.drawPaintActive; syncUI(); };
       document.getElementById('btn-draw-eraser').onclick = () => { const c = manager.getActive(); if (c) { c.drawCfg.eraser = !c.drawCfg.eraser; syncUI(); } };
       document.getElementById('p-draw-mode').onchange = (e) => { const c = manager.getActive(); if (c) { c.drawCfg.mode = e.target.value; syncUI(); manager.save(); } };
@@ -2505,7 +2393,6 @@
       document.getElementById('btn-draw-undo').onclick = () => { const c = manager.getActive(); if (c?.renderer instanceof SurfaceTabletRenderer) c.renderer.undo(); };
       document.getElementById('btn-draw-clear').onclick = () => { const c = manager.getActive(); if (c?.renderer instanceof SurfaceTabletRenderer) c.renderer.clear(); };
 
-      // Vídeo e YouTube
       document.getElementById('btn-trigger-media-file').onclick = () => document.getElementById('input-media-file').click();
       document.getElementById('input-media-file').onchange = (e) => {
         const file = e.target.files?.[0]; const c = manager.getActive(); if (!file || !c) return;
@@ -2527,7 +2414,6 @@
         manager.save();
       };
 
-      // Máscara
       document.getElementById('btn-mask-freehand').onclick = () => { manager.maskEditMode = 'freehand'; manager.syncMaskOverlays(); syncUI(); };
       document.getElementById('btn-mask-poly').onclick = () => {
         const c = manager.getActive(); if (!c) return;
@@ -2549,7 +2435,6 @@
       document.getElementById('p-mask-circle-soft').oninput = (e) => { const c = manager.getActive(); if (c) { c.maskCircleSoft = parseFloat(e.target.value); manager.applyClipMask(c); syncUI(); manager.save(); } };
       document.getElementById('p-mask-fisheye').oninput = (e) => { const c = manager.getActive(); if (c) { c.maskFisheye = parseFloat(e.target.value); syncUI(); manager.save(); } };
 
-      // Style 1 (Dot Grid)
       document.getElementById('p1-bright').oninput = (e) => { const c = manager.getActive(); if (c) { c.s1.dotBright = parseFloat(e.target.value); syncUI(); manager.save(); } };
       document.getElementById('p1-dot-color').oninput = (e) => { const c = manager.getActive(); if (c) { c.s1.dotColor = hexToRgb(e.target.value); manager.save(); } };
       document.getElementById('p1-dot-color2').oninput = (e) => { const c = manager.getActive(); if (c) { c.s1.dotColor2 = hexToRgb(e.target.value); manager.save(); } };
@@ -2563,7 +2448,6 @@
       bindS1('p1-segments', 'segments'); bindS1('p1-twist', 'twist'); bindS1('p1-zoom', 'zoom'); bindS1('p1-speed', 'speed'); bindS1('p1-rot', 'rot');
       bindS1('p1-concentric-enable', 'concentricEnable', true); bindS1('p1-ring-scale', 'ringScale');
 
-      // Style 2 (Osciloscibe)
       document.getElementById('p2-osc-mode').onchange = (e) => { const c = manager.getActive(); if (c) { c.s2.oscMode = e.target.checked; syncUI(); manager.save(); } };
       document.getElementById('p2-grid-enable').onchange = (e) => { const c = manager.getActive(); if (c) { c.s2.gridEnable = e.target.checked; manager.save(); } };
       document.getElementById('p2-osc-submode').onchange = (e) => { const c = manager.getActive(); if (c) { c.s2.subMode = e.target.value; manager.save(); } };
@@ -2574,7 +2458,6 @@
       bindS2('p2-react', 'react'); bindS2('p2-amp', 'amp'); bindS2('p2-freq', 'freq');
       bindS2('p2-thickness', 'thickness'); bindS2('p2-glow', 'glow'); bindS2('p2-persistence', 'persistence');
 
-      // Style 3 (Neon)
       document.getElementById('p3-col1').oninput = (e) => { const c = manager.getActive(); if (c) { c.s3.col1 = hexToRgb(e.target.value); manager.save(); } };
       document.getElementById('p3-col2').oninput = (e) => { const c = manager.getActive(); if (c) { c.s3.col2 = hexToRgb(e.target.value); manager.save(); } };
       document.getElementById('p3-col3').oninput = (e) => { const c = manager.getActive(); if (c) { c.s3.col3 = hexToRgb(e.target.value); manager.save(); } };
@@ -2582,7 +2465,6 @@
       bindS3('p3-react', 'react'); bindS3('p3-warp', 'warp'); bindS3('p3-speed', 'speed');
       bindS3('p3-scale', 'scale'); bindS3('p3-spec', 'spec'); bindS3('p3-persistence', 'persistence');
 
-      // Style 4 (KaleidoDot Pro)
       document.getElementById('p4-mode').onchange = (e) => { const c = manager.getActive(); if (c) { c.s4.mode = parseInt(e.target.value, 10); manager.save(); } };
       document.getElementById('p4-palette').onchange = (e) => { const c = manager.getActive(); if (c) { c.s4.palette = parseInt(e.target.value, 10); syncUI(); manager.save(); } };
       document.getElementById('p4-col1').oninput = (e) => { const c = manager.getActive(); if (c) { c.s4.col1 = hexToRgb(e.target.value); manager.save(); } };
@@ -2592,7 +2474,6 @@
       bindS4('p4-zoom', 'zoom'); bindS4('p4-symmetry', 'symmetry'); bindS4('p4-dotSize', 'dotSize');
       bindS4('p4-density', 'density'); bindS4('p4-twist', 'twist'); bindS4('p4-speed', 'speed'); bindS4('p4-rot', 'rot'); bindS4('p4-glow', 'glow');
 
-      // Áudio e mapping
       const btnMic = document.getElementById('btn-toggle-mic');
       const updMic = () => { btnMic.classList.toggle('active', audio.isReady && !audio.isMuted); btnMic.innerText = (audio.isReady && !audio.isMuted) ? (audio.sourceMode === 'system' ? 'SYS ON' : 'MIC ON') : 'ÁUDIO OFF'; };
       audio.onStreamEnded = updMic;
