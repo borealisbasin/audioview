@@ -78,8 +78,8 @@
       background: transparent; transition: background 0.15s ease;
     }
     .warp-edge-hit:hover, .warp-edge-hit.active { background: rgba(0, 245, 212, 0.16); }
-    .warp-edge-hit.edge-h { height: 18px; transform: translateY(-50%); cursor: ns-resize; }
-    .warp-edge-hit.edge-v { width: 18px; transform: translateX(-50%); cursor: ew-resize; }
+    .warp-edge-hit.edge-h { height: 18px; transform-origin: center center; cursor: ns-resize; }
+    .warp-edge-hit.edge-v { width: 18px; transform-origin: center center; cursor: ew-resize; }
 
     #btn-hud-float {
       position: fixed; bottom: 16px; left: 16px; z-index: 3000;
@@ -244,6 +244,7 @@
         <button class="btn-pill active" id="btn-select-s1">Dot Grid</button>
         <button class="btn-pill" id="btn-select-s2">Osciloscibe</button>
         <button class="btn-pill" id="btn-select-s3">Neon</button>
+        <button class="btn-pill" id="btn-select-s4">KaleidoDot</button>
       </div>
     </div>
     <div class="top-right">
@@ -293,6 +294,7 @@
             <option value="shader-0">Shader: Dot Grid</option>
             <option value="shader-1">Shader: Osciloscibe</option>
             <option value="shader-2">Shader: Neon</option>
+            <option value="shader-3">Shader: KaleidoDot Pro</option>
             <option value="camera">Câmera (Photism FX)</option>
             <option value="image">Imagem / Foto (Photism FX)</option>
             <option value="draw">Mesa Digitalizadora (Desenho)</option>
@@ -406,6 +408,7 @@
           <div id="mask-circle-controls" style="display:none; flex-direction:column; gap:6px;">
             <div class="ctrl-row"><label>Raio Círculo</label><input type="range" id="p-mask-circle-r" min="0.15" max="0.98" step="0.01" value="0.88"><span class="ctrl-val" id="v-mask-circle-r">0.88</span></div>
             <div class="ctrl-row"><label>Suavizar Borda</label><input type="range" id="p-mask-circle-soft" min="0.0" max="0.12" step="0.005" value="0.01"><span class="ctrl-val" id="v-mask-circle-soft">0.010</span></div>
+            <div class="ctrl-row"><label>Olho de Peixe</label><input type="range" id="p-mask-fisheye" min="0" max="100" step="1" value="0"><span class="ctrl-val" id="v-mask-fisheye">0%</span></div>
           </div>
           <button id="btn-mask-done" class="btn-sub btn-sub-cyan" style="display:none;">Concluir Recorte</button>
           <div id="mask-status" style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">Sem recorte (Quad completo)</div>
@@ -518,30 +521,40 @@
       </details>
     </div>
 
-    <!-- Presets Firebase -->
-    <details>
-      <summary>Banco Presets Firebase</summary>
-      <div class="section-body">
-        <input type="text" id="input-cloud-user" placeholder="Identificador / Email">
-        <input type="text" id="input-preset-name" placeholder="Nome do Preset">
-        <select id="select-cloud-presets"><option value="">Nenhum preset carregado</option></select>
-        <div style="display:flex; gap:6px;">
-          <button id="btn-cloud-save" class="btn-sub btn-sub-cyan" style="flex:1;">Salvar</button>
-          <button id="btn-cloud-load" class="btn-sub btn-sub-gold" style="flex:1;">Carregar</button>
-        </div>
-        <div id="cloud-status" style="font-size:10px; font-family:var(--font-mono); color:var(--text-muted); text-align:center;">Pronto</div>
-      </div>
-    </details>
 
-    <!-- Backup JSON -->
-    <details>
-      <summary>Backup Arquivo JSON</summary>
-      <div class="section-body">
-        <button id="btn-export-json" class="btn-sub">Exportar Mapeamento JSON</button>
-        <button id="btn-trigger-import-json" class="btn-sub">Importar Mapeamento JSON</button>
-        <input type="file" id="input-import-json" accept=".json" style="display:none;">
-      </div>
-    </details>
+    <!-- Shader KaleidoDot Pro -->
+    <div id="container-style-4" style="display:none;">
+      <details open>
+        <summary>KaleidoDot Pro (Área Ativa)</summary>
+        <div class="section-body">
+          <div class="ctrl-row"><label>Modo Visual</label>
+            <select id="p4-mode" style="max-width:58%;">
+              <option value="0">Dot Grid Fluido</option>
+              <option value="1">Mandala de Fogo</option>
+              <option value="2">Caleidoscópio Líquido</option>
+              <option value="3">Túnel Psicodélico</option>
+            </select>
+          </div>
+          <div class="ctrl-row"><label>Paleta de Cores</label>
+            <select id="p4-palette" style="max-width:58%;">
+              <option value="0">Fogo &amp; Âmbar</option>
+              <option value="1">Neon Cósmico</option>
+              <option value="2">Psicodélico Ácido</option>
+              <option value="3">Ciano &amp; Ouro</option>
+            </select>
+          </div>
+          <div class="ctrl-row"><label>Zoom Interno</label><input type="range" id="p4-zoom" min="0.30" max="3.50" step="0.01" value="1.35"><span class="ctrl-val" id="v4-zoom">1.35</span></div>
+          <div class="ctrl-row"><label>Simetria (Pétalas)</label><input type="range" id="p4-symmetry" min="3" max="24" step="1" value="12"><span class="ctrl-val" id="v4-symmetry">12</span></div>
+          <div class="ctrl-row"><label>Tam. Pontos / Efeito</label><input type="range" id="p4-dotSize" min="0.35" max="2.80" step="0.01" value="1.15"><span class="ctrl-val" id="v4-dotSize">1.15</span></div>
+          <div class="ctrl-row"><label>Densidade / Camadas</label><input type="range" id="p4-density" min="2.0" max="14.0" step="0.1" value="6.0"><span class="ctrl-val" id="v4-density">6.0</span></div>
+          <div class="ctrl-row"><label>Torção Espiral</label><input type="range" id="p4-twist" min="-3.0" max="3.0" step="0.05" value="0.45"><span class="ctrl-val" id="v4-twist">0.45</span></div>
+          <div class="ctrl-row"><label>Velocidade</label><input type="range" id="p4-speed" min="0.0" max="2.5" step="0.01" value="0.65"><span class="ctrl-val" id="v4-speed">0.65</span></div>
+          <div class="ctrl-row"><label>Brilho / Glow</label><input type="range" id="p4-glow" min="0.4" max="2.8" step="0.01" value="1.35"><span class="ctrl-val" id="v4-glow">1.35</span></div>
+        </div>
+      </details>
+    </div>
+
+
 
     <details open>
       <summary>Mapeamento e Projetor</summary>
@@ -581,6 +594,7 @@
     uniform bool u_isGrid;
     uniform float u_audio, u_bass, u_mid, u_treb, u_fuzz, u_waveP, u_spinP;
     uniform float u_masterBright;
+    uniform float u_fisheye;
     uniform sampler2D u_audioTex;
 
     // Style 1: Dot Grid
@@ -599,6 +613,10 @@
     // Style 3: Neon
     uniform vec3 u_neonCol1, u_neonCol2, u_neonCol3;
     uniform float u_neonReact, u_neonWarp, u_neonSpeed, u_neonScale, u_neonSpec;
+
+    // Style 4: KaleidoDot Pro
+    uniform int u_kdMode, u_kdPalette;
+    uniform float u_kdSymmetry, u_kdZoom, u_kdDotSize, u_kdDensity, u_kdTwist, u_kdSpeed, u_kdGlow;
 
     #define TAU 6.28318530718
 
@@ -747,27 +765,20 @@
       float dotGain = clamp(u_dotBright, 0.2, 3.5) * clamp(u_masterBright, 0.2, 2.5) * (0.12 + 0.88 * aDrive);
       vec3 col = spec * (dotMask * 1.65 + glow * 1.25) * (0.35 + softSat(u_audio * u_colorReact, 1.0) * 1.35) * dotGain;
 
-      // Passe de vidro fotorealista (preserva base, adiciona especular suave + Fresnel + micro-caustic)
+      // Halo suave e anti-aliasing orgânico (substitui o passe artificial de vidro)
       float glassAmt = clamp(u_dotGlass, 0.0, 1.6);
       if (glassAmt > 0.001) {
-        vec2 nUv = uv * 0.82;
-        float dome = clamp(1.0 - dot(nUv, nUv), 0.0, 1.0);
-        vec3 gN = normalize(vec3(nUv * 1.35, sqrt(dome) + 0.25));
-        vec3 gV = vec3(0.0, 0.0, 1.0);
-        float rotL = u_waveP * 0.16;
-        vec3 gL = normalize(vec3(cos(rotL) * 0.55 - 0.25, sin(rotL) * 0.55 + 0.35, 0.78));
-        vec3 gH = normalize(gL + gV);
-        float specBand = pow(max(dot(gN, gH), 0.0), 48.0);
-        float streak = smoothstep(0.72, 0.995, cos((uv.x * 0.75 + uv.y * 0.55) * 3.2 + sin(u_waveP * 0.25) * 0.6));
-        float fresnel = pow(1.0 - clamp(gN.z, 0.0, 1.0), 3.4);
-        float domeMask = smoothstep(1.25, 0.20, r);
-        vec3 glassTint = mix(vec3(0.92, 0.97, 1.0), spec, 0.28);
-        vec3 glassLayer = glassTint * (specBand * 0.72 + streak * 0.24 * domeMask) * (0.35 + 0.65 * aDrive);
-        glassLayer += mix(vec3(0.08, 0.95, 0.88), vec3(1.0, 0.90, 0.45), 0.45 + 0.45 * sin(theta * 3.0 + u_waveP * 0.3)) * fresnel * 0.34 * domeMask;
-        col += glassLayer * glassAmt * clamp(u_masterBright, 0.4, 2.0);
+        float halo = exp(-d * d * 7.5) * dotRadius * 2.2 * (0.25 + 0.75 * aDrive);
+        float coreSpec = smoothstep(dotRadius * 0.55, 0.0, length(gv - vec2(-0.18, -0.18) * dotRadius));
+        vec3 warmRim = mix(spec, vec3(1.0, 0.96, 0.92), 0.55);
+        col += (spec * halo * 0.65 + warmRim * coreSpec * 0.45) * glassAmt * clamp(u_masterBright, 0.35, 2.2);
       }
 
-      return softClamp(col, 5.4);
+      // Tone mapping ACES suave para cores mais vivas e brilho realista
+      vec3 x = max(col, vec3(0.0));
+      col = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14);
+      col = clamp(col, 0.0, 1.0);
+      return col;
     }
 
     float oscLineY(float xNorm, float ph, float react, float amp, float freq, float laneOffset) {
@@ -965,6 +976,161 @@
       return softClamp(col, 1.85);
     }
 
+
+    // -------------------------------------------------------------------------
+    // Fisheye Barrel Distortion (0.0 = flat, 1.0 = strong spherical lens)
+    // -------------------------------------------------------------------------
+    vec2 applyFisheye(vec2 p, float amt) {
+      if (amt <= 0.001) return p;
+      float r = length(p);
+      if (r < 1e-5) return p;
+      float k = amt * 2.2;
+      float r2 = r * r;
+      float factor = (1.0 + k * r2) / (1.0 + k * 0.55);
+      return p * factor;
+    }
+
+    // -------------------------------------------------------------------------
+    // Style 4: KaleidoDot Pro (4 Modes + 4 Color Palettes)
+    // -------------------------------------------------------------------------
+    vec3 kdGetPalette(float t) {
+      t = fract(t);
+      if (u_kdPalette == 0) {
+        vec3 c1 = vec3(0.18, 0.01, 0.00);
+        vec3 c2 = vec3(0.95, 0.24, 0.02);
+        vec3 c3 = vec3(1.00, 0.72, 0.14);
+        vec3 c4 = vec3(1.00, 0.96, 0.78);
+        if (t < 0.35) return mix(c1, c2, t / 0.35);
+        if (t < 0.72) return mix(c2, c3, (t - 0.35) / 0.37);
+        return mix(c3, c4, (t - 0.72) / 0.28);
+      } else if (u_kdPalette == 1) {
+        vec3 a = vec3(0.32, 0.18, 0.56);
+        vec3 b = vec3(0.55, 0.42, 0.48);
+        vec3 c = vec3(1.00, 1.00, 1.00);
+        vec3 d = vec3(0.05, 0.35, 0.72);
+        return a + b * cos(TAU * (c * t + d));
+      } else if (u_kdPalette == 2) {
+        vec3 a = vec3(0.45, 0.40, 0.52);
+        vec3 b = vec3(0.55, 0.55, 0.48);
+        vec3 c = vec3(1.00, 1.00, 0.85);
+        vec3 d = vec3(0.82, 0.18, 0.45);
+        return a + b * cos(TAU * (c * t + d));
+      } else {
+        vec3 c1 = vec3(0.02, 0.16, 0.22);
+        vec3 c2 = vec3(0.05, 0.76, 0.78);
+        vec3 c3 = vec3(0.98, 0.78, 0.28);
+        vec3 c4 = vec3(0.04, 0.32, 0.38);
+        if (t < 0.33) return mix(c1, c2, t / 0.33);
+        if (t < 0.66) return mix(c2, c3, (t - 0.33) / 0.33);
+        return mix(c3, c4, (t - 0.66) / 0.34);
+      }
+    }
+
+    vec3 kdModeDotGrid(float r, float a, float t, float n) {
+      float logR = log(max(r, 0.004));
+      float twistedA = a + u_kdTwist * logR * 0.35 + sin(logR * 2.2 - t * 0.6) * 0.12;
+      float radialPhase = logR * u_kdDensity * 0.85 - t * 1.1;
+      float angWave1 = 0.5 + 0.5 * cos(twistedA * n);
+      float radWave1 = 0.5 + 0.5 * cos(radialPhase * TAU);
+      float dotField1 = angWave1 * radWave1;
+      float angWave2 = 0.5 + 0.5 * cos((twistedA + 3.14159265 / n) * n);
+      float radWave2 = 0.5 + 0.5 * cos((radialPhase + 0.5) * TAU);
+      float dotField2 = angWave2 * radWave2;
+      float sharpness = mix(12.0, 2.0, clamp(u_kdDotSize / 2.8, 0.0, 1.0));
+      float dots1 = pow(max(dotField1, 0.0), sharpness);
+      float dots2 = pow(max(dotField2, 0.0), sharpness * 1.15) * 0.78;
+      float trail = pow(max(angWave1, 0.0), 3.2) * (0.25 + 0.75 * (0.5 + 0.5 * sin(logR * 3.5 - t * 1.3)));
+      float sparkle = u_treb * 0.85 * pow(max(dotField1, 0.0), sharpness * 0.65);
+      float energy = (dots1 + dots2) * (1.25 + u_bass * 0.65) + trail * 0.28 + sparkle;
+      float colT = logR * 0.26 - t * 0.08 + 0.2 * cos(twistedA * n * 0.5);
+      vec3 col = kdGetPalette(colT) * energy;
+      float core = pow(max(dots1, dots2), 2.5);
+      col += vec3(1.0, 0.92, 0.78) * core * (0.75 + u_mid * 0.65);
+      return col;
+    }
+
+    vec3 kdModeFireMandala(float r, float a, float t, float n) {
+      float logR = log(max(r, 0.004));
+      float twistedA = a + u_kdTwist * r * 0.35;
+      vec2 harmonic = vec2(cos(twistedA * n), sin(twistedA * n)) * (0.85 + r * 0.65);
+      vec2 p = vec2(logR * (u_kdDensity * 0.28) - t * 0.45, 0.0) + harmonic;
+      float w1 = fbm(p * 1.35 + vec2(t * 0.10, -t * 0.08));
+      float w2 = fbm(p * 2.15 + w1 * (1.55 + u_mid * 0.5));
+      float w3 = fbm(p * 3.10 - vec2(w2 * 1.1, t * 0.14));
+      float ridge1 = 1.0 - abs(w2 * 2.0 - 1.0);
+      float ridge2 = 1.0 - abs(w3 * 2.0 - 1.0);
+      float thickness = mix(0.20, 0.92, clamp(u_kdDotSize / 2.6, 0.0, 1.0));
+      float veins1 = pow(max(ridge1, 0.0), mix(15.0, 3.0, thickness));
+      float veins2 = pow(max(ridge2, 0.0), mix(18.0, 4.2, thickness)) * 0.72;
+      float petal = pow(max(0.5 + 0.5 * cos(twistedA * n + sin(logR * 2.8 - t * 0.55) * 0.5), 0.0), 1.6);
+      float pulse = 0.45 + 0.55 * cos(logR * 4.5 - t * 0.85);
+      float intensity = (veins1 + veins2) * (0.5 + petal) * (0.6 + 0.6 * pulse);
+      intensity *= (1.15 + u_bass * 0.75 + u_mid * 0.35);
+      vec3 col = kdGetPalette(w2 * 0.68 + logR * 0.16 - t * 0.05) * intensity;
+      col += vec3(1.0, 0.90, 0.62) * pow(max(veins1, 0.0), 2.3) * (0.55 + u_treb * 0.65);
+      col += kdGetPalette(0.25 - t * 0.04) * exp(-r * 3.4) * (0.45 + u_bass * 0.65);
+      return col;
+    }
+
+    vec3 kdModeLiquidKaleido(float r, float a, float t, float n) {
+      float logR = log(max(r, 0.004));
+      float twistedA = a + u_kdTwist * sin(r * 1.6 - t * 0.3) * 0.65;
+      vec2 h1 = vec2(cos(twistedA * n), sin(twistedA * n));
+      vec2 h2 = vec2(cos(twistedA * n * 2.0 - t * 0.4), sin(twistedA * n * 2.0 - t * 0.4));
+      float wave1 = sin(r * u_kdDensity * 1.1 - t * 1.2 + h1.x * 2.2);
+      float wave2 = cos(logR * u_kdDensity * 0.7 + t * 0.9 + h2.y * 1.8);
+      float wave3 = sin((h1.y + h2.x) * 2.4 + r * 3.2 - t * 0.7);
+      float plasma = 0.5 + 0.5 * sin(wave1 * 1.6 + wave2 * 1.4 + wave3 * 1.1);
+      float expPower = mix(6.5, 1.4, clamp(u_kdDotSize / 2.8, 0.0, 1.0));
+      float bands = pow(max(plasma, 0.0), expPower);
+      float sheen = pow(max(0.5 + 0.5 * cos(wave1 * 2.2 - wave2 * 1.8), 0.0), 4.0);
+      float energy = bands * (1.25 + u_bass * 0.6) + sheen * (0.35 + u_mid * 0.45);
+      float colT = plasma * 0.55 + logR * 0.22 - t * 0.07;
+      vec3 col = kdGetPalette(colT) * energy;
+      col += vec3(1.0, 0.98, 0.92) * pow(max(bands, 0.0), 3.0) * (0.4 + u_treb * 0.6);
+      return col;
+    }
+
+    vec3 kdModeTunnelVortex(float r, float a, float t, float n) {
+      float invR = 1.0 / max(r, 0.035);
+      float spiralA = a + u_kdTwist * invR * 0.14 + t * 0.18;
+      float depth = invR * (u_kdDensity * 0.35) - t * 1.85;
+      float ring = 0.5 + 0.5 * cos(depth * TAU);
+      float spoke = 0.5 + 0.5 * cos(spiralA * n);
+      float vortexField = ring * spoke;
+      float dotExp = mix(14.0, 2.2, clamp(u_kdDotSize / 2.8, 0.0, 1.0));
+      float dots = pow(max(vortexField, 0.0), dotExp);
+      float ring2 = 0.5 + 0.5 * cos((depth + 0.5) * TAU + cos(spiralA * n) * 1.2);
+      float spoke2 = 0.5 + 0.5 * cos((spiralA - t * 0.25) * n);
+      float dots2 = pow(max(ring2 * spoke2, 0.0), dotExp * 0.85) * 0.68;
+      float depthFade = smoothstep(0.0, 0.22, r);
+      float energy = ((dots + dots2) * (1.35 + u_bass * 0.7)) * depthFade;
+      vec3 col = kdGetPalette(depth * 0.18 + 0.15 * cos(spiralA * n * 0.5) - t * 0.05) * energy;
+      col += vec3(1.0, 0.94, 0.82) * pow(max(dots, dots2), 2.4) * depthFade * (0.65 + u_treb * 0.6);
+      return col;
+    }
+
+    vec3 renderStyle4(vec2 uv) {
+      float aDrive = 0.35 + 0.65 * clamp(u_audio, 0.0, 1.0);
+      float zoom = max(u_kdZoom, 0.15) * (1.0 - u_bass * 0.05);
+      vec2 p = uv * 2.0 * zoom;
+      float rot = u_waveP * 0.07 * u_kdSpeed;
+      float cr = cos(rot), sr = sin(rot);
+      p = mat2(cr, -sr, sr, cr) * p;
+      float r = length(p);
+      float a = atan(p.y, p.x);
+      float t = u_waveP * 0.45 * u_kdSpeed;
+      float n = max(3.0, floor(u_kdSymmetry + 0.5));
+      vec3 col = vec3(0.0);
+      if (u_kdMode == 0) col = kdModeDotGrid(r, a, t, n);
+      else if (u_kdMode == 1) col = kdModeFireMandala(r, a, t, n);
+      else if (u_kdMode == 2) col = kdModeLiquidKaleido(r, a, t, n);
+      else col = kdModeTunnelVortex(r, a, t, n);
+      col *= u_kdGlow * clamp(u_masterBright, 0.2, 2.5) * aDrive;
+      col = 1.0 - exp(-col * 1.18);
+      return col;
+    }
+
     void main() {
       if (u_isGrid) {
         vec2 cell = vec2(16.0, 16.0*(u_resolution.y/u_resolution.x));
@@ -974,10 +1140,12 @@
         return;
       }
       vec2 uv = (gl_FragCoord.xy - 0.5*u_resolution) / min(u_resolution.x, u_resolution.y);
+      uv = applyFisheye(uv, clamp(u_fisheye, 0.0, 1.0));
       vec3 outCol;
       if (u_style < 0.5) outCol = renderStyle1(uv);
       else if (u_style < 1.5) outCol = renderStyle2(uv);
-      else outCol = renderStyle3(uv);
+      else if (u_style < 2.5) outCol = renderStyle3(uv);
+      else outCol = renderStyle4(uv);
       gl_FragColor = vec4(outCol, 1.0);
     }
   </script>
@@ -1204,16 +1372,7 @@
   </script>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-    const fbConfig = {
-      apiKey: "AIzaSyCbSh7P5oVXuFpsQvllr7TpHXjL4zLgAaY", authDomain: "audioview-presets.firebaseapp.com",
-      projectId: "audioview-presets", storageBucket: "audioview-presets.firebasestorage.app",
-      messagingSenderId: "927017546359", appId: "1:927017546359:web:d5d0b403a065db72b74c72"
-    };
-    let db = null;
-    try { db = getFirestore(initializeApp(fbConfig)); } catch (e) {}
 
     function screenToUnitUV(cx, cy, pts) {
       const [p0, p1, p2, p3] = pts;
@@ -1406,7 +1565,7 @@
         this.uD = {
           res: gd('u_resolution'), style: gd('u_style'), isGrid: gd('u_isGrid'), audioTex: gd('u_audioTex'),
           audio: gd('u_audio'), bass: gd('u_bass'), mid: gd('u_mid'), treb: gd('u_treb'), fuzz: gd('u_fuzz'),
-          waveP: gd('u_waveP'), spinP: gd('u_spinP'), masterBright: gd('u_masterBright'),
+          waveP: gd('u_waveP'), spinP: gd('u_spinP'), masterBright: gd('u_masterBright'), fisheye: gd('u_fisheye'),
           dotColor: gd('u_dotColor'), dotBright: gd('u_dotBright'), dotGlass: gd('u_dotGlass'),
           gridW: gd('u_gridW'), gridH: gd('u_gridH'), dotSize: gd('u_dotSize'),
           spacing: gd('u_spacing'), maxScale: gd('u_maxScale'), waveMod: gd('u_waveMod'), colorReact: gd('u_colorReact'),
@@ -1418,7 +1577,10 @@
           oscPhosphorMode: gd('u_oscPhosphorMode'), oscGridEnable: gd('u_oscGridEnable'), oscSubMode: gd('u_oscSubMode'),
           neonCol1: gd('u_neonCol1'), neonCol2: gd('u_neonCol2'), neonCol3: gd('u_neonCol3'),
           neonReact: gd('u_neonReact'), neonWarp: gd('u_neonWarp'), neonSpeed: gd('u_neonSpeed'),
-          neonScale: gd('u_neonScale'), neonSpec: gd('u_neonSpec')
+          neonScale: gd('u_neonScale'), neonSpec: gd('u_neonSpec'),
+          kdMode: gd('u_kdMode'), kdPalette: gd('u_kdPalette'), kdSymmetry: gd('u_kdSymmetry'),
+          kdZoom: gd('u_kdZoom'), kdDotSize: gd('u_kdDotSize'), kdDensity: gd('u_kdDensity'),
+          kdTwist: gd('u_kdTwist'), kdSpeed: gd('u_kdSpeed'), kdGlow: gd('u_kdGlow')
         };
         const gt = (n) => gl.getUniformLocation(this.progTrails, n);
         this.uT = { cur: gt('u_cur'), prev: gt('u_prev'), persist: gt('u_persist'), zoom: gt('u_zoom'), style: gt('u_style'), masterBright: gt('u_masterBright'), dotBright: gt('u_dotBright'), audio: gt('u_audio'), enableTrails: gt('u_enableTrails') };
@@ -1445,7 +1607,7 @@
         gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.audioTex);
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, Math.min(128, audio.freqData.length), 1, gl.RGBA, gl.UNSIGNED_BYTE, audio.texBytes);
 
-        const styleVal = surf.styleIdx === 2 ? 2.0 : (surf.styleIdx === 1 ? 1.0 : 0.0);
+        const styleVal = surf.styleIdx === 3 ? 3.0 : (surf.styleIdx === 2 ? 2.0 : (surf.styleIdx === 1 ? 1.0 : 0.0));
         gl.bindFramebuffer(gl.FRAMEBUFFER, this.fboDraw.fb); gl.useProgram(this.progDraw);
         gl.uniform2f(this.uD.res, this.canvas.width, this.canvas.height);
         gl.uniform1i(this.uD.audioTex, 2);
@@ -1454,6 +1616,7 @@
         gl.uniform1f(this.uD.mid, audio.energy.mid); gl.uniform1f(this.uD.treb, audio.energy.treble);
         gl.uniform1f(this.uD.fuzz, audio.fuzzDrive); gl.uniform1f(this.uD.waveP, audio.wavePhase);
         gl.uniform1f(this.uD.spinP, audio.spinPhase); gl.uniform1f(this.uD.masterBright, masterBright);
+        gl.uniform1f(this.uD.fisheye, (surf.maskFisheye !== undefined ? surf.maskFisheye : 0) / 100.0);
 
         const p1 = surf.s1;
         gl.uniform3fv(this.uD.dotColor, p1.dotColor);
@@ -1483,10 +1646,17 @@
         gl.uniform1f(this.uD.neonReact, p3.react); gl.uniform1f(this.uD.neonWarp, p3.warp);
         gl.uniform1f(this.uD.neonSpeed, p3.speed); gl.uniform1f(this.uD.neonScale, p3.scale);
         gl.uniform1f(this.uD.neonSpec, p3.spec);
+
+        const p4 = surf.s4 || { mode: 0, palette: 1, symmetry: 12, zoom: 1.35, dotSize: 1.15, density: 6.0, twist: 0.45, speed: 0.65, glow: 1.35 };
+        gl.uniform1i(this.uD.kdMode, p4.mode); gl.uniform1i(this.uD.kdPalette, p4.palette);
+        gl.uniform1f(this.uD.kdSymmetry, p4.symmetry); gl.uniform1f(this.uD.kdZoom, p4.zoom);
+        gl.uniform1f(this.uD.kdDotSize, p4.dotSize); gl.uniform1f(this.uD.kdDensity, p4.density);
+        gl.uniform1f(this.uD.kdTwist, p4.twist); gl.uniform1f(this.uD.kdSpeed, p4.speed);
+        gl.uniform1f(this.uD.kdGlow, p4.glow);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-        const cfg = surf.styleIdx === 2 ? surf.s3 : (surf.styleIdx === 1 ? surf.s2 : surf.s1);
-        const persist = surf.styleIdx >= 1 ? cfg.persistence : (cfg.trailEnable ? cfg.persistence : 0.0);
+        const cfg = surf.styleIdx === 3 ? surf.s4 : (surf.styleIdx === 2 ? surf.s3 : (surf.styleIdx === 1 ? surf.s2 : surf.s1));
+        const persist = surf.styleIdx === 3 ? 0.0 : (surf.styleIdx >= 1 ? cfg.persistence : (cfg.trailEnable ? cfg.persistence : 0.0));
         gl.bindFramebuffer(gl.FRAMEBUFFER, this.fboPong.fb); gl.useProgram(this.progTrails);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.fboDraw.tex); gl.uniform1i(this.uT.cur, 0);
         gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.fboPing.tex); gl.uniform1i(this.uT.prev, 1);
@@ -1689,10 +1859,8 @@
         const gl = this.gl, fb = gl.createFramebuffer(), tex = gl.createTexture();
         gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.bindTexture(gl.TEXTURE_2D, tex);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, this.canvas.width, this.canvas.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
         return { fb, tex };
       }
@@ -1781,7 +1949,7 @@
       constructor(audio) {
         this.audio = audio; this.container = document.getElementById('surfaces-layer');
         this.surfaces = []; this.activeId = null; this.isGridMode = false; this.pinsVisible = true;
-        this.drawPaintActive = true; this.maskEditMode = 'none'; this.masterBrightness = 1.25;
+        this.drawPaintActive = true; this.maskEditMode = 'none'; this.masterBrightness = 1.25; this.modeBrightness = {};
         this.pins = [0,1,2,3].map(i => document.getElementById(`pin-${i}`));
         this.edges = {
           top: document.getElementById('edge-top'),
@@ -1796,21 +1964,22 @@
           s1: { dotColor: [0.898, 0.729, 0.0], dotBright: 1.60, glassReflect: 0.65, gridW: 187, gridH: 120, dotSize: 0.012, spacing: 0.40, maxScale: 2.5, waveMod: 1.8, colorReact: 0.9, trailEnable: true, persistence: 0.82, zoomRate: 1.005, kaleidoEnable: true, segments: 8, twist: 0.0, zoom: 1.0, concentricEnable: true, ringScale: 2.96 },
           s2: { col1: [0.0, 0.96, 0.83], col2: [1.0, 0.0, 0.5], react: 1.35, amp: 1.25, freq: 1.60, thickness: 0.004, rayCount: 5, ringFade: 0.55, glow: 0.75, zoom: 1.00, persistence: 0.45, zoomRate: 1.002, oscMode: true, gridEnable: false, subMode: 'circular' },
           s3: { col1: [0.0, 0.96, 0.83], col2: [1.0, 0.12, 0.56], col3: [0.48, 0.17, 1.0], react: 1.40, warp: 1.55, speed: 0.95, scale: 2.10, spec: 1.35, persistence: 0.62, zoomRate: 1.002 },
+          s4: { mode: 0, palette: 1, symmetry: 12, zoom: 1.35, dotSize: 1.15, density: 6.0, twist: 0.45, speed: 0.65, glow: 1.35, persistence: 0.0 },
           photism: { deformMode: 0, react: 1.05, intensity: 0.55, decay: 0.62, speed: 0.85, hue: 0.0, contrast: 1.08, glass: 0.55, ca: 0.20, cameraId: '', cameraMirror: true },
           drawCfg: { mode: 'psychedelic', color: '#00f5d4', size: 12, eraser: false, meltSpeed: 0.80, meltAudio: 1.0, meltDecay: 0.94 }
         };
       }
       createData(name, pts, src = 'shader-0') {
         const def = this.getDefaults(), W = window.innerWidth, H = window.innerHeight;
-        const parsedStyle = src.startsWith('shader-') ? Math.min(2, Math.max(0, parseInt(src.split('-')[1]) || 0)) : 0;
+        const parsedStyle = src.startsWith('shader-') ? Math.min(3, Math.max(0, parseInt(src.split('-')[1]) || 0)) : 0;
         return {
           id: 's_' + Math.random().toString(36).substr(2, 8), name: name || `Área ${this.surfaces.length + 1}`,
           source: src, styleIdx: parsedStyle,
           mediaUrl: '', mediaMuted: true, mediaLoop: true, ytId: '', ytInteractive: false, opacity: 1.0,
           points: pts || [{ x: W * 0.08, y: H * 0.08 }, { x: W * 0.92, y: H * 0.08 }, { x: W * 0.92, y: H * 0.92 }, { x: W * 0.08, y: H * 0.92 }],
           maskPoints: [],
-          maskShape: 'none', maskCircleR: 0.88, maskCircleSoft: 0.01,
-          s1: JSON.parse(JSON.stringify(def.s1)), s2: JSON.parse(JSON.stringify(def.s2)), s3: JSON.parse(JSON.stringify(def.s3)),
+          maskShape: 'none', maskCircleR: 0.88, maskCircleSoft: 0.01, maskFisheye: 0,
+          s1: JSON.parse(JSON.stringify(def.s1)), s2: JSON.parse(JSON.stringify(def.s2)), s3: JSON.parse(JSON.stringify(def.s3)), s4: JSON.parse(JSON.stringify(def.s4)),
           photism: JSON.parse(JSON.stringify(def.photism)), drawCfg: JSON.parse(JSON.stringify(def.drawCfg))
         };
       }
@@ -1818,7 +1987,7 @@
         const cleanSrc = raw.source || 'shader-0';
         const m = this.createData(raw.name, raw.points, cleanSrc);
         m.id = raw.id || m.id;
-        m.styleIdx = (raw.styleIdx === 2 || cleanSrc === 'shader-2') ? 2 : ((raw.styleIdx === 1 || cleanSrc === 'shader-1') ? 1 : 0);
+        m.styleIdx = (raw.styleIdx === 3 || cleanSrc === 'shader-3') ? 3 : ((raw.styleIdx === 2 || cleanSrc === 'shader-2') ? 2 : ((raw.styleIdx === 1 || cleanSrc === 'shader-1') ? 1 : 0));
         m.mediaUrl = raw.mediaUrl || '';
         m.mediaMuted = raw.mediaMuted !== undefined ? raw.mediaMuted : true;
         m.mediaLoop = raw.mediaLoop !== undefined ? raw.mediaLoop : true;
@@ -1828,6 +1997,7 @@
         m.maskShape = raw.maskShape || (m.maskPoints.length >= 3 ? 'poly' : 'none');
         m.maskCircleR = raw.maskCircleR !== undefined ? raw.maskCircleR : 0.88;
         m.maskCircleSoft = raw.maskCircleSoft !== undefined ? raw.maskCircleSoft : 0.01;
+        m.maskFisheye = raw.maskFisheye !== undefined ? raw.maskFisheye : 0;
         if (raw.s1) {
           Object.assign(m.s1, raw.s1);
           if (m.s1.dotBright === undefined) m.s1.dotBright = 1.60;
@@ -1840,6 +2010,7 @@
           if (m.s2.ringFade === undefined) m.s2.ringFade = 0.55;
         }
         if (raw.s3) Object.assign(m.s3, raw.s3);
+        if (raw.s4) Object.assign(m.s4, raw.s4);
         if (raw.photism) {
           Object.assign(m.photism, raw.photism);
           if (m.photism.glass === undefined) m.photism.glass = 0.55;
@@ -1934,7 +2105,6 @@
         el.classList.toggle('draw-paint-mode', s.source === 'draw' && this.drawPaintActive);
         this.applyClipMask(s); this.renderMaskSvg(s);
       }
-      // Máscara em círculo PERFEITO (compensa a proporção real do quad na tela usando mask-image radial-gradient)
       applyClipMask(s) {
         if (!s.clipEl) return;
         if (s.maskShape === 'circle') {
@@ -2082,19 +2252,20 @@
         const [p0, p1, p2, p3] = cur.points;
         const placeSegment = (el, a, b, isHoriz) => {
           const len = Math.hypot(b.x - a.x, b.y - a.y);
+          const segLen = Math.max(24, len - 24);
           const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
           const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
           el.style.display = 'block';
+          el.style.left = `${mx}px`;
+          el.style.top = `${my}px`;
           if (isHoriz) {
-            el.style.width = `${Math.max(24, len - 24)}px`;
-            el.style.left = `${mx - Math.max(24, len - 24) * 0.5}px`;
-            el.style.top = `${my}px`;
-            el.style.transform = `translateY(-50%) rotate(${ang}deg)`;
+            el.style.width = `${segLen}px`;
+            el.style.height = '18px';
+            el.style.transform = `translate(-50%, -50%) rotate(${ang}deg)`;
           } else {
-            el.style.height = `${Math.max(24, len - 24)}px`;
-            el.style.left = `${mx}px`;
-            el.style.top = `${my - Math.max(24, len - 24) * 0.5}px`;
-            el.style.transform = `translateX(-50%) rotate(${ang}deg)`;
+            el.style.width = '18px';
+            el.style.height = `${segLen}px`;
+            el.style.transform = `translate(-50%, -50%) rotate(${ang - 90}deg)`;
           }
         };
         placeSegment(this.edges.top, p0, p1, true);
@@ -2248,8 +2419,8 @@
           mediaUrl: s.mediaUrl && !s.mediaUrl.startsWith('blob:') ? s.mediaUrl : '',
           mediaMuted: s.mediaMuted, mediaLoop: s.mediaLoop, ytId: s.ytId, ytInteractive: s.ytInteractive,
           opacity: s.opacity, points: s.points, maskPoints: s.maskPoints,
-          maskShape: s.maskShape, maskCircleR: s.maskCircleR, maskCircleSoft: s.maskCircleSoft,
-          s1: s.s1, s2: s.s2, s3: s.s3, photism: s.photism, drawCfg: s.drawCfg
+          maskShape: s.maskShape, maskCircleR: s.maskCircleR, maskCircleSoft: s.maskCircleSoft, maskFisheye: s.maskFisheye || 0,
+          s1: s.s1, s2: s.s2, s3: s.s3, s4: s.s4, photism: s.photism, drawCfg: s.drawCfg
         };
       }
       save() {
@@ -2462,19 +2633,24 @@
         document.getElementById('v-mask-circle-r').innerText = Number(document.getElementById('p-mask-circle-r').value).toFixed(2);
         document.getElementById('p-mask-circle-soft').value = cur.maskCircleSoft !== undefined ? cur.maskCircleSoft : 0.01;
         document.getElementById('v-mask-circle-soft').innerText = Number(document.getElementById('p-mask-circle-soft').value).toFixed(3);
+        const fhVal = cur.maskFisheye !== undefined ? cur.maskFisheye : 0;
+        document.getElementById('p-mask-fisheye').value = fhVal;
+        document.getElementById('v-mask-fisheye').innerText = Math.round(fhVal) + '%';
 
         if (manager.maskEditMode === 'freehand') mStat.innerText = "Arraste na área para traçar o contorno...";
         else if (manager.maskEditMode === 'poly') mStat.innerText = `Clique para adicionar pontos (${cur.maskPoints.length}) e arraste vértices.`;
         else if (cur.maskShape === 'circle') mStat.innerText = "Recorte ativo: Círculo perfeito";
         else mStat.innerText = (cur.maskPoints && cur.maskPoints.length >= 3) ? `Recorte ativo (${cur.maskPoints.length} pontos)` : "Sem recorte (Quad completo)";
 
-        const sIdx = cur.source.startsWith('shader-') ? (cur.styleIdx === 2 ? 2 : (cur.styleIdx === 1 ? 1 : 0)) : -1;
+        const sIdx = cur.source.startsWith('shader-') ? (cur.styleIdx === 3 ? 3 : (cur.styleIdx === 2 ? 2 : (cur.styleIdx === 1 ? 1 : 0))) : -1;
         document.getElementById('btn-select-s1').classList.toggle('active', sIdx === 0);
         document.getElementById('btn-select-s2').classList.toggle('active', sIdx === 1);
         document.getElementById('btn-select-s3').classList.toggle('active', sIdx === 2);
+        document.getElementById('btn-select-s4').classList.toggle('active', sIdx === 3);
         document.getElementById('container-style-1').style.display = sIdx === 0 ? 'block' : 'none';
         document.getElementById('container-style-2').style.display = sIdx === 1 ? 'block' : 'none';
         document.getElementById('container-style-3').style.display = sIdx === 2 ? 'block' : 'none';
+        document.getElementById('container-style-4').style.display = sIdx === 3 ? 'block' : 'none';
 
         const setV = (id, v, f) => {
           const el = document.getElementById(id);
@@ -2512,6 +2688,17 @@
           setV('p3-react', p.react, 2); setV('p3-warp', p.warp, 2);
           setV('p3-speed', p.speed, 2); setV('p3-scale', p.scale, 2);
           setV('p3-spec', p.spec, 2); setV('p3-persistence', p.persistence, 2);
+        } else if (sIdx === 3) {
+          const p = cur.s4 || { mode: 0, palette: 1, symmetry: 12, zoom: 1.35, dotSize: 1.15, density: 6.0, twist: 0.45, speed: 0.65, glow: 1.35 };
+          document.getElementById('p4-mode').value = String(p.mode);
+          document.getElementById('p4-palette').value = String(p.palette);
+          setV('p4-zoom', p.zoom, 2);
+          setV('p4-symmetry', p.symmetry);
+          setV('p4-dotSize', p.dotSize, 2);
+          setV('p4-density', p.density, 1);
+          setV('p4-twist', p.twist, 2);
+          setV('p4-speed', p.speed, 2);
+          setV('p4-glow', p.glow, 2);
         }
       }
 
@@ -2533,13 +2720,14 @@
       function setSrc(type) {
         const cur = manager.getActive(); if (!cur) return;
         cur.source = type;
-        if (type.startsWith('shader-')) cur.styleIdx = Math.min(2, Math.max(0, parseInt(type.split('-')[1]) || 0));
+        if (type.startsWith('shader-')) cur.styleIdx = Math.min(3, Math.max(0, parseInt(type.split('-')[1]) || 0));
         manager.rebuildContent(cur); manager.save(); syncUI();
       }
       inSrc.addEventListener('change', (e) => setSrc(e.target.value));
       document.getElementById('btn-select-s1').addEventListener('click', () => setSrc('shader-0'));
       document.getElementById('btn-select-s2').addEventListener('click', () => setSrc('shader-1'));
       document.getElementById('btn-select-s3').addEventListener('click', () => setSrc('shader-2'));
+      document.getElementById('btn-select-s4').addEventListener('click', () => setSrc('shader-3'));
 
       document.getElementById('p2-osc-mode').addEventListener('change', (e) => {
         const cur = manager.getActive(); if (!cur) return;
@@ -2674,6 +2862,12 @@
         document.getElementById('v-mask-circle-soft').innerText = cur.maskCircleSoft.toFixed(3);
         manager.applyClipMask(cur); manager.save();
       });
+      document.getElementById('p-mask-fisheye').addEventListener('input', (e) => {
+        const cur = manager.getActive(); if (!cur) return;
+        cur.maskFisheye = parseFloat(e.target.value);
+        document.getElementById('v-mask-fisheye').innerText = Math.round(cur.maskFisheye) + '%';
+        manager.save();
+      });
       document.getElementById('btn-mask-done').addEventListener('click', () => { manager.maskEditMode = 'none'; manager.syncMaskOverlays(); syncUI(); });
       document.getElementById('btn-mask-reset').addEventListener('click', () => {
         const cur = manager.getActive(); if (!cur) return;
@@ -2761,6 +2955,21 @@
       bindS('p3-speed', 'speed', true, 2); bindS('p3-scale', 'scale', true, 2);
       bindS('p3-spec', 'spec', true, 2); bindS('p3-persistence', 'persistence', true, 2);
 
+      document.getElementById('p4-mode').addEventListener('change', (e) => { const c = manager.getActive(); if (c) { c.s4.mode = parseInt(e.target.value); manager.save(); } });
+      document.getElementById('p4-palette').addEventListener('change', (e) => { const c = manager.getActive(); if (c) { c.s4.palette = parseInt(e.target.value); manager.save(); } });
+      [['p4-zoom','zoom',2],['p4-symmetry','symmetry',0],['p4-dotSize','dotSize',2],['p4-density','density',1],['p4-twist','twist',2],['p4-speed','speed',2],['p4-glow','glow',2]].forEach(([id, k, d]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', (e) => {
+          const cur = manager.getActive(); if (!cur) return;
+          const v = d === 0 ? parseInt(e.target.value) : parseFloat(e.target.value);
+          cur.s4[k] = v;
+          const vl = document.getElementById(id.replace('p4-', 'v4-'));
+          if (vl) vl.innerText = d === 0 ? v : v.toFixed(d);
+          manager.save();
+        });
+      });
+
       ['p-audio-smooth', 'p-audio-sens', 'p-audio-gain', 'p-noise-gate', 'p-bass-att'].forEach(id => {
         document.getElementById(id).addEventListener('input', (e) => {
           const p = id === 'p-audio-smooth' ? 'smoothing' : (id === 'p-audio-sens' ? 'sens' : (id === 'p-audio-gain' ? 'gain' : (id === 'p-noise-gate' ? 'gate' : 'bassAtt')));
@@ -2836,56 +3045,7 @@
       });
       selIn.addEventListener('change', () => { if (!audio.isMuted && audio.sourceMode === 'mic') audio.init(selIn.value, 'mic'); });
 
-      const inCloudUser = document.getElementById('input-cloud-user'), inCloudPreset = document.getElementById('input-preset-name');
-      const selCloud = document.getElementById('select-cloud-presets'), status = document.getElementById('cloud-status');
-      const cleanK = (s) => (s||'').trim().toLowerCase().replace(/[^a-z0-9_@.]/g, '_');
-      async function fetchPresets(u) {
-        if (!db) return; const c = cleanK(u); if (!c) return;
-        try {
-          const snap = await getDoc(doc(db, "presets", c)); selCloud.innerHTML = '';
-          if (snap.exists() && snap.data().presets) { Object.keys(snap.data().presets).forEach(n => selCloud.appendChild(new Option(n, n))); inCloudPreset.value = selCloud.value; }
-          else { selCloud.appendChild(new Option("Nenhum salvo", "")); }
-        } catch(e){}
-      }
-      inCloudUser.addEventListener('change', () => fetchPresets(inCloudUser.value));
-      selCloud.addEventListener('change', () => { if (selCloud.value) inCloudPreset.value = selCloud.value; });
 
-      document.getElementById('btn-cloud-save').addEventListener('click', async () => {
-        if (!db) { status.innerText = "Firebase offline"; return; }
-        const u = cleanK(inCloudUser.value), p = (inCloudPreset.value || '').trim().replace(/[^a-zA-Z0-9_]/g, '_');
-        if (!u || !p) { status.innerText = "Preencha usuário e preset"; return; }
-        status.innerText = "Salvando...";
-        try {
-          const dRef = doc(db, "presets", u), snap = await getDoc(dRef);
-          let l = (snap.exists() && snap.data().presets) ? snap.data().presets : {};
-          l[p] = { name: p, data: manager.exportPreset() };
-          await setDoc(dRef, { user: u, presets: l });
-          await fetchPresets(u); selCloud.value = p; status.innerText = `Salvo: ${p}`;
-        } catch(e) { status.innerText = "Erro: " + e.message; }
-      });
-      document.getElementById('btn-cloud-load').addEventListener('click', async () => {
-        if (!db) return;
-        const u = cleanK(inCloudUser.value), p = (inCloudPreset.value || selCloud.value || '').trim().replace(/[^a-zA-Z0-9_]/g, '_');
-        try {
-          const snap = await getDoc(doc(db, "presets", u));
-          if (!snap.exists() || !snap.data().presets[p]) { status.innerText = "Não encontrado"; return; }
-          manager.importPreset(snap.data().presets[p].data); syncUI(); status.innerText = `Carregado: ${p}`;
-        } catch(e) { status.innerText = "Erro: " + e.message; }
-      });
-
-      document.getElementById('btn-export-json').addEventListener('click', () => {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([JSON.stringify(manager.exportPreset(), null, 2)], { type: 'application/json' }));
-        a.download = `audioview_${new Date().toISOString().slice(0,10)}.json`; a.click();
-      });
-      const inJson = document.getElementById('input-import-json');
-      document.getElementById('btn-trigger-import-json').addEventListener('click', () => inJson.click());
-      inJson.addEventListener('change', (e) => {
-        const f = e.target.files && e.target.files[0]; if (!f) return;
-        const r = new FileReader();
-        r.onload = (evt) => { try { manager.importPreset(JSON.parse(evt.target.result)); syncUI(); alert("Importado!"); } catch(err){ alert("JSON inválido"); } };
-        r.readAsText(f);
-      });
 
       document.getElementById('btn-toggle-pins').addEventListener('click', () => { manager.pinsVisible = !manager.pinsVisible; manager.syncPins(); });
       document.getElementById('btn-fullscreen').addEventListener('click', () => { !document.fullscreenElement ? document.documentElement.requestFullscreen() : document.exitFullscreen(); });
