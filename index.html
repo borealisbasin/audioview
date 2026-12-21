@@ -274,6 +274,14 @@
       </div>
     </div>
 
+    <div class="hud-glass-bar" style="background: rgba(255, 255, 255, 0.04);">
+      <span>Saturação</span>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <input type="range" id="p-master-saturation" min="0" max="100" step="1" value="50">
+        <span id="v-master-saturation" style="min-width:38px; text-align:right; color:#fff;">50%</span>
+      </div>
+    </div>
+
     <div style="padding: 10px 14px 4px 14px;">
       <button id="btn-mode-grid" class="btn-sub btn-sub-cyan">MODO GRADE ALINHAMENTO</button>
     </div>
@@ -433,7 +441,7 @@
         <div class="ctrl-row"><label>Sensibilidade</label><input type="range" id="p-audio-sens" min="0.5" max="8" step="0.25" value="4.0"><span class="ctrl-val" id="v-audio-sens">4.0</span></div>
         <div class="ctrl-row"><label>Ganho</label><input type="range" id="p-audio-gain" min="0.1" max="3" step="0.1" value="1.2"><span class="ctrl-val" id="v-audio-gain">1.2</span></div>
         <div class="ctrl-row"><label>Noise Gate</label><input type="range" id="p-noise-gate" min="0.0" max="0.25" step="0.01" value="0.04"><span class="ctrl-val" id="v-noise-gate">0.04</span></div>
-        <div class="ctrl-row"><label>Suavização</label><input type="range" id="p-audio-smooth" min="0.1" max="0.95" step="0.05" value="0.75"><span class="ctrl-val" id="v-audio-smooth">0.75</span></div>
+        <div class="ctrl-row"><label>Suavização</label><input type="range" id="p-audio-smooth" min="0" max="100" step="1" value="25"><span class="ctrl-val" id="v-audio-smooth">25%</span></div>
         <div class="ctrl-row"><label>Atenuação Grave</label><input type="range" id="p-bass-att" min="0.1" max="1.6" step="0.05" value="0.75"><span class="ctrl-val" id="v-bass-att">0.75</span></div>
         <canvas id="spectrum-canvas" width="320" height="40"></canvas>
       </div>
@@ -444,8 +452,7 @@
       <details open>
         <summary>Dot Grid (Área Ativa)</summary>
         <div class="section-body">
-          <div class="ctrl-row"><label>Brilho Dot Grid</label><input type="range" id="p1-bright" min="0.20" max="3.50" step="0.05" value="1.60"><span class="ctrl-val" id="v1-bright">1.60</span></div>
-          <div class="ctrl-row"><label>Reflexo Vidro</label><input type="range" id="p1-glass" min="0.0" max="1.60" step="0.05" value="0.65"><span class="ctrl-val" id="v1-glass">0.65</span></div>
+          <div class="ctrl-row"><label>Brilho Dot Grid</label><input type="range" id="p1-bright" min="0.20" max="2.50" step="0.05" value="1.05"><span class="ctrl-val" id="v1-bright">1.05</span></div>
           <div class="ctrl-row"><label>Cor</label><input type="color" id="p1-dot-color" value="#e5ba00"></div>
           <div class="ctrl-row"><label>Tamanho</label><input type="range" id="p1-dot-size" min="0.004" max="0.05" step="0.002" value="0.012"><span class="ctrl-val" id="v1-dot-size">0.012</span></div>
           <div class="ctrl-row"><label>Espaçamento</label><input type="range" id="p1-spacing" min="0.15" max="1.2" step="0.025" value="0.40"><span class="ctrl-val" id="v1-spacing">0.40</span></div>
@@ -541,7 +548,13 @@
               <option value="1">Neon Cósmico</option>
               <option value="2">Psicodélico Ácido</option>
               <option value="3">Ciano &amp; Ouro</option>
+              <option value="4">Personalizada (Custom)</option>
             </select>
+          </div>
+          <div id="p4-custom-colors-box" style="display:none; flex-direction:column; gap:8px;" class="sub-card">
+            <div class="ctrl-row"><label>Cor 1 (Base/Núcleo)</label><input type="color" id="p4-col1" value="#ff4d00"></div>
+            <div class="ctrl-row"><label>Cor 2 (Meio/Fluxo)</label><input type="color" id="p4-col2" value="#00f5d4"></div>
+            <div class="ctrl-row"><label>Cor 3 (Destaque)</label><input type="color" id="p4-col3" value="#ffd000"></div>
           </div>
           <div class="ctrl-row"><label>Zoom Interno</label><input type="range" id="p4-zoom" min="0.30" max="3.50" step="0.01" value="1.35"><span class="ctrl-val" id="v4-zoom">1.35</span></div>
           <div class="ctrl-row"><label>Simetria (Pétalas)</label><input type="range" id="p4-symmetry" min="3" max="24" step="1" value="12"><span class="ctrl-val" id="v4-symmetry">12</span></div>
@@ -599,7 +612,7 @@
 
     // Style 1: Dot Grid
     uniform vec3 u_dotColor;
-    uniform float u_dotBright, u_dotGlass;
+    uniform float u_dotBright;
     uniform float u_gridW, u_gridH, u_dotSize, u_spacing, u_maxScale, u_waveMod, u_colorReact, u_twist, u_zoom, u_ringScale;
     uniform bool u_kaleidoEnable, u_concentricEnable;
     uniform float u_segments;
@@ -616,6 +629,7 @@
 
     // Style 4: KaleidoDot Pro
     uniform int u_kdMode, u_kdPalette;
+    uniform vec3 u_kdCol1, u_kdCol2, u_kdCol3;
     uniform float u_kdSymmetry, u_kdZoom, u_kdDotSize, u_kdDensity, u_kdTwist, u_kdSpeed, u_kdGlow;
 
     #define TAU 6.28318530718
@@ -742,42 +756,117 @@
       return acesToneMap(col);
     }
 
-    vec3 renderStyle1(vec2 uv){
-      float r = length(uv), theta = atan(uv.y, uv.x);
-      float aDrive = clamp(u_audio, 0.0, 1.0);
-      float bassMod = softSat(u_bass * u_colorReact, 1.35);
-      uv /= max(0.35, 1.0 + bassMod * 0.65);
-      theta += softSat((u_mid * 1.3 + u_fuzz * 1.5) * u_colorReact, 2.4) * exp(-r * 2.5) + u_spinP * 0.65 + r * (u_twist + u_fuzz * 0.45);
-      if (u_kaleidoEnable) { float seg = TAU / max(u_segments, 2.0); theta = abs(mod(theta, seg) - seg * 0.5); }
-      vec2 p = vec2(cos(theta), sin(theta)) * r / max(u_zoom, 0.25);
-      if (u_concentricEnable) { float ring = length(p)*u_ringScale; ring = abs(fract(ring)-0.5)*2.0; p *= 0.55 + 0.45*ring; }
-      vec2 fluid = liquidFlow(p, u_waveP, 0.025 * aDrive * (0.35 + softSat(u_bass * 1.1 + u_fuzz * 0.5, 1.4)));
-      vec2 grid = (p + fluid) * (vec2(u_gridW, u_gridH) * (0.2 / max(u_spacing, 0.1)));
-      vec2 gv = fract(grid) - 0.5; vec2 id = floor(grid);
-      float wave = (sin(length(id)*0.25 - u_waveP)*0.5 + 0.5) * aDrive;
-      float scaleFactor = softSat(u_maxScale * (0.12 + wave * u_waveMod * (0.2 + softSat(u_bass * 2.0, 1.8))), 4.8);
-      float dotRadius = min(0.45, u_dotSize * (0.25 + 0.75 * aDrive) * (0.75 + scaleFactor * (0.2 + softSat(u_audio * u_colorReact, 1.4) * 0.85)));
-      float d = length(gv);
-      float dotMask = smoothstep(dotRadius, dotRadius*0.20, d);
-      float glow = min(2.4, (0.042 / (d + 0.018)) * dotRadius * 2.8) * (0.2 + 0.8 * aDrive);
-      vec3 spec = mix(vec3(1.0, 0.24, 0.08), u_dotColor, smoothstep(0.0, 0.45, clamp(r*1.5, 0.0, 1.0)));
-      spec = mix(spec, vec3(0.08, 1.0, 0.90), smoothstep(0.45, 1.0, clamp(r*1.5, 0.0, 1.0))) + vec3(0.25, 0.05, 0.42) * softSat(u_fuzz * wave * u_colorReact, 0.9);
-      float dotGain = clamp(u_dotBright, 0.2, 3.5) * clamp(u_masterBright, 0.2, 2.5) * (0.12 + 0.88 * aDrive);
-      vec3 col = spec * (dotMask * 1.65 + glow * 1.25) * (0.35 + softSat(u_audio * u_colorReact, 1.0) * 1.35) * dotGain;
+    vec3 opticalPrismPalette(float t, vec3 userCol) {
+      vec3 cLime   = vec3(0.45, 1.00, 0.14);
+      vec3 cGold   = vec3(1.00, 0.84, 0.16);
+      vec3 cCoral  = vec3(1.00, 0.24, 0.36);
+      vec3 cViolet = vec3(0.48, 0.18, 1.00);
+      vec3 cBlue   = vec3(0.14, 0.42, 1.00);
+      vec3 cCyan   = vec3(0.06, 0.92, 0.96);
+      float x = fract(t) * 6.0;
+      vec3 p;
+      if (x < 1.0)      p = mix(cLime,   cCyan,   x);
+      else if (x < 2.0) p = mix(cCyan,   cBlue,   x - 1.0);
+      else if (x < 3.0) p = mix(cBlue,   cViolet, x - 2.0);
+      else if (x < 4.0) p = mix(cViolet, cCoral,  x - 3.0);
+      else if (x < 5.0) p = mix(cCoral,  cGold,   x - 4.0);
+      else              p = mix(cGold,   cLime,   x - 5.0);
+      return mix(p, userCol, 0.16);
+    }
 
-      // Halo suave e anti-aliasing orgânico (substitui o passe artificial de vidro)
-      float glassAmt = clamp(u_dotGlass, 0.0, 1.6);
-      if (glassAmt > 0.001) {
-        float halo = exp(-d * d * 7.5) * dotRadius * 2.2 * (0.25 + 0.75 * aDrive);
-        float coreSpec = smoothstep(dotRadius * 0.55, 0.0, length(gv - vec2(-0.18, -0.18) * dotRadius));
-        vec3 warmRim = mix(spec, vec3(1.0, 0.96, 0.92), 0.55);
-        col += (spec * halo * 0.65 + warmRim * coreSpec * 0.45) * glassAmt * clamp(u_masterBright, 0.35, 2.2);
+    vec3 renderStyle1(vec2 uv){
+      float aDrive = clamp(u_audio, 0.0, 1.0);
+      float react = max(0.05, u_colorReact);
+      float bassMod = softSat(u_bass * react, 1.25);
+      float midMod  = softSat(u_mid  * react, 1.25);
+      float trebMod = softSat((u_treb + u_fuzz) * react, 1.25);
+
+      vec2 pRaw = uv / max(u_zoom, 0.25);
+      pRaw /= max(0.55, 1.0 + bassMod * 0.12);
+
+      float r = length(pRaw);
+      float theta = atan(pRaw.y, pRaw.x);
+      float t = u_waveP * 0.24;
+
+      // Rotação suave e leve torção espiral
+      theta += u_spinP * 0.14 + r * (u_twist + u_fuzz * 0.08);
+
+      // Dobra caleidoscópica simétrica (padrão 8 segmentos como no vídeo de referência)
+      float segs = max(3.0, floor(u_segments + 0.5));
+      float aFold = theta;
+      if (u_kaleidoEnable) {
+        float seg = TAU / segs;
+        aFold = abs(mod(theta, seg) - seg * 0.5);
+      }
+      // Normalizado dentro de cada pétala [0..1]
+      float petalPhase = (aFold / (TAU / segs)) * 2.0;
+
+      // Base de cor em transição temporal fiel ao vídeo (lima/ciano -> azul/violeta/magenta -> ouro/âmbar)
+      float cycle = t * 0.10 + u_mid * 0.08;
+      vec3 colCore  = opticalPrismPalette(cycle + 0.02, u_dotColor);
+      vec3 colInner = opticalPrismPalette(cycle + 0.42, u_dotColor);
+      vec3 colMid   = opticalPrismPalette(cycle + 0.18, u_dotColor);
+      vec3 colOuter = opticalPrismPalette(cycle + 0.28, u_dotColor);
+
+      // Fundo preto profundo (zero névoa branca)
+      vec3 col = vec3(0.0);
+
+      // 1) NÚCLEO: Estrela / Flor de lótus afiada com raios brilhantes e vãos escuros
+      float rayWave = abs(cos(aFold * segs * 1.0 + sin(r * 10.0 - t * 1.6) * 0.18));
+      float raySharp = pow(rayWave, 3.8);
+      float coreMask = smoothstep(0.32 + bassMod * 0.03, 0.04, r);
+      float coreCenter = exp(-r * 14.0);
+      float corePetals = raySharp * exp(-r * 4.8) * (0.85 + 0.35 * sin(r * 24.0 - t * 3.0));
+      col += colCore * corePetals * (0.95 + bassMod * 0.55);
+      col += mix(colCore, vec3(1.0, 0.98, 0.85), 0.55) * coreCenter * (0.75 + bassMod * 0.35);
+
+      // 2) ANEL INTERNO: Pétalas / gotas saturadas contrastantes ao redor do núcleo (ex: rosa/âmbar/roxo)
+      float innerRingR = 0.22 + 0.025 * sin(aFold * segs * 2.0 + t * 2.0);
+      float innerDist = abs(r - innerRingR);
+      float innerDots = pow(max(0.0, 0.5 + 0.5 * cos(aFold * segs * 2.0 - t * 1.4)), 4.5);
+      float innerGlow = exp(-innerDist * innerDist * 280.0) * (0.28 + innerDots * 1.15);
+      col += colInner * innerGlow * (0.85 + midMod * 0.55);
+
+      // 3) ANEL MÉDIO: Arcos e contas/pontos brilhantes facetados em grade polar
+      float density = 0.24 / max(u_spacing, 0.12);
+      vec2 gridMid = vec2(petalPhase * 3.2 * density, (r - 0.26) * 14.0 * density - t * (0.9 + bassMod * 0.5));
+      vec2 gvMid = fract(gridMid) - 0.5;
+      vec2 idMid = floor(gridMid);
+      float dMid = length(gvMid);
+      float rndMid = hash21(idMid);
+      float waveMid = 0.5 + 0.5 * sin(r * 12.0 - t * 2.6 + rndMid * TAU);
+      float radMid = clamp(u_dotSize * 12.0 * (0.09 + 0.14 * waveMid * (0.45 + 0.55 * aDrive)), 0.035, 0.28);
+      float beadMid = smoothstep(radMid, radMid * 0.18, dMid);
+      float glintMid = exp(-dMid * dMid * 36.0) * (0.45 + trebMod * 0.85);
+      float midBand = smoothstep(0.14, 0.26, r) * smoothstep(0.68, 0.34, r);
+      col += mix(colMid, colOuter, smoothstep(0.25, 0.55, r)) * (beadMid * 0.95 + glintMid * 0.65) * midBand * (0.75 + midMod * 0.45);
+
+      // Arcos ondulados sutis de pétalas concêntricas (efeito espelho do caleidoscópio)
+      if (u_concentricEnable) {
+        float rs = max(0.5, u_ringScale) * 2.4;
+        float arcWave = sin(r * rs - t * 1.8 + cos(aFold * segs) * 0.85);
+        float arcLine = pow(max(0.0, arcWave), 9.0) * smoothstep(0.16, 0.28, r) * smoothstep(0.75, 0.32, r);
+        col += colMid * arcLine * (0.35 + midMod * 0.30);
       }
 
-      // Tone mapping ACES suave para cores mais vivas e brilho realista
-      vec3 x = max(col, vec3(0.0));
-      col = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14);
-      col = clamp(col, 0.0, 1.0);
+      // 4) PERIFERIA: Fundo escuro com pontos/riscos esparsos irradiando para fora (como tubo óptico)
+      vec2 gridOut = vec2(petalPhase * 4.5 * density, log(max(r, 0.05)) * 7.5 * density - t * 0.65);
+      vec2 gvOut = fract(gridOut) - 0.5;
+      // Estica levemente no sentido radial para lembrar reflexo no espelho do caleidoscópio
+      vec2 gvStretch = vec2(gvOut.x * 1.75, gvOut.y * 0.72);
+      float dOut = length(gvStretch);
+      float idMask = step(0.42, hash21(floor(gridOut) + vec2(3.7, 9.1)));
+      float outerDot = exp(-dOut * dOut * 42.0) * idMask;
+      float outerBand = smoothstep(0.42, 0.62, r) * smoothstep(1.35, 0.70, r);
+      col += colOuter * outerDot * outerBand * (0.65 + trebMod * 0.55);
+
+      // Controle de brilho e sensibilidade seguro (sem estourar para branco)
+      float audioLift = 0.28 + 0.72 * aDrive;
+      float dotGain = clamp(u_dotBright, 0.15, 2.5) * clamp(u_masterBright, 0.15, 2.0) * audioLift;
+      col *= dotGain * 0.92;
+
+      // Tone mapping exponencial para preservar cores saturadas e evitar branco chapado
+      col = 1.0 - exp(-col * 1.25);
       return col;
     }
 
@@ -925,19 +1014,23 @@
 
       if (u_oscSubMode < 0.5) {
         float xNorm = clamp((pView.x / max(aspect, 0.5)) * 0.55 + 0.5, 0.0, 1.0);
-        float eps = 0.003;
+        float eps = 0.012;
 
         float y1a = oscLineY(xNorm, ph, react, amp, freq, 0.0);
-        float y1b = oscLineY(xNorm + eps, ph, react, amp, freq, 0.0);
-        float slope1 = clamp(abs(y1b - y1a) / eps * 0.14, 0.0, 1.2);
-        float d1 = abs(pView.y - y1a) / sqrt(1.0 + slope1 * slope1 * 0.35);
+        float y1b = oscLineY(clamp(xNorm + eps, 0.0, 1.0), ph, react, amp, freq, 0.0);
+        float y1c = oscLineY(clamp(xNorm - eps, 0.0, 1.0), ph, react, amp, freq, 0.0);
+        float y1Smooth = (y1c + y1a * 2.0 + y1b) * 0.25;
+        float slope1 = clamp(abs(y1b - y1c) / (eps * 2.0) * 0.12, 0.0, 1.1);
+        float d1 = abs(pView.y - y1Smooth) / sqrt(1.0 + slope1 * slope1 * 0.4);
 
-        float core1 = smoothstep(thick, thick * 0.14, d1);
+        float core1 = smoothstep(thick * 1.1, thick * 0.16, d1);
         float glow1 = min(1.0, (thick * 1.15) / (d1 + thick * 0.65)) * glowAmt;
 
-        float y2a = oscLineY(fract(xNorm + 0.12), -ph * 0.9 + 1.3, react * 0.95, amp * 0.85, freq * 1.15, 1.4);
-        float d2 = abs(pView.y - y2a);
-        float core2 = smoothstep(thick * 0.75, thick * 0.14, d2) * 0.72;
+        float y2a = oscLineY(clamp(xNorm + 0.08, 0.0, 1.0), -ph * 0.85 + 1.3, react * 0.92, amp * 0.82, freq * 1.1, 1.4);
+        float y2b = oscLineY(clamp(xNorm + 0.08 + eps, 0.0, 1.0), -ph * 0.85 + 1.3, react * 0.92, amp * 0.82, freq * 1.1, 1.4);
+        float y2Smooth = (y2a + y2b) * 0.5;
+        float d2 = abs(pView.y - y2Smooth);
+        float core2 = smoothstep(thick * 0.82, thick * 0.16, d2) * 0.72;
         float glow2 = min(0.75, (thick * 0.85) / (d2 + thick * 0.75)) * glowAmt * 0.65;
 
         vec3 c1 = u_oscPhosphorMode
@@ -1015,7 +1108,7 @@
         vec3 c = vec3(1.00, 1.00, 0.85);
         vec3 d = vec3(0.82, 0.18, 0.45);
         return a + b * cos(TAU * (c * t + d));
-      } else {
+      } else if (u_kdPalette == 3) {
         vec3 c1 = vec3(0.02, 0.16, 0.22);
         vec3 c2 = vec3(0.05, 0.76, 0.78);
         vec3 c3 = vec3(0.98, 0.78, 0.28);
@@ -1023,6 +1116,10 @@
         if (t < 0.33) return mix(c1, c2, t / 0.33);
         if (t < 0.66) return mix(c2, c3, (t - 0.33) / 0.33);
         return mix(c3, c4, (t - 0.66) / 0.34);
+      } else {
+        if (t < 0.333) return mix(u_kdCol1, u_kdCol2, t / 0.333);
+        if (t < 0.666) return mix(u_kdCol2, u_kdCol3, (t - 0.333) / 0.333);
+        return mix(u_kdCol3, u_kdCol1, (t - 0.666) / 0.334);
       }
     }
 
@@ -1150,29 +1247,48 @@
     }
   </script>
 
-  <script id="fs-trails" type="x-shader/x-fragment">
+    <script id="fs-trails" type="x-shader/x-fragment">
     precision highp float;
     varying vec2 vUv;
     uniform sampler2D u_cur, u_prev;
-    uniform float u_persist, u_zoom, u_style, u_masterBright, u_dotBright, u_audio;
+    uniform float u_persist, u_zoom, u_style, u_masterBright, u_masterSat, u_dotBright, u_audio, u_smooth;
     uniform bool u_enableTrails;
+
+    vec3 applySat(vec3 c, float sat01) {
+      float s = clamp(sat01, 0.0, 1.0);
+      // 0% = grayscale, 50% = 1.0x natural, 100% = ~1.48x rich chroma (no >60% blowout)
+      float factor = s <= 0.5 ? (s * 2.0) : (1.0 + pow((s - 0.5) * 2.0, 0.78) * 0.48);
+      float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      vec3 chroma = c - vec3(luma);
+      vec3 outC = vec3(luma) + chroma * factor;
+      float peak = max(outC.r, max(outC.g, outC.b));
+      if (peak > 1.0) {
+        float knee = 1.0 + (peak - 1.0) / (1.0 + (peak - 1.0) * 1.35);
+        outC = vec3(luma) + (outC - vec3(luma)) * (knee / max(peak, 1e-5));
+      }
+      return clamp(outC, 0.0, 1.0);
+    }
+
     void main() {
       vec3 cur = texture2D(u_cur, vUv).rgb;
-      float aDrive = clamp(u_audio, 0.0, 1.0);
-      if (!u_enableTrails || u_persist <= 0.001) { gl_FragColor = vec4(cur, 1.0); return; }
-      float p = clamp(u_persist, 0.0, 0.92) * (aDrive > 0.001 ? max(0.25, aDrive) : 0.72);
-      vec2 sampleUv = (u_style > 0.5) ? vUv : ((vUv - 0.5)/u_zoom + 0.5);
-      vec3 prev = texture2D(u_prev, sampleUv).rgb * p;
-      if (aDrive <= 0.0005 && max(prev.r, max(prev.g, prev.b)) < 0.015) {
-        gl_FragColor = vec4(cur, 1.0);
+      if (!u_enableTrails || u_persist <= 0.001) {
+        gl_FragColor = vec4(applySat(cur, u_masterSat), 1.0);
         return;
       }
-      float freshBoost = (u_style < 0.5 ? 0.35 : (u_style < 1.5 ? 0.08 : 0.14)) * aDrive;
-      vec3 blended = (u_style > 1.5) ? mix(prev, cur, clamp(1.0 - p * 0.85, 0.12, 1.0)) + cur * freshBoost * 0.45 : max(cur, prev) + cur * freshBoost;
-      float bScale = u_style < 0.5 ? clamp(u_dotBright, 0.2, 3.5) * 1.4 : 1.0;
-      float knee = (u_style < 0.5 ? 4.5 : 1.85) * max(0.6, clamp(u_masterBright, 0.2, 2.5) * 0.8 * bScale);
+      float p = clamp(u_persist, 0.0, 0.90);
+      vec2 sampleUv = (u_style > 0.5) ? vUv : clamp((vUv - 0.5) / mix(1.0, u_zoom, 0.45) + 0.5, 0.001, 0.999);
+      vec3 prev = texture2D(u_prev, sampleUv).rgb;
+
+      float sNorm = clamp(u_smooth, 0.0, 1.0);
+      float decay = (u_style < 0.5) ? mix(0.94, 0.992, sNorm) : mix(0.68, 0.93, p);
+      float alpha = (u_style < 0.5) ? mix(0.14, 0.025, sNorm) : clamp(1.0 - decay, 0.08, 0.55);
+      vec3 blended = mix(prev * decay, cur, max(alpha, (u_style > 0.5 && u_style < 1.5) ? 0.38 : 0.025));
+      if (u_style >= 0.5) blended = max(blended, cur * 0.88);
+
+      float bScale = u_style < 0.5 ? clamp(u_dotBright, 0.2, 3.5) * 1.35 : 1.0;
+      float knee = (u_style < 0.5 ? 4.2 : 1.85) * max(0.6, clamp(u_masterBright, 0.2, 2.5) * 0.8 * bScale);
       vec3 clamped = blended / (1.0 + max(vec3(0.0), blended - vec3(knee)) * 0.65);
-      gl_FragColor = vec4(clamped, 1.0);
+      gl_FragColor = vec4(applySat(clamped, u_masterSat), 1.0);
     }
   </script>
 
@@ -1415,8 +1531,11 @@
         this.timeData = new Uint8Array(128);
         this.timeData.fill(128);
         this.texBytes = new Uint8Array(128 * 4);
+        this.smoothFreq = new Float32Array(128);
+        this.smoothTime = new Float32Array(128);
+        this.smoothTime.fill(128.0);
         this.isReady = false; this.isMuted = true;
-        this.smoothing = 0.75; this.sens = 4.0; this.gain = 1.2; this.gate = 0.04; this.bassAtt = 0.75;
+        this.smoothing = 0.25; this.sens = 4.0; this.gain = 1.2; this.gate = 0.04; this.bassAtt = 0.75;
         this.envelope = 0.0; this.fuzzDrive = 0.0; this.energy = { bass: 0, mid: 0, treble: 0, total: 0 };
         this.wavePhase = 0.0; this.spinPhase = 0.0;
       }
@@ -1469,7 +1588,7 @@
 
         if (!this.gainNode) {
           this.gainNode = this.ctx.createGain(); this.analyser = this.ctx.createAnalyser();
-          this.analyser.fftSize = 256; this.analyser.smoothingTimeConstant = this.smoothing;
+          this.analyser.fftSize = 256; this.analyser.smoothingTimeConstant = this.getWebAudioSmoothing();
           this.gainNode.connect(this.analyser);
         }
         this.gainNode.gain.value = this.gain; this.source.connect(this.gainNode);
@@ -1477,6 +1596,15 @@
         this.timeData = new Uint8Array(this.analyser.frequencyBinCount);
         this.texBytes = new Uint8Array(this.freqData.length * 4);
         this.isReady = true; this.isMuted = false;
+      }
+      getSmoothNorm() {
+        const v = Number(this.smoothing);
+        if (!Number.isFinite(v)) return 0.25;
+        return v > 1.0 ? Math.max(0, Math.min(1, v / 100.0)) : Math.max(0, Math.min(1, (v - 0.1) / 0.85));
+      }
+      getWebAudioSmoothing() {
+        const sNorm = this.getSmoothNorm();
+        return Math.min(0.9995, 0.99 + sNorm * 0.0095);
       }
       disconnect() {
         if (this.stream) {
@@ -1509,30 +1637,44 @@
         this.analyser.getByteTimeDomainData(this.timeData);
         const len = this.freqData.length, bEnd = Math.floor(len * 0.12), mEnd = Math.floor(len * 0.45);
         let sB = 0, sM = 0, sT = 0, sAll = 0;
+        const sNorm = this.getSmoothNorm();
+        const wfRate = 10.0 * Math.pow(0.04, sNorm);
+        const frRate = 12.0 * Math.pow(0.035, sNorm);
+        const wfAlpha = 1.0 - Math.exp(-wfRate * safeDt);
+        const frAlpha = 1.0 - Math.exp(-frRate * safeDt);
         for (let i = 0; i < len; i++) {
           const v = this.freqData[i] / 255.0; sAll += v * v;
           if (i < bEnd) sB += v; else if (i < mEnd) sM += v; else sT += v;
-          this.texBytes[i * 4] = this.freqData[i];
-          this.texBytes[i * 4 + 1] = this.timeData[i];
+          this.smoothFreq[i] += (this.freqData[i] - this.smoothFreq[i]) * frAlpha;
+          this.smoothTime[i] += (this.timeData[i] - this.smoothTime[i]) * wfAlpha;
+          this.texBytes[i * 4] = Math.round(this.smoothFreq[i]);
+          this.texBytes[i * 4 + 1] = Math.round(this.smoothTime[i]);
           this.texBytes[i * 4 + 2] = 0;
           this.texBytes[i * 4 + 3] = 255;
         }
         const rms = Math.sqrt(sAll / len);
         let tgt = (rms > this.gate) ? Math.min(1.0, ((rms - this.gate) / Math.max(0.001, 1.0 - this.gate)) * this.sens) : 0.0;
-        const rate = tgt > this.envelope ? (1.0 - Math.exp(-22.0 * safeDt)) : (1.0 - Math.exp(-10.0 * safeDt));
+        const atkRate = 8.0 * Math.pow(0.03, sNorm);
+        const relRate = 4.5 * Math.pow(0.04, sNorm);
+        const rate = tgt > this.envelope ? (1.0 - Math.exp(-atkRate * safeDt)) : (1.0 - Math.exp(-relRate * safeDt));
         this.envelope += (tgt - this.envelope) * rate;
         if (this.envelope < 0.003) {
           this.zeroAll();
           return;
         }
-        this.energy.total = this.envelope;
-        this.energy.bass = (sB / Math.max(1, bEnd)) * this.envelope * this.bassAtt;
-        this.energy.mid = (sM / Math.max(1, mEnd - bEnd)) * this.envelope;
-        this.energy.treble = (sT / Math.max(1, len - mEnd)) * this.envelope;
-        const fuzzTarget = Math.min(1.2, Math.max(0.0, Math.min(this.energy.mid, this.energy.treble * 1.2) * 1.8 * this.envelope));
-        this.fuzzDrive += (fuzzTarget - this.fuzzDrive) * (1.0 - Math.exp(-12.0 * safeDt));
-        this.wavePhase += (1.7 + this.energy.bass * 3.0 + this.fuzzDrive * 2.2) * safeDt * 1.3;
-        this.spinPhase += (Math.min(1.8, this.energy.mid * 1.4 + this.fuzzDrive * 1.4) + 0.12) * safeDt;
+        const bandAlpha = 1.0 - Math.exp(-(14.0 * Math.pow(0.05, sNorm)) * safeDt);
+        const tgtBass = (sB / Math.max(1, bEnd)) * this.envelope * this.bassAtt;
+        const tgtMid = (sM / Math.max(1, mEnd - bEnd)) * this.envelope;
+        const tgtTreb = (sT / Math.max(1, len - mEnd)) * this.envelope;
+        this.energy.total += (this.envelope - this.energy.total) * bandAlpha;
+        this.energy.bass += (tgtBass - this.energy.bass) * bandAlpha;
+        this.energy.mid += (tgtMid - this.energy.mid) * bandAlpha;
+        this.energy.treble += (tgtTreb - this.energy.treble) * bandAlpha;
+        const fuzzTarget = Math.min(1.2, Math.max(0.0, Math.min(this.energy.mid, this.energy.treble * 1.2) * 1.8 * this.energy.total));
+        this.fuzzDrive += (fuzzTarget - this.fuzzDrive) * bandAlpha;
+        const speedScale = 1.15 - sNorm * 0.72;
+        this.wavePhase += (1.4 + this.energy.bass * 2.8 + this.fuzzDrive * 2.0) * safeDt * speedScale;
+        this.spinPhase += (Math.min(1.6, this.energy.mid * 1.3 + this.fuzzDrive * 1.2) + 0.10) * safeDt * speedScale;
       }
     }
 
@@ -1566,8 +1708,7 @@
           res: gd('u_resolution'), style: gd('u_style'), isGrid: gd('u_isGrid'), audioTex: gd('u_audioTex'),
           audio: gd('u_audio'), bass: gd('u_bass'), mid: gd('u_mid'), treb: gd('u_treb'), fuzz: gd('u_fuzz'),
           waveP: gd('u_waveP'), spinP: gd('u_spinP'), masterBright: gd('u_masterBright'), fisheye: gd('u_fisheye'),
-          dotColor: gd('u_dotColor'), dotBright: gd('u_dotBright'), dotGlass: gd('u_dotGlass'),
-          gridW: gd('u_gridW'), gridH: gd('u_gridH'), dotSize: gd('u_dotSize'),
+          dotColor: gd('u_dotColor'), dotBright: gd('u_dotBright'),           gridW: gd('u_gridW'), gridH: gd('u_gridH'), dotSize: gd('u_dotSize'),
           spacing: gd('u_spacing'), maxScale: gd('u_maxScale'), waveMod: gd('u_waveMod'), colorReact: gd('u_colorReact'),
           kaleidoEnable: gd('u_kaleidoEnable'), segments: gd('u_segments'), twist: gd('u_twist'), zoom: gd('u_zoom'),
           concentricEnable: gd('u_concentricEnable'), ringScale: gd('u_ringScale'),
@@ -1578,12 +1719,14 @@
           neonCol1: gd('u_neonCol1'), neonCol2: gd('u_neonCol2'), neonCol3: gd('u_neonCol3'),
           neonReact: gd('u_neonReact'), neonWarp: gd('u_neonWarp'), neonSpeed: gd('u_neonSpeed'),
           neonScale: gd('u_neonScale'), neonSpec: gd('u_neonSpec'),
-          kdMode: gd('u_kdMode'), kdPalette: gd('u_kdPalette'), kdSymmetry: gd('u_kdSymmetry'),
+          kdMode: gd('u_kdMode'), kdPalette: gd('u_kdPalette'),
+          kdCol1: gd('u_kdCol1'), kdCol2: gd('u_kdCol2'), kdCol3: gd('u_kdCol3'),
+          kdSymmetry: gd('u_kdSymmetry'),
           kdZoom: gd('u_kdZoom'), kdDotSize: gd('u_kdDotSize'), kdDensity: gd('u_kdDensity'),
           kdTwist: gd('u_kdTwist'), kdSpeed: gd('u_kdSpeed'), kdGlow: gd('u_kdGlow')
         };
         const gt = (n) => gl.getUniformLocation(this.progTrails, n);
-        this.uT = { cur: gt('u_cur'), prev: gt('u_prev'), persist: gt('u_persist'), zoom: gt('u_zoom'), style: gt('u_style'), masterBright: gt('u_masterBright'), dotBright: gt('u_dotBright'), audio: gt('u_audio'), enableTrails: gt('u_enableTrails') };
+        this.uT = { cur: gt('u_cur'), prev: gt('u_prev'), persist: gt('u_persist'), zoom: gt('u_zoom'), style: gt('u_style'), masterBright: gt('u_masterBright'), masterSat: gt('u_masterSat'), dotBright: gt('u_dotBright'), audio: gt('u_audio'), smooth: gt('u_smooth'), enableTrails: gt('u_enableTrails') };
       }
       createFBO() {
         const gl = this.gl, fb = gl.createFramebuffer(), tex = gl.createTexture();
@@ -1596,7 +1739,7 @@
         gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
         return { fb, tex };
       }
-      render(surf, audio, isGrid, masterBright = 1.25) {
+      render(surf, audio, isGrid, masterBright = 1.25, masterSat = 0.5) {
         const gl = this.gl; if (!gl || !this.fboDraw) return;
         gl.viewport(0, 0, this.canvas.width, this.canvas.height);
         if (isGrid) {
@@ -1621,8 +1764,7 @@
         const p1 = surf.s1;
         gl.uniform3fv(this.uD.dotColor, p1.dotColor);
         gl.uniform1f(this.uD.dotBright, p1.dotBright !== undefined ? p1.dotBright : 1.60);
-        gl.uniform1f(this.uD.dotGlass, p1.glassReflect !== undefined ? p1.glassReflect : 0.65);
-        gl.uniform1f(this.uD.gridW, p1.gridW); gl.uniform1f(this.uD.gridH, p1.gridH); gl.uniform1f(this.uD.dotSize, p1.dotSize);
+                gl.uniform1f(this.uD.gridW, p1.gridW); gl.uniform1f(this.uD.gridH, p1.gridH); gl.uniform1f(this.uD.dotSize, p1.dotSize);
         gl.uniform1f(this.uD.spacing, p1.spacing); gl.uniform1f(this.uD.maxScale, p1.maxScale);
         gl.uniform1f(this.uD.waveMod, p1.waveMod); gl.uniform1f(this.uD.colorReact, p1.colorReact);
         gl.uniform1i(this.uD.kaleidoEnable, p1.kaleidoEnable ? 1 : 0); gl.uniform1f(this.uD.segments, p1.segments);
@@ -1647,8 +1789,11 @@
         gl.uniform1f(this.uD.neonSpeed, p3.speed); gl.uniform1f(this.uD.neonScale, p3.scale);
         gl.uniform1f(this.uD.neonSpec, p3.spec);
 
-        const p4 = surf.s4 || { mode: 0, palette: 1, symmetry: 12, zoom: 1.35, dotSize: 1.15, density: 6.0, twist: 0.45, speed: 0.65, glow: 1.35 };
+        const p4 = surf.s4 || { mode: 0, palette: 1, col1: [1.0, 0.3, 0.0], col2: [0.0, 0.96, 0.83], col3: [1.0, 0.82, 0.0], symmetry: 12, zoom: 1.35, dotSize: 1.15, density: 6.0, twist: 0.45, speed: 0.65, glow: 1.35 };
         gl.uniform1i(this.uD.kdMode, p4.mode); gl.uniform1i(this.uD.kdPalette, p4.palette);
+        gl.uniform3fv(this.uD.kdCol1, p4.col1 || [1.0, 0.3, 0.0]);
+        gl.uniform3fv(this.uD.kdCol2, p4.col2 || [0.0, 0.96, 0.83]);
+        gl.uniform3fv(this.uD.kdCol3, p4.col3 || [1.0, 0.82, 0.0]);
         gl.uniform1f(this.uD.kdSymmetry, p4.symmetry); gl.uniform1f(this.uD.kdZoom, p4.zoom);
         gl.uniform1f(this.uD.kdDotSize, p4.dotSize); gl.uniform1f(this.uD.kdDensity, p4.density);
         gl.uniform1f(this.uD.kdTwist, p4.twist); gl.uniform1f(this.uD.kdSpeed, p4.speed);
@@ -1662,9 +1807,11 @@
         gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.fboPing.tex); gl.uniform1i(this.uT.prev, 1);
         gl.uniform1f(this.uT.persist, persist); gl.uniform1f(this.uT.zoom, cfg.zoomRate || 1.002);
         gl.uniform1f(this.uT.style, styleVal); gl.uniform1f(this.uT.masterBright, masterBright);
+        gl.uniform1f(this.uT.masterSat, masterSat);
         gl.uniform1f(this.uT.dotBright, p1.dotBright !== undefined ? p1.dotBright : 1.60);
         gl.uniform1f(this.uT.audio, audio.energy.total);
-        gl.uniform1i(this.uT.enableTrails, persist > 0.01 ? 1 : 0);
+        gl.uniform1f(this.uT.smooth, audio.getSmoothNorm());
+        gl.uniform1i(this.uT.enableTrails, 0);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
 
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.activeTexture(gl.TEXTURE0);
@@ -1949,7 +2096,7 @@
       constructor(audio) {
         this.audio = audio; this.container = document.getElementById('surfaces-layer');
         this.surfaces = []; this.activeId = null; this.isGridMode = false; this.pinsVisible = true;
-        this.drawPaintActive = true; this.maskEditMode = 'none'; this.masterBrightness = 1.25; this.modeBrightness = {};
+        this.drawPaintActive = true; this.maskEditMode = 'none'; this.masterBrightness = 1.25; this.masterSaturation = 50; this.modeBrightness = {};
         this.pins = [0,1,2,3].map(i => document.getElementById(`pin-${i}`));
         this.edges = {
           top: document.getElementById('edge-top'),
@@ -1961,10 +2108,10 @@
       }
       getDefaults() {
         return {
-          s1: { dotColor: [0.898, 0.729, 0.0], dotBright: 1.60, glassReflect: 0.65, gridW: 187, gridH: 120, dotSize: 0.012, spacing: 0.40, maxScale: 2.5, waveMod: 1.8, colorReact: 0.9, trailEnable: true, persistence: 0.82, zoomRate: 1.005, kaleidoEnable: true, segments: 8, twist: 0.0, zoom: 1.0, concentricEnable: true, ringScale: 2.96 },
+          s1: { dotColor: [0.898, 0.729, 0.0], dotBright: 1.05, gridW: 187, gridH: 120, dotSize: 0.012, spacing: 0.40, maxScale: 2.5, waveMod: 1.8, colorReact: 0.9, trailEnable: true, persistence: 0.82, zoomRate: 1.005, kaleidoEnable: true, segments: 8, twist: 0.0, zoom: 1.0, concentricEnable: true, ringScale: 2.96 },
           s2: { col1: [0.0, 0.96, 0.83], col2: [1.0, 0.0, 0.5], react: 1.35, amp: 1.25, freq: 1.60, thickness: 0.004, rayCount: 5, ringFade: 0.55, glow: 0.75, zoom: 1.00, persistence: 0.45, zoomRate: 1.002, oscMode: true, gridEnable: false, subMode: 'circular' },
           s3: { col1: [0.0, 0.96, 0.83], col2: [1.0, 0.12, 0.56], col3: [0.48, 0.17, 1.0], react: 1.40, warp: 1.55, speed: 0.95, scale: 2.10, spec: 1.35, persistence: 0.62, zoomRate: 1.002 },
-          s4: { mode: 0, palette: 1, symmetry: 12, zoom: 1.35, dotSize: 1.15, density: 6.0, twist: 0.45, speed: 0.65, glow: 1.35, persistence: 0.0 },
+          s4: { mode: 0, palette: 1, col1: [1.0, 0.3, 0.0], col2: [0.0, 0.96, 0.83], col3: [1.0, 0.82, 0.0], symmetry: 12, zoom: 1.35, dotSize: 1.15, density: 6.0, twist: 0.45, speed: 0.65, glow: 1.35, persistence: 0.0 },
           photism: { deformMode: 0, react: 1.05, intensity: 0.55, decay: 0.62, speed: 0.85, hue: 0.0, contrast: 1.08, glass: 0.55, ca: 0.20, cameraId: '', cameraMirror: true },
           drawCfg: { mode: 'psychedelic', color: '#00f5d4', size: 12, eraser: false, meltSpeed: 0.80, meltAudio: 1.0, meltDecay: 0.94 }
         };
@@ -2001,8 +2148,7 @@
         if (raw.s1) {
           Object.assign(m.s1, raw.s1);
           if (m.s1.dotBright === undefined) m.s1.dotBright = 1.60;
-          if (m.s1.glassReflect === undefined) m.s1.glassReflect = 0.65;
-        }
+                  }
         if (raw.s2 && raw.s2.react !== undefined) {
           Object.assign(m.s2, raw.s2);
           if (m.s2.subMode === 'radial') m.s2.subMode = 'circular';
@@ -2409,7 +2555,7 @@
       }
       render(dt) {
         for (const s of this.surfaces) {
-          if (s.source.startsWith('shader-') && s.renderer) s.renderer.render(s, this.audio, this.isGridMode, this.masterBrightness);
+          if (s.source.startsWith('shader-') && s.renderer) s.renderer.render(s, this.audio, this.isGridMode, this.masterBrightness, (this.masterSaturation !== undefined ? this.masterSaturation : 50) / 100.0);
           else if ((s.source === 'camera' || s.source === 'image' || s.source === 'draw') && s.renderer) s.renderer.render(s, this.audio, dt, this.masterBrightness);
         }
       }
@@ -2424,14 +2570,15 @@
         };
       }
       save() {
-        localStorage.setItem('audioview_m_v28', JSON.stringify({ activeId: this.activeId, masterBrightness: this.masterBrightness, surfaces: this.surfaces.map(s => this.serializeSurface(s)) }));
+        localStorage.setItem('audioview_m_v29', JSON.stringify({ activeId: this.activeId, masterBrightness: this.masterBrightness, masterSaturation: this.masterSaturation, surfaces: this.surfaces.map(s => this.serializeSurface(s)) }));
       }
       load() {
-        const raw = localStorage.getItem('audioview_m_v28') || localStorage.getItem('audioview_m_v27') || localStorage.getItem('audioview_m_v26') || localStorage.getItem('audioview_m_v25') || localStorage.getItem('audioview_m_v24') || localStorage.getItem('audioview_m_v23') || localStorage.getItem('audioview_m_v22') || localStorage.getItem('audioview_m_v21') || localStorage.getItem('audioview_m_v20');
+        const raw = localStorage.getItem('audioview_m_v29') || localStorage.getItem('audioview_m_v28') || localStorage.getItem('audioview_m_v27') || localStorage.getItem('audioview_m_v26') || localStorage.getItem('audioview_m_v25') || localStorage.getItem('audioview_m_v24') || localStorage.getItem('audioview_m_v23') || localStorage.getItem('audioview_m_v22') || localStorage.getItem('audioview_m_v21') || localStorage.getItem('audioview_m_v20');
         if (raw) {
           try {
             const d = JSON.parse(raw);
             if (d.masterBrightness !== undefined) this.masterBrightness = d.masterBrightness;
+            if (d.masterSaturation !== undefined) this.masterSaturation = d.masterSaturation;
             if (Array.isArray(d.surfaces) && d.surfaces.length) {
               d.surfaces.forEach(s => this.add(s)); this.setActive(d.activeId || this.surfaces[0].id); return;
             }
@@ -2521,6 +2668,20 @@
       brightSlider.addEventListener('input', (e) => {
         manager.masterBrightness = parseFloat(e.target.value);
         syncBrightnessUI();
+        manager.save();
+      });
+
+      const satSlider = document.getElementById('p-master-saturation'), satVal = document.getElementById('v-master-saturation');
+      function syncSaturationUI() {
+        const s = manager.masterSaturation !== undefined ? manager.masterSaturation : 50;
+        satSlider.value = s;
+        satVal.innerText = Math.round(s) + '%';
+      }
+      syncSaturationUI();
+      window.addEventListener('brightness-sync', syncSaturationUI);
+      satSlider.addEventListener('input', (e) => {
+        manager.masterSaturation = parseFloat(e.target.value);
+        syncSaturationUI();
         manager.save();
       });
 
@@ -2661,8 +2822,7 @@
         if (sIdx === 0) {
           const p = cur.s1;
           setV('p1-bright', p.dotBright !== undefined ? p.dotBright : 1.60, 2);
-          setV('p1-glass', p.glassReflect !== undefined ? p.glassReflect : 0.65, 2);
-          setV('p1-dot-size', p.dotSize, 3); setV('p1-spacing', p.spacing, 2); setV('p1-max-scale', p.maxScale, 1);
+                    setV('p1-dot-size', p.dotSize, 3); setV('p1-spacing', p.spacing, 2); setV('p1-max-scale', p.maxScale, 1);
           setV('p1-wave-mod', p.waveMod, 1); setV('p1-color-react', p.colorReact, 2); setV('p1-segments', p.segments);
           setV('p1-twist', p.twist, 2); setV('p1-zoom', p.zoom, 2); setV('p1-ring-scale', p.ringScale, 2);
           setC('p1-dot-color', p.dotColor);
@@ -2689,9 +2849,13 @@
           setV('p3-speed', p.speed, 2); setV('p3-scale', p.scale, 2);
           setV('p3-spec', p.spec, 2); setV('p3-persistence', p.persistence, 2);
         } else if (sIdx === 3) {
-          const p = cur.s4 || { mode: 0, palette: 1, symmetry: 12, zoom: 1.35, dotSize: 1.15, density: 6.0, twist: 0.45, speed: 0.65, glow: 1.35 };
+          const p = cur.s4 || { mode: 0, palette: 1, col1: [1.0, 0.3, 0.0], col2: [0.0, 0.96, 0.83], col3: [1.0, 0.82, 0.0], symmetry: 12, zoom: 1.35, dotSize: 1.15, density: 6.0, twist: 0.45, speed: 0.65, glow: 1.35 };
           document.getElementById('p4-mode').value = String(p.mode);
           document.getElementById('p4-palette').value = String(p.palette);
+          document.getElementById('p4-custom-colors-box').style.display = p.palette === 4 ? 'flex' : 'none';
+          setC('p4-col1', p.col1 || [1.0, 0.3, 0.0]);
+          setC('p4-col2', p.col2 || [0.0, 0.96, 0.83]);
+          setC('p4-col3', p.col3 || [1.0, 0.82, 0.0]);
           setV('p4-zoom', p.zoom, 2);
           setV('p4-symmetry', p.symmetry);
           setV('p4-dotSize', p.dotSize, 2);
@@ -2935,8 +3099,7 @@
         });
       }
       bindS('p1-bright', 'dotBright', true, 2);
-      bindS('p1-glass', 'glassReflect', true, 2);
-      bindS('p1-dot-size', 'dotSize', true, 3); bindS('p1-spacing', 'spacing', true, 2); bindS('p1-max-scale', 'maxScale', true, 1);
+            bindS('p1-dot-size', 'dotSize', true, 3); bindS('p1-spacing', 'spacing', true, 2); bindS('p1-max-scale', 'maxScale', true, 1);
       bindS('p1-wave-mod', 'waveMod', true, 1); bindS('p1-color-react', 'colorReact', true, 2); bindS('p1-segments', 'segments', false);
       bindS('p1-twist', 'twist', true, 2); bindS('p1-zoom', 'zoom', true, 2); bindS('p1-ring-scale', 'ringScale', true, 2); bindC('p1-dot-color', 'dotColor');
       document.getElementById('p1-kaleido-enable').addEventListener('change', (e) => { const c = manager.getActive(); if (c) { c.s1.kaleidoEnable = e.target.checked; manager.save(); } });
@@ -2956,7 +3119,18 @@
       bindS('p3-spec', 'spec', true, 2); bindS('p3-persistence', 'persistence', true, 2);
 
       document.getElementById('p4-mode').addEventListener('change', (e) => { const c = manager.getActive(); if (c) { c.s4.mode = parseInt(e.target.value); manager.save(); } });
-      document.getElementById('p4-palette').addEventListener('change', (e) => { const c = manager.getActive(); if (c) { c.s4.palette = parseInt(e.target.value); manager.save(); } });
+      document.getElementById('p4-palette').addEventListener('change', (e) => { const c = manager.getActive(); if (c) { c.s4.palette = parseInt(e.target.value); manager.save(); syncUI(); } });
+      ['p4-col1', 'p4-col2', 'p4-col3'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const key = id.replace('p4-', '');
+        el.addEventListener('input', (e) => {
+          const cur = manager.getActive(); if (!cur) return;
+          cur.s4[key] = hexToRgb(e.target.value);
+          if (cur.s4.palette !== 4) { cur.s4.palette = 4; document.getElementById('p4-palette').value = '4'; }
+          manager.save();
+        });
+      });
       [['p4-zoom','zoom',2],['p4-symmetry','symmetry',0],['p4-dotSize','dotSize',2],['p4-density','density',1],['p4-twist','twist',2],['p4-speed','speed',2],['p4-glow','glow',2]].forEach(([id, k, d]) => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -2976,7 +3150,8 @@
           const v = parseFloat(e.target.value); audio[p] = v;
           if (p === 'gain' && audio.gainNode) audio.gainNode.gain.value = v;
           if (p === 'smoothing' && audio.analyser) audio.analyser.smoothingTimeConstant = v;
-          document.getElementById(id.replace('p-', 'v-')).innerText = v.toFixed(p === 'sens' || p === 'gain' ? 1 : 2);
+          if (p === 'smoothing' && audio.analyser) audio.analyser.smoothingTimeConstant = audio.getWebAudioSmoothing();
+          document.getElementById(id.replace('p-', 'v-')).innerText = p === 'smoothing' ? (Math.round(v) + '%') : v.toFixed(p === 'sens' || p === 'gain' ? 1 : 2);
         });
       });
 
