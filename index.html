@@ -6,8 +6,8 @@
   <title>AudioView - Multi-Surface Pro</title>
   <style>
     :root {
-      --hud-alpha: 0.38;
-      --hud-alpha-pill: 0.34;
+      --hud-alpha: 0.0;
+      --hud-alpha-pill: 0.0;
       --bg: #09090d;
       --panel: rgba(18, 18, 24, var(--hud-alpha));
       --panel-soft: rgba(22, 22, 28, var(--hud-alpha-pill));
@@ -274,53 +274,186 @@
         <div class="ctrl-row"><label>Origem Áudio</label>
           <select id="select-audio-source" style="max-width:58%;">
             <option value="mic">Microfone / Entrada</option>
-            <option value="system">Áudio do Sistema (Tela/Aba)</option>
+            <option value="system" selected>Áudio do Sistema (Tela/Aba)</option>
           </select>
         </div>
-        <div id="audio-mic-device-row" class="ctrl-row"><label>Dispositivo</label><select id="select-audio-input" style="max-width:58%;"></select></div>
-        <div id="audio-system-hint" style="display:none; font-size:10px; color:var(--text-muted); font-family:var(--font-mono); line-height:1.35;">
+        <div id="audio-mic-device-row" class="ctrl-row" style="display:none;"><label>Dispositivo</label><select id="select-audio-input" style="max-width:58%;"></select></div>
+        <div id="audio-system-hint" style="display:block; font-size:10px; color:var(--text-muted); font-family:var(--font-mono); line-height:1.35;">
           Ao ativar, selecione a Aba/Janela/Tela e marque "Compartilhar áudio".
         </div>
         <div class="ctrl-row"><label>Sensibilidade</label><input type="range" id="p-audio-sens" min="0.5" max="8" step="0.25" value="4.0"><span class="ctrl-val" id="v-audio-sens">4.0</span></div>
         <div class="ctrl-row"><label>Ganho</label><input type="range" id="p-audio-gain" min="0.1" max="3" step="0.1" value="1.2"><span class="ctrl-val" id="v-audio-gain">1.2</span></div>
         <div class="ctrl-row"><label>Noise Gate</label><input type="range" id="p-noise-gate" min="0.0" max="0.25" step="0.01" value="0.04"><span class="ctrl-val" id="v-noise-gate">0.04</span></div>
-        <div class="ctrl-row"><label>Suavização</label><input type="range" id="p-audio-smooth" min="0" max="100" step="1" value="25"><span class="ctrl-val" id="v-audio-smooth">25%</span></div>
-        <div class="ctrl-row"><label>Atenuação Grave</label><input type="range" id="p-bass-att" min="0.1" max="1.6" step="0.05" value="0.75"><span class="ctrl-val" id="v-bass-att">0.75</span></div>
+        <div class="ctrl-row"><label>Suavização</label><input type="range" id="p-audio-smooth" min="0" max="100" step="1" value="6"><span class="ctrl-val" id="v-audio-smooth">6%</span></div>
+        <div class="ctrl-row"><label>Atenuação Grave</label><input type="range" id="p-bass-att" min="0.1" max="1.6" step="0.05" value="0.90"><span class="ctrl-val" id="v-bass-att">0.90</span></div>
         <canvas id="spectrum-canvas" width="320" height="40"></canvas>
       </div>
     </details>
 
-    <div class="hud-glass-bar">
-      <span>Transparência HUD</span>
-      <div style="display:flex; align-items:center; gap:6px;">
-        <input type="range" id="p-hud-opacity" min="0.16" max="0.92" step="0.02" value="0.38">
-        <span id="v-hud-opacity" style="min-width:34px; text-align:right; color:#fff;">38%</span>
+    <details>
+      <summary>HUD</summary>
+      <div class="section-body" style="padding: 0; gap: 0;">
+        <div class="hud-glass-bar">
+          <span>Transparência HUD</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="range" id="p-hud-opacity" min="0.0" max="0.92" step="0.02" value="0.0">
+            <span id="v-hud-opacity" style="min-width:34px; text-align:right; color:#fff;">0%</span>
+          </div>
+        </div>
+
+        <div class="hud-glass-bar" style="background: rgba(255, 255, 255, 0.05);">
+          <span>Brilho Master</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="range" id="p-master-brightness" min="0.20" max="2.50" step="0.05" value="1.15">
+            <span id="v-master-brightness" style="min-width:38px; text-align:right; color:#fff;">1.15</span>
+          </div>
+        </div>
+
+        <div class="hud-glass-bar" style="background: rgba(255, 255, 255, 0.04); border-bottom: none;">
+          <span>Saturação</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="range" id="p-master-saturation" min="0" max="100" step="1" value="90">
+            <span id="v-master-saturation" style="min-width:38px; text-align:right; color:#fff;">90%</span>
+          </div>
+        </div>
       </div>
+    </details>
+
+    <div id="container-style-1">
+      <details open>
+        <summary>Dot Grid (Área Ativa)</summary>
+        <div class="section-body">
+          <div class="ctrl-row"><label>Brilho Dot Grid</label><input type="range" id="p1-bright" min="0.20" max="2.50" step="0.05" value="1.05"><span class="ctrl-val" id="v1-bright">1.05</span></div>
+          <div class="ctrl-row"><label>Cor 1 (Halo / Base)</label><input type="color" id="p1-dot-color" value="#1a66ff"></div>
+          <div class="ctrl-row"><label>Cor 2 (Membrana / Web)</label><input type="color" id="p1-dot-color2" value="#d970ff"></div>
+          <div class="ctrl-row"><label>Cor 3 (Veias / Núcleo)</label><input type="color" id="p1-dot-color3" value="#fff0ff"></div>
+          <div class="ctrl-row"><label>Tamanho</label><input type="range" id="p1-dot-size" min="0.004" max="0.05" step="0.002" value="0.012"><span class="ctrl-val" id="v1-dot-size">0.012</span></div>
+          <div class="ctrl-row"><label>Espaçamento</label><input type="range" id="p1-spacing" min="0.15" max="1.2" step="0.025" value="0.40"><span class="ctrl-val" id="v1-spacing">0.40</span></div>
+          <div class="ctrl-row"><label>Escala Máx</label><input type="range" id="p1-max-scale" min="1" max="5" step="0.1" value="2.5"><span class="ctrl-val" id="v1-max-scale">2.5</span></div>
+          <div class="ctrl-row"><label>Modulação Onda</label><input type="range" id="p1-wave-mod" min="0" max="4" step="0.1" value="1.8"><span class="ctrl-val" id="v1-wave-mod">1.8</span></div>
+          <div class="ctrl-row"><label>Reatividade</label><input type="range" id="p1-color-react" min="0" max="1.5" step="0.05" value="0.90"><span class="ctrl-val" id="v1-color-react">0.90</span></div>
+          <label class="check-row"><input type="checkbox" id="p1-kaleido-enable" checked><span>Caleidoscópio</span></label>
+          <div class="ctrl-row"><label>Segmentos</label><input type="range" id="p1-segments" min="2" max="24" step="1" value="8"><span class="ctrl-val" id="v1-segments">8</span></div>
+          <div class="ctrl-row"><label>Torção</label><input type="range" id="p1-twist" min="-1.2" max="1.2" step="0.05" value="0"><span class="ctrl-val" id="v1-twist">0.00</span></div>
+          <div class="ctrl-row"><label>Zoom</label><input type="range" id="p1-zoom" min="0.4" max="2.2" step="0.025" value="1.00"><span class="ctrl-val" id="v1-zoom">1.00</span></div>
+          <div class="ctrl-row"><label>Velocidade</label><input type="range" id="p1-speed" min="0.0" max="2.5" step="0.01" value="0.65"><span class="ctrl-val" id="v1-speed">0.65</span></div>
+          <div class="ctrl-row"><label>Rotação (0 = Pulso)</label><input type="range" id="p1-rot" min="0.0" max="2.0" step="0.01" value="0.00"><span class="ctrl-val" id="v1-rot">0.00</span></div>
+          <label class="check-row"><input type="checkbox" id="p1-concentric-enable" checked><span>Anéis Concêntricos</span></label>
+          <div class="ctrl-row"><label>Escala Anéis</label><input type="range" id="p1-ring-scale" min="0.5" max="5" step="0.05" value="2.96"><span class="ctrl-val" id="v1-ring-scale">2.96</span></div>
+        </div>
+      </details>
     </div>
 
-    <div class="hud-glass-bar" style="background: rgba(255, 255, 255, 0.05);">
-      <span>Brilho Master</span>
-      <div style="display:flex; align-items:center; gap:6px;">
-        <input type="range" id="p-master-brightness" min="0.20" max="2.50" step="0.05" value="1.25">
-        <span id="v-master-brightness" style="min-width:38px; text-align:right; color:#fff;">1.25</span>
-      </div>
+    <div id="container-style-2" style="display:none;">
+      <details open>
+        <summary>Osciloscibe (Área Ativa)</summary>
+        <div class="section-body">
+          <div class="sub-card">
+            <label class="check-row phosphor-check">
+              <input type="checkbox" id="p2-osc-mode" checked>
+              <span style="color:#fff; font-weight:600;">Osciloscope Mode (Fósforo CRT)</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="p2-grid-enable">
+              <span>Grade Interna (Grid)</span>
+            </label>
+            <div class="ctrl-row">
+              <label>Modo de Traço</label>
+              <select id="p2-osc-submode" style="max-width:58%;">
+                <option value="circular">Circular / XY (Scope)</option>
+                <option value="lines">Linhas (Onda Contínua)</option>
+              </select>
+            </div>
+          </div>
+          <div id="p2-custom-colors-box" style="display:none; flex-direction:column; gap:8px;">
+            <div class="ctrl-row"><label>Cor Primária</label><input type="color" id="p2-col1" value="#00f5d4"></div>
+            <div class="ctrl-row"><label>Cor Secundária</label><input type="color" id="p2-col2" value="#ff007f"></div>
+          </div>
+          <div class="ctrl-row"><label>Zoom / Escala</label><input type="range" id="p2-zoom" min="0.35" max="2.50" step="0.025" value="1.00"><span class="ctrl-val" id="v2-zoom">1.00</span></div>
+          <div class="ctrl-row"><label>Anéis / Ondas</label><input type="range" id="p2-ray-count" min="1" max="12" step="1" value="5"><span class="ctrl-val" id="v2-ray-count">5</span></div>
+          <div class="ctrl-row"><label>Gradiente Anéis</label><input type="range" id="p2-ring-fade" min="-1.0" max="1.0" step="0.05" value="0.55"><span class="ctrl-val" id="v2-ring-fade">0.55</span></div>
+          <div class="ctrl-row"><label>Reatividade Áudio</label><input type="range" id="p2-react" min="0.1" max="2.5" step="0.05" value="1.35"><span class="ctrl-val" id="v2-react">1.35</span></div>
+          <div class="ctrl-row"><label>Amplitude / Pulso</label><input type="range" id="p2-amp" min="0.1" max="2.2" step="0.025" value="1.25"><span class="ctrl-val" id="v2-amp">1.25</span></div>
+          <div class="ctrl-row"><label>Frequência / Vel.</label><input type="range" id="p2-freq" min="0.2" max="4.0" step="0.05" value="1.60"><span class="ctrl-val" id="v2-freq">1.60</span></div>
+          <div class="ctrl-row"><label>Espessura Traço</label><input type="range" id="p2-thickness" min="0.002" max="0.018" step="0.001" value="0.004"><span class="ctrl-val" id="v2-thickness">0.004</span></div>
+          <div class="ctrl-row"><label>Brilho Fósforo</label><input type="range" id="p2-glow" min="0.1" max="1.8" step="0.05" value="0.75"><span class="ctrl-val" id="v2-glow">0.75</span></div>
+          <div class="ctrl-row"><label>Persistência / Rastro</label><input type="range" id="p2-persistence" min="0" max="0.90" step="0.01" value="0.45"><span class="ctrl-val" id="v2-persistence">0.45</span></div>
+        </div>
+      </details>
     </div>
 
-    <div class="hud-glass-bar" style="background: rgba(255, 255, 255, 0.04);">
-      <span>Saturação</span>
-      <div style="display:flex; align-items:center; gap:6px;">
-        <input type="range" id="p-master-saturation" min="0" max="100" step="1" value="50">
-        <span id="v-master-saturation" style="min-width:38px; text-align:right; color:#fff;">50%</span>
-      </div>
+    <div id="container-style-3" style="display:none;">
+      <details open>
+        <summary>Neon (Área Ativa)</summary>
+        <div class="section-body">
+          <div class="ctrl-row"><label>Cor Primária</label><input type="color" id="p3-col1" value="#00f5d4"></div>
+          <div class="ctrl-row"><label>Cor Secundária</label><input type="color" id="p3-col2" value="#ff1e8e"></div>
+          <div class="ctrl-row"><label>Cor Acento</label><input type="color" id="p3-col3" value="#7b2cff"></div>
+          <div class="ctrl-row"><label>Reatividade</label><input type="range" id="p3-react" min="0.2" max="2.5" step="0.05" value="1.40"><span class="ctrl-val" id="v3-react">1.40</span></div>
+          <div class="ctrl-row"><label>Fluidez / Warp</label><input type="range" id="p3-warp" min="0.4" max="3.0" step="0.05" value="1.55"><span class="ctrl-val" id="v3-warp">1.55</span></div>
+          <div class="ctrl-row"><label>Velocidade</label><input type="range" id="p3-speed" min="0.1" max="2.5" step="0.05" value="0.95"><span class="ctrl-val" id="v3-speed">0.95</span></div>
+          <div class="ctrl-row"><label>Escala Líquido</label><input type="range" id="p3-scale" min="0.8" max="4.0" step="0.05" value="2.10"><span class="ctrl-val" id="v3-scale">2.10</span></div>
+          <div class="ctrl-row"><label>Brilho Especular</label><input type="range" id="p3-spec" min="0.2" max="2.5" step="0.05" value="1.35"><span class="ctrl-val" id="v3-spec">1.35</span></div>
+          <div class="ctrl-row"><label>Rastro Líquido</label><input type="range" id="p3-persistence" min="0.0" max="0.92" step="0.01" value="0.62"><span class="ctrl-val" id="v3-persistence">0.62</span></div>
+        </div>
+      </details>
     </div>
 
-    <div style="padding: 10px 14px 4px 14px;">
-      <button id="btn-mode-grid" class="btn-sub btn-sub-cyan">MODO GRADE ALINHAMENTO</button>
+    <div id="container-style-4" style="display:none;">
+      <details open>
+        <summary>KaleidoDot Pro (Área Ativa)</summary>
+        <div class="section-body">
+          <div class="ctrl-row"><label>Modo Visual</label>
+            <select id="p4-mode" style="max-width:58%;">
+              <option value="0">Dot Grid Fluido</option>
+              <option value="1">Mandala de Fogo</option>
+              <option value="2">Caleidoscópio Líquido</option>
+              <option value="3">Túnel Psicodélico</option>
+            </select>
+          </div>
+          <div class="ctrl-row"><label>Paleta de Cores</label>
+            <select id="p4-palette" style="max-width:58%;">
+              <option value="0">Fogo &amp; Âmbar</option>
+              <option value="1">Neon Cósmico</option>
+              <option value="2">Psicodélico Ácido</option>
+              <option value="3">Ciano &amp; Ouro</option>
+              <option value="4">Personalizada (Custom)</option>
+            </select>
+          </div>
+          <div id="p4-custom-colors-box" style="display:none; flex-direction:column; gap:8px;" class="sub-card">
+            <div class="ctrl-row"><label>Cor 1 (Base/Núcleo)</label><input type="color" id="p4-col1" value="#ff4d00"></div>
+            <div class="ctrl-row"><label>Cor 2 (Meio/Fluxo)</label><input type="color" id="p4-col2" value="#00f5d4"></div>
+            <div class="ctrl-row"><label>Cor 3 (Destaque)</label><input type="color" id="p4-col3" value="#ffd000"></div>
+          </div>
+          <div class="ctrl-row"><label>Zoom Interno</label><input type="range" id="p4-zoom" min="0.30" max="3.50" step="0.01" value="1.35"><span class="ctrl-val" id="v4-zoom">1.35</span></div>
+          <div class="ctrl-row"><label>Simetria (Pétalas)</label><input type="range" id="p4-symmetry" min="3" max="24" step="1" value="12"><span class="ctrl-val" id="v4-symmetry">12</span></div>
+          <div class="ctrl-row"><label>Tam. Pontos / Efeito</label><input type="range" id="p4-dotSize" min="0.35" max="2.80" step="0.01" value="1.15"><span class="ctrl-val" id="v4-dotSize">1.15</span></div>
+          <div class="ctrl-row"><label>Densidade / Camadas</label><input type="range" id="p4-density" min="2.0" max="14.0" step="0.1" value="6.0"><span class="ctrl-val" id="v4-density">6.0</span></div>
+          <div class="ctrl-row"><label>Torção Espiral</label><input type="range" id="p4-twist" min="-3.0" max="3.0" step="0.05" value="0.45"><span class="ctrl-val" id="v4-twist">0.45</span></div>
+          <div class="ctrl-row"><label>Velocidade</label><input type="range" id="p4-speed" min="0.0" max="2.5" step="0.01" value="0.65"><span class="ctrl-val" id="v4-speed">0.65</span></div>
+          <div class="ctrl-row"><label>Rotação (0 = Pulso)</label><input type="range" id="p4-rot" min="0.0" max="2.0" step="0.01" value="0.00"><span class="ctrl-val" id="v4-rot">0.00</span></div>
+          <div class="ctrl-row"><label>Brilho / Glow</label><input type="range" id="p4-glow" min="0.4" max="2.8" step="0.01" value="1.35"><span class="ctrl-val" id="v4-glow">1.35</span></div>
+        </div>
+      </details>
     </div>
 
-    <details open>
-      <summary>Superfícies de Mapeamento (Multi-Quads)</summary>
+    <details>
+      <summary>Mapeamento e Projetor</summary>
       <div class="section-body">
+        <button id="btn-mode-grid" class="btn-sub btn-sub-cyan">MODO GRADE ALINHAMENTO</button>
+
+        <div style="display:flex; gap:6px;">
+          <button id="btn-toggle-pins" class="btn-sub active" style="flex:1;">Pinos</button>
+          <button id="btn-fill-screen" class="btn-sub" style="flex:1;" title="Preencher tela (Atalho: P)">Preencher (P)</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="btn-fullscreen" class="btn-sub" style="flex:1;" title="Tela cheia (Atalho: F)">Tela Cheia (F)</button>
+          <button id="btn-undo-global" class="btn-sub" style="flex:1;" title="Desfazer (Ctrl+Z)">Desfazer (0)</button>
+        </div>
+        <button id="btn-reset-all" class="btn-sub" style="color:var(--text-muted);">Resetar Todas as Áreas</button>
+
+        <div style="height:1px; background:var(--border); margin:4px 0;"></div>
+
         <div style="display:flex; gap:6px;">
           <button id="btn-add-surface" class="btn-sub btn-sub-cyan" style="flex:1;">+ Nova</button>
           <button id="btn-clone-surface" class="btn-sub" style="flex:1;">Clonar</button>
@@ -447,130 +580,7 @@
           <button id="btn-mask-done" class="btn-sub btn-sub-cyan" style="display:none;">Concluir Recorte</button>
           <div id="mask-status" style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">Sem recorte (Quad completo)</div>
         </div>
-      </div>
-    </details>
 
-    <div id="container-style-1">
-      <details open>
-        <summary>Dot Grid (Área Ativa)</summary>
-        <div class="section-body">
-          <div class="ctrl-row"><label>Brilho Dot Grid</label><input type="range" id="p1-bright" min="0.20" max="2.50" step="0.05" value="1.05"><span class="ctrl-val" id="v1-bright">1.05</span></div>
-          <div class="ctrl-row"><label>Cor</label><input type="color" id="p1-dot-color" value="#e5ba00"></div>
-          <div class="ctrl-row"><label>Tamanho</label><input type="range" id="p1-dot-size" min="0.004" max="0.05" step="0.002" value="0.012"><span class="ctrl-val" id="v1-dot-size">0.012</span></div>
-          <div class="ctrl-row"><label>Espaçamento</label><input type="range" id="p1-spacing" min="0.15" max="1.2" step="0.025" value="0.40"><span class="ctrl-val" id="v1-spacing">0.40</span></div>
-          <div class="ctrl-row"><label>Escala Máx</label><input type="range" id="p1-max-scale" min="1" max="5" step="0.1" value="2.5"><span class="ctrl-val" id="v1-max-scale">2.5</span></div>
-          <div class="ctrl-row"><label>Modulação Onda</label><input type="range" id="p1-wave-mod" min="0" max="4" step="0.1" value="1.8"><span class="ctrl-val" id="v1-wave-mod">1.8</span></div>
-          <div class="ctrl-row"><label>Reatividade</label><input type="range" id="p1-color-react" min="0" max="1.5" step="0.05" value="0.90"><span class="ctrl-val" id="v1-color-react">0.90</span></div>
-          <label class="check-row"><input type="checkbox" id="p1-kaleido-enable" checked><span>Caleidoscópio</span></label>
-          <div class="ctrl-row"><label>Segmentos</label><input type="range" id="p1-segments" min="2" max="24" step="1" value="8"><span class="ctrl-val" id="v1-segments">8</span></div>
-          <div class="ctrl-row"><label>Torção</label><input type="range" id="p1-twist" min="-1.2" max="1.2" step="0.05" value="0"><span class="ctrl-val" id="v1-twist">0.00</span></div>
-          <div class="ctrl-row"><label>Zoom</label><input type="range" id="p1-zoom" min="0.4" max="2.2" step="0.025" value="1.00"><span class="ctrl-val" id="v1-zoom">1.00</span></div>
-          <label class="check-row"><input type="checkbox" id="p1-concentric-enable" checked><span>Anéis Concêntricos</span></label>
-          <div class="ctrl-row"><label>Escala Anéis</label><input type="range" id="p1-ring-scale" min="0.5" max="5" step="0.05" value="2.96"><span class="ctrl-val" id="v1-ring-scale">2.96</span></div>
-        </div>
-      </details>
-    </div>
-
-    <div id="container-style-2" style="display:none;">
-      <details open>
-        <summary>Osciloscibe (Área Ativa)</summary>
-        <div class="section-body">
-          <div class="sub-card">
-            <label class="check-row phosphor-check">
-              <input type="checkbox" id="p2-osc-mode" checked>
-              <span style="color:#fff; font-weight:600;">Osciloscope Mode (Fósforo CRT)</span>
-            </label>
-            <label class="check-row">
-              <input type="checkbox" id="p2-grid-enable">
-              <span>Grade Interna (Grid)</span>
-            </label>
-            <div class="ctrl-row">
-              <label>Modo de Traço</label>
-              <select id="p2-osc-submode" style="max-width:58%;">
-                <option value="circular">Circular / XY (Scope)</option>
-                <option value="lines">Linhas (Onda Contínua)</option>
-              </select>
-            </div>
-          </div>
-          <div id="p2-custom-colors-box" style="display:none; flex-direction:column; gap:8px;">
-            <div class="ctrl-row"><label>Cor Primária</label><input type="color" id="p2-col1" value="#00f5d4"></div>
-            <div class="ctrl-row"><label>Cor Secundária</label><input type="color" id="p2-col2" value="#ff007f"></div>
-          </div>
-          <div class="ctrl-row"><label>Zoom / Escala</label><input type="range" id="p2-zoom" min="0.35" max="2.50" step="0.025" value="1.00"><span class="ctrl-val" id="v2-zoom">1.00</span></div>
-          <div class="ctrl-row"><label>Anéis / Ondas</label><input type="range" id="p2-ray-count" min="1" max="12" step="1" value="5"><span class="ctrl-val" id="v2-ray-count">5</span></div>
-          <div class="ctrl-row"><label>Gradiente Anéis</label><input type="range" id="p2-ring-fade" min="-1.0" max="1.0" step="0.05" value="0.55"><span class="ctrl-val" id="v2-ring-fade">0.55</span></div>
-          <div class="ctrl-row"><label>Reatividade Áudio</label><input type="range" id="p2-react" min="0.1" max="2.5" step="0.05" value="1.35"><span class="ctrl-val" id="v2-react">1.35</span></div>
-          <div class="ctrl-row"><label>Amplitude / Pulso</label><input type="range" id="p2-amp" min="0.1" max="2.2" step="0.025" value="1.25"><span class="ctrl-val" id="v2-amp">1.25</span></div>
-          <div class="ctrl-row"><label>Frequência / Vel.</label><input type="range" id="p2-freq" min="0.2" max="4.0" step="0.05" value="1.60"><span class="ctrl-val" id="v2-freq">1.60</span></div>
-          <div class="ctrl-row"><label>Espessura Traço</label><input type="range" id="p2-thickness" min="0.002" max="0.018" step="0.001" value="0.004"><span class="ctrl-val" id="v2-thickness">0.004</span></div>
-          <div class="ctrl-row"><label>Brilho Fósforo</label><input type="range" id="p2-glow" min="0.1" max="1.8" step="0.05" value="0.75"><span class="ctrl-val" id="v2-glow">0.75</span></div>
-          <div class="ctrl-row"><label>Persistência / Rastro</label><input type="range" id="p2-persistence" min="0" max="0.90" step="0.01" value="0.45"><span class="ctrl-val" id="v2-persistence">0.45</span></div>
-        </div>
-      </details>
-    </div>
-
-    <div id="container-style-3" style="display:none;">
-      <details open>
-        <summary>Neon (Área Ativa)</summary>
-        <div class="section-body">
-          <div class="ctrl-row"><label>Cor Primária</label><input type="color" id="p3-col1" value="#00f5d4"></div>
-          <div class="ctrl-row"><label>Cor Secundária</label><input type="color" id="p3-col2" value="#ff1e8e"></div>
-          <div class="ctrl-row"><label>Cor Acento</label><input type="color" id="p3-col3" value="#7b2cff"></div>
-          <div class="ctrl-row"><label>Reatividade</label><input type="range" id="p3-react" min="0.2" max="2.5" step="0.05" value="1.40"><span class="ctrl-val" id="v3-react">1.40</span></div>
-          <div class="ctrl-row"><label>Fluidez / Warp</label><input type="range" id="p3-warp" min="0.4" max="3.0" step="0.05" value="1.55"><span class="ctrl-val" id="v3-warp">1.55</span></div>
-          <div class="ctrl-row"><label>Velocidade</label><input type="range" id="p3-speed" min="0.1" max="2.5" step="0.05" value="0.95"><span class="ctrl-val" id="v3-speed">0.95</span></div>
-          <div class="ctrl-row"><label>Escala Líquido</label><input type="range" id="p3-scale" min="0.8" max="4.0" step="0.05" value="2.10"><span class="ctrl-val" id="v3-scale">2.10</span></div>
-          <div class="ctrl-row"><label>Brilho Especular</label><input type="range" id="p3-spec" min="0.2" max="2.5" step="0.05" value="1.35"><span class="ctrl-val" id="v3-spec">1.35</span></div>
-          <div class="ctrl-row"><label>Rastro Líquido</label><input type="range" id="p3-persistence" min="0.0" max="0.92" step="0.01" value="0.62"><span class="ctrl-val" id="v3-persistence">0.62</span></div>
-        </div>
-      </details>
-    </div>
-
-    <div id="container-style-4" style="display:none;">
-      <details open>
-        <summary>KaleidoDot Pro (Área Ativa)</summary>
-        <div class="section-body">
-          <div class="ctrl-row"><label>Modo Visual</label>
-            <select id="p4-mode" style="max-width:58%;">
-              <option value="0">Dot Grid Fluido</option>
-              <option value="1">Mandala de Fogo</option>
-              <option value="2">Caleidoscópio Líquido</option>
-              <option value="3">Túnel Psicodélico</option>
-            </select>
-          </div>
-          <div class="ctrl-row"><label>Paleta de Cores</label>
-            <select id="p4-palette" style="max-width:58%;">
-              <option value="0">Fogo &amp; Âmbar</option>
-              <option value="1">Neon Cósmico</option>
-              <option value="2">Psicodélico Ácido</option>
-              <option value="3">Ciano &amp; Ouro</option>
-              <option value="4">Personalizada (Custom)</option>
-            </select>
-          </div>
-          <div id="p4-custom-colors-box" style="display:none; flex-direction:column; gap:8px;" class="sub-card">
-            <div class="ctrl-row"><label>Cor 1 (Base/Núcleo)</label><input type="color" id="p4-col1" value="#ff4d00"></div>
-            <div class="ctrl-row"><label>Cor 2 (Meio/Fluxo)</label><input type="color" id="p4-col2" value="#00f5d4"></div>
-            <div class="ctrl-row"><label>Cor 3 (Destaque)</label><input type="color" id="p4-col3" value="#ffd000"></div>
-          </div>
-          <div class="ctrl-row"><label>Zoom Interno</label><input type="range" id="p4-zoom" min="0.30" max="3.50" step="0.01" value="1.35"><span class="ctrl-val" id="v4-zoom">1.35</span></div>
-          <div class="ctrl-row"><label>Simetria (Pétalas)</label><input type="range" id="p4-symmetry" min="3" max="24" step="1" value="12"><span class="ctrl-val" id="v4-symmetry">12</span></div>
-          <div class="ctrl-row"><label>Tam. Pontos / Efeito</label><input type="range" id="p4-dotSize" min="0.35" max="2.80" step="0.01" value="1.15"><span class="ctrl-val" id="v4-dotSize">1.15</span></div>
-          <div class="ctrl-row"><label>Densidade / Camadas</label><input type="range" id="p4-density" min="2.0" max="14.0" step="0.1" value="6.0"><span class="ctrl-val" id="v4-density">6.0</span></div>
-          <div class="ctrl-row"><label>Torção Espiral</label><input type="range" id="p4-twist" min="-3.0" max="3.0" step="0.05" value="0.45"><span class="ctrl-val" id="v4-twist">0.45</span></div>
-          <div class="ctrl-row"><label>Velocidade</label><input type="range" id="p4-speed" min="0.0" max="2.5" step="0.01" value="0.65"><span class="ctrl-val" id="v4-speed">0.65</span></div>
-          <div class="ctrl-row"><label>Brilho / Glow</label><input type="range" id="p4-glow" min="0.4" max="2.8" step="0.01" value="1.35"><span class="ctrl-val" id="v4-glow">1.35</span></div>
-        </div>
-      </details>
-    </div>
-
-    <details open>
-      <summary>Mapeamento e Projetor</summary>
-      <div class="section-body">
-        <div style="display:flex; gap:6px;">
-          <button id="btn-toggle-pins" class="btn-sub active" style="flex:1;">Pinos</button>
-          <button id="btn-fullscreen" class="btn-sub" style="flex:1;">Tela Cheia</button>
-        </div>
-        <button id="btn-reset-all" class="btn-sub" style="color:var(--text-muted);">Resetar Todas as Áreas</button>
       </div>
     </details>
   </aside>
@@ -603,9 +613,9 @@
     uniform float u_fisheye;
     uniform sampler2D u_audioTex;
 
-    uniform vec3 u_dotColor;
+    uniform vec3 u_dotColor, u_dotColor2, u_dotColor3;
     uniform float u_dotBright;
-    uniform float u_gridW, u_gridH, u_dotSize, u_spacing, u_maxScale, u_waveMod, u_colorReact, u_twist, u_zoom, u_ringScale;
+    uniform float u_gridW, u_gridH, u_dotSize, u_spacing, u_maxScale, u_waveMod, u_colorReact, u_twist, u_zoom, u_ringScale, u_dotSpeed, u_dotRot;
     uniform bool u_kaleidoEnable, u_concentricEnable;
     uniform float u_segments;
 
@@ -619,7 +629,7 @@
 
     uniform int u_kdMode, u_kdPalette;
     uniform vec3 u_kdCol1, u_kdCol2, u_kdCol3;
-    uniform float u_kdSymmetry, u_kdZoom, u_kdDotSize, u_kdDensity, u_kdTwist, u_kdSpeed, u_kdGlow;
+    uniform float u_kdSymmetry, u_kdZoom, u_kdDotSize, u_kdDensity, u_kdTwist, u_kdSpeed, u_kdGlow, u_kdRot;
 
     #define TAU 6.28318530718
 
@@ -752,148 +762,164 @@
       return mix(p, userCol, 0.24);
     }
 
-    float dotGridHeight(vec2 uv, float bassMod, float midMod, float trebMod, float peakForce, float maxScaleNorm, float waveModNorm, out vec4 bandMask, out float rOut, out float aFoldOut) {
-      vec2 pRaw = uv / max(u_zoom, 0.25);
-      pRaw /= max(0.45, 1.0 + bassMod * 0.22 * maxScaleNorm);
-
-      float r = length(pRaw);
-      float theta = atan(pRaw.y, pRaw.x);
-      float t = u_waveP * 0.30;
-
-      float ratchetImpulse = sin(u_waveP * 0.85) * (0.25 + bassMod * 0.65) + cos(u_spinP * 0.70) * midMod * 0.45;
-      float ratchetTwist = (u_twist * 1.65 + u_fuzz * 0.25 + ratchetImpulse * 0.45) * (0.65 + 0.55 * smoothstep(0.0, 1.2, r));
-      float thetaSpin = theta + u_spinP * (0.18 + midMod * 0.14) + ratchetImpulse * 0.22;
-      float thetaSpiral = thetaSpin + r * ratchetTwist;
-
-      float segs = max(3.0, floor(u_segments + 0.5));
-      float seg = TAU / segs;
-      float aFold = u_kaleidoEnable ? abs(mod(thetaSpiral, seg) - seg * 0.5) : thetaSpiral;
-      float aFoldMandala = u_kaleidoEnable ? abs(mod(thetaSpin - u_spinP * 0.28, seg) - seg * 0.5) : thetaSpin;
-      float petalPhase = (aFold / seg) * 2.0;
-
-      float corePulseR = 0.08 + 0.045 * sin(t * 2.4) + bassMod * 0.075;
-      float starA = pow(max(0.0, cos(aFold * segs + sin(r * 16.0 - t * 2.8) * (0.35 + midMod * 0.55))), 4.0);
-      float starB = pow(max(0.0, cos(aFoldMandala * segs * 2.0 - r * 14.0 + t * 2.1)), 5.0);
-      float mandalaPetal = (starA * 0.65 + starB * 0.85) * exp(-r * 3.4);
-      float coreRing1 = exp(-pow(r - corePulseR, 2.0) * 340.0) * (0.70 + bassMod * 0.90);
-      float coreRing2 = exp(-pow(r - (corePulseR * 1.85 + 0.02 * sin(aFold * segs * 2.0)), 2.0) * 260.0) * (0.55 + midMod * 0.85);
-      float coreCenter = exp(-r * (14.0 - bassMod * 4.5)) * (0.65 + bassMod * 0.75);
-      float hCore = mandalaPetal * (0.90 + bassMod * 0.55) + coreRing1 * 0.85 + coreRing2 * 0.70 + coreCenter * 0.85;
-
-      float innerRingR = 0.24 + 0.045 * waveModNorm * sin(aFold * segs * 2.0 + t * 2.6 + bassMod * 1.2);
-      float innerDist = abs(r - innerRingR);
-      float innerDots = pow(max(0.0, 0.5 + 0.5 * cos(aFold * segs * 2.0 - t * 2.0 + r * 8.0)), 3.2);
-      float hInner = exp(-innerDist * innerDist * 190.0) * (0.38 + innerDots * 1.25) * (0.85 + midMod * 0.65);
-
-      float rayCount = segs * 2.0;
-      float rayAngle = mod(thetaSpiral + TAU, TAU / rayCount) - (TAU / rayCount) * 0.5;
-      float rayWidth = mix(0.018, 0.055, clamp(peakForce * 0.65, 0.0, 1.0));
-      float rayBeam = exp(-abs(rayAngle) / max(0.008, rayWidth));
-      float shootReach = mix(0.45, 2.35, clamp(peakForce * 0.78, 0.0, 1.0));
-      float shootWave1 = pow(max(0.0, sin(r * 10.0 - t * (4.8 + bassMod * 4.5) + aFold * 2.0)), 4.0);
-      float shootWave2 = pow(max(0.0, cos(r * 16.0 - t * (6.2 + trebMod * 5.0) - aFold * 4.0)), 5.0);
-      float rayMask = smoothstep(0.04, 0.16, r) * smoothstep(shootReach + 0.45, 0.15, r);
-      float hRays = rayBeam * (0.28 + shootWave1 * 0.85 + shootWave2 * 0.65) * rayMask * (0.35 + peakForce * 1.15);
-
-      float density = 0.28 / max(u_spacing, 0.12);
-      vec2 gridMid = vec2(petalPhase * 3.8 * density, (r - 0.18) * 14.5 * density - t * (1.15 + bassMod * 0.85));
-      vec2 gvMid = fract(gridMid) - 0.5;
-      vec2 idMid = floor(gridMid);
-      float dMid = length(gvMid);
-      float rndMid = hash21(idMid);
-      float waveMid = 0.5 + 0.5 * sin(r * 11.0 - t * 2.9 + rndMid * TAU);
-      float radMid = clamp(u_dotSize * 15.5 * maxScaleNorm * (0.10 + 0.16 * waveMid * (0.45 + 0.55 * clamp(u_audio, 0.0, 1.0))), 0.035, 0.34);
-      float domeMid = sqrt(max(0.0, 1.0 - clamp(dMid / max(radMid, 0.001), 0.0, 1.0) * clamp(dMid / max(radMid, 0.001), 0.0, 1.0)));
-      float beadMid = smoothstep(radMid, radMid * 0.12, dMid) * (0.55 + 0.45 * domeMid);
-      float glintMid = exp(-dMid * dMid * 28.0) * (0.48 + trebMod * 0.95);
-      float midBand = smoothstep(0.08, 0.22, r) * smoothstep(1.15, 0.40, r);
-      float hMid = (beadMid * 1.18 + glintMid * 0.68) * midBand * (0.78 + midMod * 0.55);
-
-      float hRings = 0.0;
-      if (u_concentricEnable) {
-        float rs = max(0.5, u_ringScale) * 2.6;
-        float arcWave = sin(r * rs - t * (2.2 + bassMod * 1.8) + cos(aFold * segs) * (0.85 + 0.45 * waveModNorm));
-        hRings = pow(max(0.0, arcWave), 6.5) * smoothstep(0.10, 0.24, r) * smoothstep(1.85, 0.35, r) * (0.42 + midMod * 0.45);
-      }
-
-      vec2 gridOut = vec2(petalPhase * 5.2 * density, log(max(r, 0.05)) * 8.2 * density - t * (0.95 + bassMod * 0.90));
-      vec2 gvOut = fract(gridOut) - 0.5;
-      vec2 gvStretch = vec2(gvOut.x * 2.05, gvOut.y * 0.46);
-      float dOut = length(gvStretch);
-      float idMask = step(0.16, hash21(floor(gridOut) + vec2(3.7, 9.1)));
-      float outerBand = smoothstep(0.30, 0.55, r) * smoothstep(2.20, 0.85, r);
-      float hOuter = exp(-dOut * dOut * 28.0) * idMask * outerBand * (0.78 + peakForce * 0.85);
-
-      float microFiber = vnoise(vec2(thetaSpiral * segs * 3.0, r * 28.0 - t * 2.2)) * 0.05 * (0.3 + trebMod * 0.7);
-
-      bandMask = vec4(hCore, hInner, hMid + hRings, hOuter + hRays);
-      rOut = r;
-      aFoldOut = aFold;
-      return hCore + hInner + hMid + hRings + hOuter + microFiber;
+    vec3 dotGridLightOrb(vec2 gv, float radius, float energy, vec3 col, float treb) {
+      float d = length(gv);
+      if (d > radius * 4.5) return vec3(0.0);
+      float core = exp(-(d * d) / max(radius * radius * 0.28, 1e-5));
+      float innerLens = smoothstep(radius, radius * 0.15, d);
+      float aura = (radius * radius * 0.55) / (d * d + radius * radius * 0.42);
+      float glint = exp(-dot(gv - vec2(-0.22, 0.24) * radius, gv - vec2(-0.22, 0.24) * radius) / max(radius * radius * 0.08, 1e-5));
+      vec3 c = col * (innerLens * 0.65 + core * 0.72 + aura * 0.34) * (0.45 + energy * 0.95);
+      c += mix(col, vec3(1.0, 0.97, 0.92), 0.38) * glint * (0.28 + treb * 0.65);
+      return c;
     }
 
-    vec3 renderStyle1(vec2 uv){
+        // --- Dot Grid v4: Cellular Iris / Bioluminescent Mycelium Web (exact match to video_1.mp4) ---
+    vec2 dgHash22(vec2 p) {
+      p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+      return fract(sin(p) * 43758.5453);
+    }
+
+    // Smooth Voronoi returning (F1, F2 - F1 edge ridge distance)
+    vec2 dgVoronoi(vec2 x, float t) {
+      vec2 n = floor(x);
+      vec2 f = fract(x);
+      float md1 = 8.0;
+      float md2 = 8.0;
+      for (int j = -1; j <= 1; j++) {
+        for (int i = -1; i <= 1; i++) {
+          vec2 g = vec2(float(i), float(j));
+          vec2 o = dgHash22(n + g);
+          o = 0.5 + 0.46 * sin(t + TAU * o);
+          vec2 r = g + o - f;
+          float d = dot(r, r);
+          if (d < md1) {
+            md2 = md1;
+            md1 = d;
+          } else if (d < md2) {
+            md2 = d;
+          }
+        }
+      }
+      return vec2(sqrt(md1), sqrt(md2) - sqrt(md1));
+    }
+
+    vec3 renderStyle1(vec2 uv) {
       float aDrive = clamp(u_audio, 0.0, 1.0);
+      // Pure black screen when silent
+      if (aDrive <= 0.001) return vec3(0.0);
+
       float react = max(0.10, u_colorReact);
-      float bassMod = softSat(u_bass * react * 1.55, 1.65);
-      float midMod  = softSat(u_mid  * react * 1.55, 1.65);
-      float trebMod = softSat((u_treb + u_fuzz) * react * 1.65, 1.75);
-      float peakForce = clamp(max(bassMod, max(midMod, trebMod)) * 0.85 + u_audio * 0.45, 0.0, 1.6);
+      float bassMod = softSat(u_bass * react * 1.45, 1.50);
+      float midMod  = softSat(u_mid  * react * 1.45, 1.50);
+      float trebMod = softSat((u_treb + u_fuzz) * react * 1.55, 1.60);
 
       float maxScaleNorm = clamp(u_maxScale / 2.5, 0.35, 2.2);
       float waveModNorm  = clamp(u_waveMod / 1.8, 0.0, 2.4);
+      float speed = max(0.0, u_dotSpeed);
+      float rotAmt = max(0.0, u_dotRot);
+      float t = (u_waveP * 0.34 + u_spinP * 0.14) * speed;
 
-      vec4 bands, bandsX, bandsY;
-      float r, aFold, dummyA, dummyB;
-      float h = dotGridHeight(uv, bassMod, midMod, trebMod, peakForce, maxScaleNorm, waveModNorm, bands, r, aFold);
+      // Tunnel zoom breathing on bass
+      vec2 p = uv / max(u_zoom, 0.25);
+      p /= max(0.55, 1.0 + bassMod * 0.16 * maxScaleNorm);
 
-      float eps = 0.0085;
-      float hx = dotGridHeight(uv + vec2(eps, 0.0), bassMod, midMod, trebMod, peakForce, maxScaleNorm, waveModNorm, bandsX, dummyA, dummyB);
-      float hy = dotGridHeight(uv + vec2(0.0, eps), bassMod, midMod, trebMod, peakForce, maxScaleNorm, waveModNorm, bandsY, dummyA, dummyB);
+      // Optional continuous rotation when u_dotRot > 0
+      float smoothRot = (u_waveP * 0.08 + u_spinP * 0.15) * speed * rotAmt;
+      p = mat2(cos(smoothRot), -sin(smoothRot), sin(smoothRot), cos(smoothRot)) * p;
 
-      vec3 N = normalize(vec3((h - hx) / eps * 0.065, (h - hy) / eps * 0.065, 0.58));
-      vec3 V = vec3(0.0, 0.0, 1.0);
-      float t = u_waveP * 0.30;
-      vec3 L1 = normalize(vec3(cos(t * 0.42) * 0.75, sin(t * 0.36) * 0.75, 0.72));
-      vec3 L2 = normalize(vec3(-sin(t * 0.28) * 0.65, cos(t * 0.48) * 0.65, 0.58));
+      float r = length(p);
+      float theta = atan(p.y, p.x);
 
-      float diff1 = max(dot(N, L1), 0.0);
-      float diff2 = max(dot(N, L2), 0.0);
-      float spec1 = pow(max(dot(N, normalize(L1 + V)), 0.0), 72.0);
-      float spec2 = pow(max(dot(N, normalize(L2 + V)), 0.0), 36.0);
-      float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.4);
+      // Organic twist driven by u_twist & mids
+      float thetaTwist = theta + u_twist * 1.15 * log(max(r, 0.05)) + 0.18 * sin(r * 3.5 - t * 0.8) * waveModNorm;
 
-      float ao = smoothstep(0.02, 0.55, h);
-      float cavity = clamp(1.0 - max(0.0, (hx - h) + (hy - h)) * 0.85, 0.28, 1.0);
+      // Optional kaleidoscopic symmetry (creates 00:14 hourglass / 00:20-00:22 X-plume blooms)
+      float segs = max(2.0, floor(u_segments + 0.5));
+      float seg = TAU / segs;
+      float aSym = u_kaleidoEnable
+        ? abs(mod(thetaTwist + TAU * 4.0, seg) - seg * 0.5)
+        : thetaTwist;
 
-      float cycle = t * 0.13 + midMod * 0.12 + bassMod * 0.05;
-      vec3 colCore  = opticalPrismPalette(cycle + 0.02, u_dotColor);
-      vec3 colInner = opticalPrismPalette(cycle + 0.38, u_dotColor);
-      vec3 colMid   = opticalPrismPalette(cycle + 0.18, u_dotColor);
-      vec3 colOuter = opticalPrismPalette(cycle + 0.56, u_dotColor);
-      vec3 colRay   = opticalPrismPalette(cycle + 0.78, u_dotColor);
+      // Stretched polar space for radiating cellular iris / mycelium membranes
+      float cellScale = max(0.5, u_ringScale) * 1.15;
+      float radDensity = 0.42 / max(u_spacing, 0.12);
+      float logR = log(max(r, 0.025));
 
-      vec3 albedo = colCore * bands.x * 1.05
-                  + colInner * bands.y * 0.92
-                  + mix(colMid, colOuter, smoothstep(0.22, 0.78, r)) * bands.z * 1.04
-                  + mix(colOuter, colRay, 0.48) * bands.w * 0.98;
+      // Subtle organic domain warp (replicates the living biological undulation in video_1.mp4)
+      vec2 warpP = vec2(aSym * 2.2, logR * 1.4 - t * 0.25);
+      float w1 = fbm(warpP * (1.2 + 0.4 * waveModNorm) + vec2(t * 0.18, -t * 0.14)) - 0.5;
+      float w2 = fbm(warpP * 1.8 + vec2(5.1, 2.7) + vec2(-t * 0.16, t * 0.22)) - 0.5;
+      vec2 qPolar = vec2(
+        aSym * (segs * 0.72 * radDensity) + w1 * (0.55 + midMod * 0.35),
+        logR * (1.65 * cellScale) - t * (0.38 + bassMod * 0.28) + w2 * (0.45 + midMod * 0.28)
+      );
 
-      vec3 sss = albedo * (0.24 + 0.58 * ao) * cavity;
-      vec3 diffuse = albedo * (0.35 + 0.68 * diff1 + 0.34 * diff2) * (0.55 + 0.45 * ao);
-      vec3 rim = mix(colCore, colRay, 0.5) * fresnel * (0.26 + bassMod * 0.22);
+      // Primary cellular web (stretched translucent honeycomb membranes)
+      vec2 v1 = dgVoronoi(qPolar * vec2(1.35, 0.82), t * 0.45 + midMod * 0.6);
+      float webLine1 = smoothstep(0.11 + u_dotSize * 1.8, 0.008, v1.y);
+      float webHollow1 = smoothstep(0.05, 0.36, v1.y);
 
-      vec3 specCol = mix(albedo, vec3(1.0, 0.96, 0.88), 0.32);
-      vec3 specular = specCol * (spec1 * 1.35 + spec2 * 0.55) * (0.38 + trebMod * 0.75) * smoothstep(0.18, 0.85, h);
+      // Secondary fine fibrous network (matches the delicate branching filaments in 00:00, 00:04, 00:14)
+      vec2 v2 = dgVoronoi(qPolar * vec2(2.65, 1.55) + vec2(1.7, 3.1), -t * 0.35 + trebMod * 0.5);
+      float webLine2 = smoothstep(0.09 + u_dotSize * 1.2, 0.006, v2.y);
 
-      float coreLamp = exp(-r * (14.0 - bassMod * 4.5)) * (0.45 + bassMod * 0.55);
-      vec3 col = sss + diffuse + rim + specular + colCore * coreLamp * 0.65;
+      // Fine radial iris striations (high-frequency cilia/crypt lines seen in 00:02 - 00:10)
+      float irisWave = sin(aSym * (segs * 14.0 + radDensity * 18.0) + w1 * 7.5 + sin(logR * 8.0 - t) * 1.2);
+      float irisFibers = pow(max(0.0, irisWave), 5.0) * (0.45 + 0.55 * trebMod);
 
-      float vig = smoothstep(1.95, 0.38, length(uv));
-      float audioLift = 0.28 + 0.72 * aDrive;
+      // Bilateral / X-plume architectural modulation (frames 00:14 - 00:22)
+      float plumeMask = 1.0;
+      if (u_kaleidoEnable) {
+        float cosSeg = cos(aSym * segs * 0.5);
+        plumeMask = mix(0.38, 1.28, pow(max(0.0, cosSeg), 1.6));
+      }
+
+      // Crisp dark pupil / central void (frames 00:00 - 00:12)
+      float pupilR = clamp(0.11 + bassMod * 0.045 + 0.02 * sin(t * 0.8), 0.04, 0.28);
+      float pupilMask = smoothstep(pupilR * 0.72, pupilR * 1.18, r);
+
+      // Concentric glowing halo ring around the pupil
+      float haloRing = exp(-pow((r - pupilR * 1.35) / max(0.09, 0.14 + bassMod * 0.06), 2.0));
+      float outerFade = smoothstep(1.95, 0.32, r);
+      float webEnv = u_concentricEnable
+        ? smoothstep(pupilR * 0.85, pupilR * 2.2, r) * outerFade
+        : outerFade;
+
+      // Color mixing using the 3 user-customizable colors (defaults match video_1.mp4)
+      vec3 cHalo = u_dotColor;   // Electric Cobalt Blue (#1a66ff)
+      vec3 cWeb  = u_dotColor2;  // Orchid / Lilac Pink (#d970ff)
+      vec3 cCore = u_dotColor3;  // Luminous Lavender White (#fff0ff)
+
+      vec3 col = vec3(0.0);
+
+      // Deep indigo/cobalt inner halo & striated iris bed
+      col += cHalo * (haloRing * (0.95 + bassMod * 0.65) + irisFibers * webEnv * 0.42) * plumeMask;
+
+      // Translucent darkened cellular pockets with glowing lilac-pink membrane walls
+      float cellGrad = smoothstep(0.16, 0.88, r);
+      vec3 webTint = mix(cHalo, cWeb, clamp(cellGrad * 0.92 + w1 * 0.35 + midMod * 0.22, 0.0, 1.0));
+      col += webTint * (webLine1 * 0.92 + webLine2 * 0.48) * webEnv * plumeMask * (0.65 + trebMod * 0.55);
+
+      // Soft translucent membrane sheen inside cells
+      col += mix(cHalo, cWeb, 0.65) * (1.0 - webHollow1) * 0.22 * webEnv * plumeMask * (0.45 + bassMod * 0.45);
+
+      // Hot glowing vein crests & delicate core filaments
+      float hotVeins = pow(max(0.0, webLine1 * (0.55 + 0.45 * webLine2)), 1.65);
+      col += cCore * hotVeins * webEnv * (0.58 + trebMod * 0.85) * plumeMask;
+
+      // Crisp inner rim highlight right at the dark pupil edge
+      float rimEdge = exp(-pow((r - pupilR * 1.02) / 0.022, 2.0));
+      col += mix(cHalo, cCore, 0.55) * rimEdge * (0.65 + bassMod * 0.75);
+
+      // Enforce pure obsidian pupil void
+      col *= pupilMask;
+
+      // Master brightness, Dot Grid brightness & audio lift
+      float vig = smoothstep(2.15, 0.28, length(uv));
+      float audioLift = 0.18 + 0.82 * aDrive;
       float dotGain = clamp(u_dotBright, 0.15, 2.5) * clamp(u_masterBright, 0.15, 2.0) * audioLift;
-      col *= vig * dotGain * 1.05;
-
-      return acesToneMap(col);
+      return acesToneMap(col * vig * dotGain * 1.05);
     }
 
     float oscLineY(float xNorm, float ph, float react, float amp, float freq, float laneOffset) {
@@ -1078,19 +1104,248 @@
       return mix(u_kdCol3, u_kdCol1, (t - 0.666) / 0.334);
     }
 
+    // --- KaleidoDot Pro v3: Photorealistic Holographic Laser Fractal Cathedral ---
+    // Replicates the reference video's 3D KIFS mirror-hall geometry:
+    //  * Triangular / hexagonal / 6-fold nested star portals with shifting depth
+    //  * Razor-thin parallel diffraction-grating laser ribs along every geometric edge
+    //  * Pure-black obsidian geometric cutout voids (diamonds/squares/stars)
+    //  * Volumetric smoked-glass haze & micro-grain texture inside recesses
+    //  * Heavy optical RGB prism chromatic dispersion split on bright ridges
+    //  * Independent audio reactivity: Bass (tunnel zoom/voids/core), Mid (folding/twist), Treble+Fuzz (laser sharpness/CA/sparkles)
+    vec2 kdRot2(vec2 p, float a) {
+      float c = cos(a), s = sin(a);
+      return vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+    }
+
+    float kdFoldPoly(vec2 p, float n, float phase) {
+      float seg = TAU / max(3.0, n);
+      float a = atan(p.y, p.x) + phase;
+      a = mod(a + TAU * 4.0, seg) - seg * 0.5;
+      return abs(a);
+    }
+
+    // Photorealistic single-layer KIFS holographic fractal
+    vec4 kdLayerFractal(vec2 p, float t, float n, float density, float twist, float lineScale, float bass, float mid, float treb, float layerId) {
+      float r0 = length(p);
+      float a0 = atan(p.y, p.x);
+
+      // Subtle architectural radial twist driven by mid frequencies
+      float seg = TAU / max(3.0, n);
+      float aTwist = a0 + (twist * 0.42 + mid * 0.35 * u_kdRot) * log(max(r0, 0.02)) * 0.35;
+      float aFold = abs(mod(aTwist + TAU * 4.0, seg) - seg * 0.5);
+      vec2 z = vec2(cos(aFold), sin(aFold)) * r0;
+
+      // Mode variations for architectural diversity
+      if (u_kdMode == 1) {
+        // Mandala de Fogo: tighter hexagonal/star breathing
+        z *= 1.0 + 0.14 * sin(t * 0.7 + r0 * 4.0);
+      } else if (u_kdMode == 2) {
+        // Caleidoscópio Líquido: organic optical glass warp
+        vec2 warp = vec2(
+          fbm(z * 1.4 + vec2(t * 0.25, -t * 0.2)),
+          fbm(z * 1.4 + vec2(4.2, 7.9) + vec2(-t * 0.22, t * 0.28))
+        ) - 0.5;
+        z += warp * (0.14 + mid * 0.22);
+      } else if (u_kdMode == 3) {
+        // Túnel Psicodélico: deep logarithmic plunge
+        z = vec2(aFold * (n * 0.52), log(max(r0, 0.018)) * 0.85 - t * 0.62);
+      }
+
+      // Multi-iteration KIFS folding (creates the recursive nested triangles/hexagons/stars from the video)
+      float minEdge = 1e5;
+      float minNode = 1e5;
+      float laserAcc = 0.0;
+      float diffraction = 0.0;
+      float voidDist = 1e5;
+      float trapId = 0.0;
+      float scaleAcc = 1.0;
+
+      int iters = int(clamp(3.0 + density * 0.45, 3.0, 8.0));
+      float foldAngle = 0.52 + 0.24 * sin(t * 0.23 + layerId * 1.7) + mid * 0.34;
+      float shiftX = 0.56 + 0.14 * cos(t * 0.19 + layerId * 2.1) - bass * 0.09;
+      float shiftY = 0.28 + 0.11 * sin(t * 0.31 + layerId * 1.3) + mid * 0.07;
+
+      for (int i = 0; i < 8; i++) {
+        if (i >= iters) break;
+        float fi = float(i);
+
+        // Mirror fold across axes + angular symmetry fold
+        z = abs(z);
+        if (z.x < z.y) z = z.yx;
+        z = kdRot2(z, foldAngle + fi * 0.18 + t * (0.045 + 0.015 * fi) * u_kdRot);
+
+        // Triangle / diamond box fold
+        z = z * (1.42 + 0.06 * sin(t * 0.3 + fi)) - vec2(shiftX, shiftY);
+        scaleAcc *= 1.42;
+
+        // Sharp geometric distances for laser edges & obsidian voids
+        float dLineX = abs(z.x);
+        float dLineY = abs(z.y);
+        float dDiag = abs(z.x - z.y) * 0.7071;
+        float dTri = max(abs(z.x) * 0.866025 + z.y * 0.5, -z.y);
+        float dEdge = min(min(dLineX, dLineY), dDiag);
+        float dNode = length(z);
+
+        minEdge = min(minEdge, dEdge);
+        minNode = min(minNode, dNode);
+
+        // Signature parallel diffraction-grating neon laser ribs (thin glowing stacked lines)
+        float wBase = mix(0.0032, 0.014, clamp(lineScale / 2.8, 0.0, 1.0)) * (1.0 + treb * 0.22);
+        float edgeBeam = exp(-dEdge / max(wBase, 0.004));
+        float ribFreq = 28.0 + density * 3.5 + treb * 12.0;
+        float ribs = pow(0.5 + 0.5 * sin(dTri * ribFreq - t * 2.8 + fi * 1.4), 6.0);
+        float ribEnv = exp(-dTri * (3.2 - bass * 0.6));
+
+        laserAcc += edgeBeam * (0.58 + 0.42 / (1.0 + fi * 0.45));
+        diffraction += ribs * ribEnv * (0.48 + treb * 0.72) / (1.0 + fi * 0.35);
+
+        // Collect crisp pure-black obsidian cutout voids (squares/diamonds/pentagons)
+        if (i >= 1 && i <= 4) {
+          float dVoidShape = (mod(fi, 2.0) < 0.5) ? max(abs(z.x), abs(z.y)) : (abs(z.x) + abs(z.y)) * 0.7071;
+          voidDist = min(voidDist, dVoidShape);
+        }
+
+        trapId += fract(dot(z, vec2(0.41, 0.67)) + fi * 0.19);
+      }
+
+      // Deep volumetric smoked-glass texture inside the recesses (prevents flat cartoon look)
+      float haze = fbm(p * 3.2 + z * 0.45 + vec2(t * 0.14, -t * 0.11));
+      float microGrain = vnoise(p * 26.0 + vec2(t * 0.8, -t * 0.6)) * 0.18 * (0.4 + treb * 0.6);
+
+      // Sharp obsidian cutout mask (matches frames 00:10, 00:12, 00:14)
+      float voidRadius = clamp(0.115 - bass * 0.025 + 0.025 * sin(t * 0.55 + layerId), 0.05, 0.16);
+      float voidMask = smoothstep(voidRadius - 0.012, voidRadius + 0.012, voidDist);
+
+      // Combine: x = laser/edge glow, y = diffraction ribs, z = smoked haze/depth, w = voidMask
+      return vec4(
+        clamp(laserAcc * 0.42, 0.0, 2.2),
+        clamp(diffraction * 0.68, 0.0, 2.0),
+        clamp(haze * 0.85 + microGrain, 0.0, 1.4),
+        voidMask
+      );
+    }
+
+    // Photorealistic spectrum color mapping matching the video's electric RGB + crimson + emerald + cobalt shifts
+    vec3 kdVideoSpectrum(float phase, float idShift, float energy) {
+      float p = fract(phase);
+      if (u_kdPalette == 0) {
+        // Fogo & Âmbar (Crimson laser + molten gold + electric orange + emerald edge flash)
+        vec3 c1 = vec3(0.98, 0.04, 0.08);
+        vec3 c2 = vec3(1.00, 0.42, 0.02);
+        vec3 c3 = vec3(1.00, 0.92, 0.18);
+        vec3 c4 = vec3(0.08, 0.92, 0.35);
+        float x = fract(p + idShift * 0.12) * 4.0;
+        if (x < 1.0) return mix(c1, c2, x);
+        if (x < 2.0) return mix(c2, c3, x - 1.0);
+        if (x < 3.0) return mix(c3, c1, x - 2.0);
+        return mix(c1, c4, (x - 3.0) * 0.65);
+      } else if (u_kdPalette == 1) {
+        // Neon Cósmico (Video exact cycle: Crimson/Gold -> Cobalt/Violet -> Emerald/Cyan)
+        return vec3(0.50, 0.42, 0.56) + vec3(0.56, 0.54, 0.50) * cos(TAU * (p + vec3(0.00, 0.33, 0.67)));
+      } else if (u_kdPalette == 2) {
+        // Psicodélico Ácido (Emerald/Lime + Electric Red + Yellow diffraction)
+        return vec3(0.42, 0.52, 0.38) + vec3(0.58, 0.52, 0.60) * cos(TAU * (p + vec3(0.84, 0.16, 0.52)));
+      } else if (u_kdPalette == 3) {
+        // Ciano & Ouro (Optical fiber cyan/cobalt + molten amber)
+        return vec3(0.38, 0.50, 0.56) + vec3(0.60, 0.50, 0.46) * cos(TAU * (p + vec3(0.58, 0.18, 0.04)));
+      }
+      // Custom 3-color palette
+      if (p < 0.333) return mix(u_kdCol1, u_kdCol2, p / 0.333);
+      if (p < 0.666) return mix(u_kdCol2, u_kdCol3, (p - 0.333) / 0.333);
+      return mix(u_kdCol3, u_kdCol1, (p - 0.666) / 0.334);
+    }
+
+    vec3 kdSamplePhotoreal(vec2 p, float t, float n, float density, float twist, float lineScale, float bass, float mid, float treb, float hueShift) {
+      float r = length(p);
+
+      // Two-layer parallax depth (foreground razor laser lattice + background deep echoing tunnel)
+      vec4 fFront = kdLayerFractal(p, t, n, density, twist, lineScale, bass, mid, treb, 0.0);
+      vec2 pBack = kdRot2(p * (1.85 - bass * 0.22), 0.32 - t * 0.085 * u_kdRot);
+      vec4 fBack  = kdLayerFractal(pBack, t * 0.72 + 2.4, n, max(2.0, density - 1.5), -twist * 0.7, lineScale * 0.85, bass, mid, treb, 1.0);
+
+      float laser = fFront.x + fBack.x * 0.48;
+      float ribs  = fFront.y + fBack.y * 0.52;
+      float haze  = fFront.z * 0.68 + fBack.z * 0.32;
+      float voidM = min(fFront.w, mix(1.0, fBack.w, 0.62));
+
+      // Intense holographic color shifts flowing radially + across diffraction ribs
+      float colorPhase = log(max(r, 0.025)) * 0.22 - t * 0.14 + ribs * 0.32 + haze * 0.24 + mid * 0.18 + hueShift;
+      vec3 baseCol   = kdVideoSpectrum(colorPhase, haze, bass);
+      vec3 laserCol  = kdVideoSpectrum(colorPhase + 0.28 + treb * 0.12, ribs, treb);
+      vec3 hazeCol   = kdVideoSpectrum(colorPhase - 0.35, haze, mid) * 0.28;
+
+      // Minimal deep recessed atmosphere so geometry stays sharp
+      vec3 col = hazeCol * haze * 0.14 * smoothstep(0.20, 0.90, haze);
+
+      // Razor-sharp neon laser ridges + crisp diffraction lines
+      col += baseCol * pow(ribs, 1.35) * (0.68 + bass * 0.38);
+      col += mix(laserCol, vec3(1.0, 0.97, 0.94), 0.32) * pow(laser, 1.55) * (1.05 + treb * 0.55);
+
+      // Subtle micro-sparkles glinting on high-frequency laser intersections
+      float sparkle = pow(max(0.0, vnoise(p * 34.0 + vec2(t * 2.2, -t * 1.9))), 14.0) * smoothstep(0.25, 0.95, laser);
+      col += vec3(1.0, 0.95, 0.85) * sparkle * (0.85 + treb * 2.1);
+
+      // Enforce crisp pure-black obsidian voids
+      return col * voidM;
+    }
+
     vec3 renderStyle4(vec2 uv) {
-      float bass = softSat(u_bass * 1.5, 1.4), mid = softSat(u_mid * 1.5, 1.4), treb = softSat((u_treb + u_fuzz) * 1.8, 1.8);
-      float aDrive = 0.30 + 0.70 * clamp(u_audio, 0.0, 1.0);
-      vec2 p = uv * 2.0 * max(u_kdZoom, 0.15) * (1.0 - bass * 0.14);
-      float rot = (u_waveP * 0.09 + u_spinP * 0.08 * (0.4 + mid)) * u_kdSpeed;
-      p = mat2(cos(rot), -sin(rot), sin(rot), cos(rot)) * p;
-      float r = length(p), a = atan(p.y, p.x), logR = log(max(r, 0.004));
-      float t = (u_waveP * 0.52 + u_spinP * 0.22) * u_kdSpeed;
+      float peak = clamp(u_audio, 0.0, 1.0);
+      // Zera completamente (tela preta) quando não há áudio
+      if (peak <= 0.001) return vec3(0.0);
+      float aDrive = smoothstep(0.001, 0.09, peak);
+
+      float bass = softSat(u_bass * 1.45, 1.45);
+      float mid  = softSat(u_mid  * 1.45, 1.45);
+      float treb = softSat((u_treb + u_fuzz) * 1.55, 1.55);
+
+      // Tunnel breathing zoom locked to bass
+      float zoomScale = max(u_kdZoom, 0.22) * (0.94 - bass * 0.14);
+      vec2 p = uv * 1.48 * zoomScale;
+
+      // Rotação controlada por u_kdRot (0 = parado)
+      float rot = (u_waveP * 0.055 + u_spinP * 0.085 * (0.35 + mid)) * u_kdSpeed * u_kdRot;
+      p = kdRot2(p, rot);
+
+      float t = (u_waveP * 0.36 + u_spinP * 0.16) * u_kdSpeed;
       float n = max(3.0, floor(u_kdSymmetry + 0.5));
-      float twistedA = a + (u_kdTwist + mid * 0.85) * logR * 0.40;
-      float field = pow(max((0.5 + 0.5 * cos(twistedA * n)) * (0.5 + 0.5 * cos((logR * u_kdDensity - t * 1.2) * TAU)), 0.0), mix(10.0, 1.8, clamp(u_kdDotSize / 2.8, 0.0, 1.0)));
-      vec3 col = kdGetPalette(logR * 0.25 - t * 0.09 + mid * 0.12) * (field * (1.2 + bass * 1.1) + treb * 0.35 * field);
-      return 1.0 - exp(-col * u_kdGlow * clamp(u_masterBright, 0.2, 2.5) * aDrive * 1.22);
+      float r = length(p);
+
+      // Aberração cromática ultra-sutil para manter as linhas nítidas (sem embaçar)
+      float caAmt = (0.0012 + treb * 0.0022) * smoothstep(0.10, 1.25, r);
+      vec2 dir = (r > 1e-4) ? (p / r) : vec2(0.0);
+
+      vec3 colR = kdSamplePhotoreal(p + dir * caAmt, t, n, u_kdDensity, u_kdTwist, u_kdDotSize, bass, mid, treb, 0.032);
+      vec3 colG = kdSamplePhotoreal(p,               t, n, u_kdDensity, u_kdTwist, u_kdDotSize, bass, mid, treb, 0.000);
+      vec3 colB = kdSamplePhotoreal(p - dir * caAmt, t, n, u_kdDensity, u_kdTwist, u_kdDotSize, bass, mid, treb, -0.032);
+
+      vec3 col = vec3(colR.r, colG.g, colB.b);
+
+      // Núcleo discreto acompanhando o grave
+      float coreLamp = exp(-r * (10.5 - bass * 2.0)) * (0.28 + bass * 0.40);
+      col += kdVideoSpectrum(t * 0.14 + mid * 0.18, r, bass) * coreLamp;
+
+      // Linhas radiais finas saindo do centro para fora na batida da caixa/médios (sutil, sem flash)
+      float pulseAmt = clamp(1.0 - u_kdRot, 0.0, 1.0);
+      if (pulseAmt > 0.01 && mid > 0.02) {
+        float ang = atan(p.y, p.x);
+        float rayCount = n * 2.0;
+        float raySeg = TAU / rayCount;
+        float rayDist = abs(mod(ang + TAU + t * 0.12, raySeg) - raySeg * 0.5) * r;
+        float thinRay = smoothstep(0.0045, 0.0008, rayDist);
+
+        float travel = fract(u_waveP * 0.55);
+        float segPos = r - travel * 1.35;
+        float dash = exp(-pow(segPos / 0.16, 2.0)) * smoothstep(0.04, 0.18, r) * smoothstep(1.45, 0.45, r);
+        float rayPulse = thinRay * dash * mid * 0.58 * pulseAmt;
+        col += kdVideoSpectrum(t * 0.18 + r * 0.35, r, mid) * rayPulse;
+      }
+
+      // Vignette limpa para bordas escuras
+      float vig = smoothstep(2.10, 0.28, r);
+      col *= vig * u_kdGlow * clamp(u_masterBright, 0.2, 2.5) * aDrive * 1.12;
+
+      return acesToneMap(col);
     }
 
     void main() {
@@ -1156,11 +1411,12 @@
                  + texture2D(u_cur, clamp(vUv - vec2(texel.x, 0.0), 0.002, 0.998)).rgb
                  + texture2D(u_cur, clamp(vUv + vec2(0.0, texel.y), 0.002, 0.998)).rgb
                  + texture2D(u_cur, clamp(vUv - vec2(0.0, texel.y), 0.002, 0.998)).rgb) * 0.25;
-      vec3 hi = max(vec3(0.0), halo - vec3(0.62));
-      cur += hi * vec3(1.12, 0.96, 0.86) * ((u_style < 0.5) ? 0.34 : 0.14);
-
-      float grain = (hash12(gl_FragCoord.xy + fract(u_time * 17.3) * 137.0) - 0.5) * 0.024;
-      cur = max(vec3(0.0), cur + vec3(grain));
+      if (u_style < 2.5) {
+        vec3 hi = max(vec3(0.0), halo - vec3(0.62));
+        cur += hi * vec3(1.12, 0.96, 0.86) * ((u_style < 0.5) ? 0.34 : 0.14);
+        float grain = (hash12(gl_FragCoord.xy + fract(u_time * 17.3) * 137.0) - 0.5) * 0.024;
+        cur = max(vec3(0.0), cur + vec3(grain));
+      }
 
       gl_FragColor = vec4(applySat(cur, u_masterSat), 1.0);
     }
@@ -1291,12 +1547,12 @@
     class AudioEngine {
       constructor() {
         this.ctx = null; this.analyser = null; this.gainNode = null; this.stream = null; this.source = null;
-        this.sourceMode = 'mic'; this.onStreamEnded = null;
+        this.sourceMode = 'system'; this.onStreamEnded = null;
         this.freqData = new Uint8Array(128); this.timeData = new Uint8Array(128); this.timeData.fill(128);
         this.texBytes = new Uint8Array(128 * 4);
         this.smoothFreq = new Float32Array(128); this.smoothTime = new Float32Array(128); this.smoothTime.fill(128.0);
         this.isReady = false; this.isMuted = true;
-        this.smoothing = 0.25; this.sens = 4.0; this.gain = 1.2; this.gate = 0.04; this.bassAtt = 0.75;
+        this.smoothing = 0.06; this.sens = 4.0; this.gain = 1.2; this.gate = 0.04; this.bassAtt = 0.90;
         this.envelope = 0.0; this.fuzzDrive = 0.0; this.energy = { bass: 0, mid: 0, treble: 0, total: 0 };
         this.wavePhase = 0.0; this.spinPhase = 0.0;
       }
@@ -1402,10 +1658,10 @@
           res: gd('u_resolution'), style: gd('u_style'), isGrid: gd('u_isGrid'), audioTex: gd('u_audioTex'),
           audio: gd('u_audio'), bass: gd('u_bass'), mid: gd('u_mid'), treb: gd('u_treb'), fuzz: gd('u_fuzz'),
           waveP: gd('u_waveP'), spinP: gd('u_spinP'), masterBright: gd('u_masterBright'), fisheye: gd('u_fisheye'),
-          dotColor: gd('u_dotColor'), dotBright: gd('u_dotBright'), gridW: gd('u_gridW'), gridH: gd('u_gridH'),
+          dotColor: gd('u_dotColor'), dotColor2: gd('u_dotColor2'), dotColor3: gd('u_dotColor3'), dotBright: gd('u_dotBright'), gridW: gd('u_gridW'), gridH: gd('u_gridH'),
           dotSize: gd('u_dotSize'), spacing: gd('u_spacing'), maxScale: gd('u_maxScale'), waveMod: gd('u_waveMod'),
           colorReact: gd('u_colorReact'), kaleidoEnable: gd('u_kaleidoEnable'), segments: gd('u_segments'),
-          twist: gd('u_twist'), zoom: gd('u_zoom'), concentricEnable: gd('u_concentricEnable'), ringScale: gd('u_ringScale'),
+          twist: gd('u_twist'), zoom: gd('u_zoom'), concentricEnable: gd('u_concentricEnable'), ringScale: gd('u_ringScale'), dotSpeed: gd('u_dotSpeed'), dotRot: gd('u_dotRot'),
           oscCol1: gd('u_oscCol1'), oscCol2: gd('u_oscCol2'), oscReact: gd('u_oscReact'), oscAmp: gd('u_oscAmp'),
           oscFreq: gd('u_oscFreq'), oscThick: gd('u_oscThick'), oscRays: gd('u_oscRays'), oscRingFade: gd('u_oscRingFade'),
           oscGlow: gd('u_oscGlow'), oscZoom: gd('u_oscZoom'), oscPhosphorMode: gd('u_oscPhosphorMode'),
@@ -1413,7 +1669,7 @@
           neonCol1: gd('u_neonCol1'), neonCol2: gd('u_neonCol2'), neonCol3: gd('u_neonCol3'),
           neonReact: gd('u_neonReact'), neonWarp: gd('u_neonWarp'), neonSpeed: gd('u_neonSpeed'), neonScale: gd('u_neonScale'), neonSpec: gd('u_neonSpec'),
           kdMode: gd('u_kdMode'), kdPalette: gd('u_kdPalette'), kdCol1: gd('u_kdCol1'), kdCol2: gd('u_kdCol2'), kdCol3: gd('u_kdCol3'),
-          kdSymmetry: gd('u_kdSymmetry'), kdZoom: gd('u_kdZoom'), kdDotSize: gd('u_kdDotSize'), kdDensity: gd('u_kdDensity'), kdTwist: gd('u_kdTwist'), kdSpeed: gd('u_kdSpeed'), kdGlow: gd('u_kdGlow')
+          kdSymmetry: gd('u_kdSymmetry'), kdZoom: gd('u_kdZoom'), kdDotSize: gd('u_kdDotSize'), kdDensity: gd('u_kdDensity'), kdTwist: gd('u_kdTwist'), kdSpeed: gd('u_kdSpeed'), kdGlow: gd('u_kdGlow'), kdRot: gd('u_kdRot')
         };
         const gt = (n) => gl.getUniformLocation(this.progTrails, n);
         this.uT = { cur: gt('u_cur'), style: gt('u_style'), masterBright: gt('u_masterBright'), masterSat: gt('u_masterSat'), dotBright: gt('u_dotBright'), time: gt('u_time') };
@@ -1450,12 +1706,12 @@
         gl.uniform1f(this.uD.fisheye, (surf.maskShape === 'circle' && surf.maskFisheye !== undefined) ? (surf.maskFisheye / 100) : 0);
 
         const p1 = surf.s1;
-        gl.uniform3fv(this.uD.dotColor, p1.dotColor); gl.uniform1f(this.uD.dotBright, p1.dotBright ?? 1.05);
+        gl.uniform3fv(this.uD.dotColor, p1.dotColor); gl.uniform3fv(this.uD.dotColor2, p1.dotColor2 || [0.85, 0.44, 1.0]); gl.uniform3fv(this.uD.dotColor3, p1.dotColor3 || [1.0, 0.94, 1.0]); gl.uniform1f(this.uD.dotBright, p1.dotBright ?? 1.05);
         gl.uniform1f(this.uD.gridW, p1.gridW); gl.uniform1f(this.uD.gridH, p1.gridH); gl.uniform1f(this.uD.dotSize, p1.dotSize);
         gl.uniform1f(this.uD.spacing, p1.spacing); gl.uniform1f(this.uD.maxScale, p1.maxScale); gl.uniform1f(this.uD.waveMod, p1.waveMod);
         gl.uniform1f(this.uD.colorReact, p1.colorReact); gl.uniform1i(this.uD.kaleidoEnable, p1.kaleidoEnable ? 1 : 0);
         gl.uniform1f(this.uD.segments, p1.segments); gl.uniform1f(this.uD.twist, p1.twist); gl.uniform1f(this.uD.zoom, p1.zoom);
-        gl.uniform1i(this.uD.concentricEnable, p1.concentricEnable ? 1 : 0); gl.uniform1f(this.uD.ringScale, p1.ringScale);
+        gl.uniform1i(this.uD.concentricEnable, p1.concentricEnable ? 1 : 0); gl.uniform1f(this.uD.ringScale, p1.ringScale); gl.uniform1f(this.uD.dotSpeed, p1.speed ?? 0.65); gl.uniform1f(this.uD.dotRot, p1.rot ?? 0.0);
 
         const p2 = surf.s2;
         gl.uniform3fv(this.uD.oscCol1, p2.col1); gl.uniform3fv(this.uD.oscCol2, p2.col2);
@@ -1474,7 +1730,7 @@
         gl.uniform1i(this.uD.kdMode, p4.mode); gl.uniform1i(this.uD.kdPalette, p4.palette);
         gl.uniform3fv(this.uD.kdCol1, p4.col1); gl.uniform3fv(this.uD.kdCol2, p4.col2); gl.uniform3fv(this.uD.kdCol3, p4.col3);
         gl.uniform1f(this.uD.kdSymmetry, p4.symmetry); gl.uniform1f(this.uD.kdZoom, p4.zoom); gl.uniform1f(this.uD.kdDotSize, p4.dotSize);
-        gl.uniform1f(this.uD.kdDensity, p4.density); gl.uniform1f(this.uD.kdTwist, p4.twist); gl.uniform1f(this.uD.kdSpeed, p4.speed); gl.uniform1f(this.uD.kdGlow, p4.glow);
+        gl.uniform1f(this.uD.kdDensity, p4.density); gl.uniform1f(this.uD.kdTwist, p4.twist); gl.uniform1f(this.uD.kdSpeed, p4.speed); gl.uniform1f(this.uD.kdGlow, p4.glow); gl.uniform1f(this.uD.kdRot, p4.rot ?? 0.0);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
 
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(this.progTrails);
@@ -1602,28 +1858,29 @@
       constructor(audio) {
         this.audio = audio; this.container = document.getElementById('surfaces-layer');
         this.surfaces = []; this.activeId = null; this.isGridMode = false; this.pinsVisible = true;
-        this.drawPaintActive = true; this.maskEditMode = 'none'; this.masterBrightness = 1.25; this.masterSaturation = 50;
+        this.fillMode = true; this.undoStack = []; this.maxUndo = 15; this._isRestoring = false;
+        this.drawPaintActive = true; this.maskEditMode = 'none'; this.masterBrightness = 1.15; this.masterSaturation = 90;
         this.pins = [0,1,2,3].map(i => document.getElementById(`pin-${i}`));
         this.edges = { top: document.getElementById('edge-top'), bottom: document.getElementById('edge-bottom'), left: document.getElementById('edge-left'), right: document.getElementById('edge-right') };
         this.bindPinDrag(); this.bindEdgeDrag(); this.load();
       }
       getDefaults() {
         return {
-          s1: { dotColor: [0.898, 0.729, 0.0], dotBright: 1.05, gridW: 187, gridH: 120, dotSize: 0.012, spacing: 0.40, maxScale: 2.5, waveMod: 1.8, colorReact: 0.9, trailEnable: true, persistence: 0.82, zoomRate: 1.005, kaleidoEnable: true, segments: 8, twist: 0.0, zoom: 1.0, concentricEnable: true, ringScale: 2.96 },
+          s1: { dotColor: [0.102, 0.400, 1.000], dotColor2: [0.851, 0.439, 1.000], dotColor3: [1.000, 0.941, 1.000], dotBright: 1.15, gridW: 187, gridH: 120, dotSize: 0.012, spacing: 0.40, maxScale: 2.5, waveMod: 1.8, colorReact: 0.9, trailEnable: true, persistence: 0.82, zoomRate: 1.005, kaleidoEnable: true, segments: 8, twist: 0.0, zoom: 1.0, speed: 0.65, rot: 0.0, concentricEnable: true, ringScale: 2.96 },
           s2: { col1: [0.0, 0.96, 0.83], col2: [1.0, 0.0, 0.5], react: 1.35, amp: 1.25, freq: 1.60, thickness: 0.004, rayCount: 5, ringFade: 0.55, glow: 0.75, zoom: 1.00, persistence: 0.45, zoomRate: 1.002, oscMode: true, gridEnable: false, subMode: 'circular' },
           s3: { col1: [0.0, 0.96, 0.83], col2: [1.0, 0.12, 0.56], col3: [0.48, 0.17, 1.0], react: 1.40, warp: 1.55, speed: 0.95, scale: 2.10, spec: 1.35, persistence: 0.62, zoomRate: 1.002 },
-          s4: { mode: 0, palette: 1, col1: [1.0, 0.3, 0.0], col2: [0.0, 0.96, 0.83], col3: [1.0, 0.82, 0.0], symmetry: 12, zoom: 1.35, dotSize: 1.15, density: 6.0, twist: 0.45, speed: 0.65, glow: 1.35, persistence: 0.0 },
+          s4: { mode: 1, palette: 1, col1: [1.0, 0.12, 0.12], col2: [0.0, 0.96, 0.83], col3: [1.0, 0.85, 0.12], symmetry: 11, zoom: 2.11, dotSize: 2.26, density: 7.7, twist: -0.80, speed: 1.87, glow: 2.00, rot: 0.0, persistence: 0.0 },
           photism: { deformMode: 0, react: 1.05, intensity: 0.55, decay: 0.62, speed: 0.85, hue: 0.0, contrast: 1.08, glass: 0.55, ca: 0.20, cameraId: '', cameraMirror: true },
           drawCfg: { mode: 'psychedelic', color: '#00f5d4', size: 12, eraser: false, meltSpeed: 0.80, meltAudio: 1.0, meltDecay: 0.94 }
         };
       }
-      createData(name, pts, src = 'shader-0') {
+      createData(name, pts, src = 'shader-3') {
         const def = this.getDefaults(), W = window.innerWidth, H = window.innerHeight;
         return {
           id: 's_' + Math.random().toString(36).substr(2, 8), name: name || `Área ${this.surfaces.length + 1}`, source: src,
           styleIdx: src.startsWith('shader-') ? Math.min(3, Math.max(0, parseInt(src.split('-')[1]) || 0)) : 0,
           mediaUrl: '', mediaMuted: true, mediaLoop: true, ytId: '', ytInteractive: false, opacity: 1.0,
-          points: pts || [{ x: W * 0.08, y: H * 0.08 }, { x: W * 0.92, y: H * 0.08 }, { x: W * 0.92, y: H * 0.92 }, { x: W * 0.08, y: H * 0.92 }],
+          points: pts || (this.fillMode ? [{ x: 0, y: 0 }, { x: W, y: 0 }, { x: W, y: H }, { x: 0, y: H }] : [{ x: W * 0.08, y: H * 0.08 }, { x: W * 0.92, y: H * 0.08 }, { x: W * 0.92, y: H * 0.92 }, { x: W * 0.08, y: H * 0.92 }]),
           maskPoints: [], maskShape: 'none', maskCircleR: 0.88, maskCircleSoft: 0.01, maskFisheye: 0,
           s1: structuredClone(def.s1), s2: structuredClone(def.s2), s3: structuredClone(def.s3), s4: structuredClone(def.s4), photism: structuredClone(def.photism), drawCfg: structuredClone(def.drawCfg)
         };
@@ -1803,7 +2060,71 @@
       }
       zoomActive(factor, cx, cy) { const cur = this.getActive(); if (!cur) return; cur.points.forEach(p => { p.x = cx + (p.x - cx) * factor; p.y = cy + (p.y - cy) * factor; }); this.updateMatrix(cur); this.syncPins(); this.save(); }
       center(s) { const cx = s.points.reduce((a, p) => a + p.x, 0) / 4, cy = s.points.reduce((a, p) => a + p.y, 0) / 4; s.points.forEach(p => { p.x += window.innerWidth / 2 - cx; p.y += window.innerHeight / 2 - cy; }); this.updateMatrix(s); this.syncPins(); this.save(); }
-      resetPins(s) { const W = window.innerWidth, H = window.innerHeight; s.points = [{ x: W * 0.08, y: H * 0.08 }, { x: W * 0.92, y: H * 0.08 }, { x: W * 0.92, y: H * 0.92 }, { x: W * 0.08, y: H * 0.92 }]; this.updateMatrix(s); this.syncPins(); this.save(); }
+      fillScreen(s, saveState = true) {
+        if (!s) return;
+        const W = window.innerWidth, H = window.innerHeight;
+        s.points = [{ x: 0, y: 0 }, { x: W, y: 0 }, { x: W, y: H }, { x: 0, y: H }];
+        this.updateMatrix(s); this.syncPins();
+        if (saveState) this.save();
+      }
+      fillAllScreens(saveState = true) {
+        this.surfaces.forEach(s => this.fillScreen(s, false));
+        if (saveState) this.save();
+      }
+      getSnapshot() {
+        return JSON.stringify({
+          activeId: this.activeId,
+          masterBrightness: this.masterBrightness,
+          masterSaturation: this.masterSaturation,
+          fillMode: this.fillMode,
+          surfaces: this.surfaces.map(s => this.serializeSurface(s))
+        });
+      }
+      pushUndo() {
+        if (this._isRestoring) return;
+        const snap = this.getSnapshot();
+        if (this.undoStack.length && this.undoStack[this.undoStack.length - 1] === snap) return;
+        this.undoStack.push(snap);
+        if (this.undoStack.length > this.maxUndo + 1) this.undoStack.shift();
+        const uBtn = document.getElementById('btn-undo-global');
+        if (uBtn) uBtn.innerText = `Desfazer (${Math.max(0, this.undoStack.length - 1)})`;
+      }
+      undo() {
+        if (this.undoStack.length <= 1) return;
+        this._isRestoring = true;
+        this.undoStack.pop(); // remove current
+        const prev = JSON.parse(this.undoStack[this.undoStack.length - 1]);
+        this.masterBrightness = prev.masterBrightness ?? this.masterBrightness;
+        this.masterSaturation = prev.masterSaturation ?? this.masterSaturation;
+        this.fillMode = prev.fillMode ?? this.fillMode;
+        // Rebuild surfaces cleanly if count/source changed, otherwise update in place
+        const sameIds = prev.surfaces.length === this.surfaces.length && prev.surfaces.every((ps, i) => this.surfaces[i] && this.surfaces[i].id === ps.id && this.surfaces[i].source === ps.source);
+        if (sameIds) {
+          prev.surfaces.forEach((ps, i) => {
+            const cur = this.surfaces[i];
+            cur.name = ps.name; cur.styleIdx = ps.styleIdx; cur.opacity = ps.opacity;
+            cur.points = ps.points.map(p => ({ ...p }));
+            cur.maskPoints = (ps.maskPoints || []).map(p => ({ ...p }));
+            cur.maskShape = ps.maskShape; cur.maskCircleR = ps.maskCircleR; cur.maskCircleSoft = ps.maskCircleSoft; cur.maskFisheye = ps.maskFisheye;
+            cur.s1 = structuredClone(ps.s1); cur.s2 = structuredClone(ps.s2); cur.s3 = structuredClone(ps.s3); cur.s4 = structuredClone(ps.s4);
+            cur.photism = structuredClone(ps.photism); cur.drawCfg = structuredClone(ps.drawCfg);
+            if (cur.dom) cur.dom.style.opacity = cur.opacity ?? 1;
+            this.updateMatrix(cur); this.applyClipMask(cur); this.renderMaskSvg(cur);
+          });
+          this.setActive(prev.activeId || this.surfaces[0].id);
+        } else {
+          this.surfaces.forEach(s => { s.renderer?.destroy(); s.dom?.remove(); });
+          this.surfaces = [];
+          prev.surfaces.forEach(ps => this.add(ps));
+          this.setActive(prev.activeId || this.surfaces[0].id);
+        }
+        this._isRestoring = false;
+        this.save(false);
+        const uBtn = document.getElementById('btn-undo-global');
+        if (uBtn) uBtn.innerText = `Desfazer (${Math.max(0, this.undoStack.length - 1)})`;
+        window.dispatchEvent(new CustomEvent('surface-sync'));
+      }
+      resetPins(s) { this.fillMode = false; const W = window.innerWidth, H = window.innerHeight; s.points = [{ x: W * 0.08, y: H * 0.08 }, { x: W * 0.92, y: H * 0.08 }, { x: W * 0.92, y: H * 0.92 }, { x: W * 0.08, y: H * 0.92 }]; this.updateMatrix(s); this.syncPins(); this.save(); }
       setGrid(v) {
         this.isGridMode = v;
         this.surfaces.forEach(s => s.gridEl?.classList.toggle('visible', v));
@@ -1821,23 +2142,24 @@
         const { dom, clipEl, gridEl, maskSvg, mediaEl, ytBox, renderer, ...rest } = s;
         return { ...rest, mediaUrl: rest.mediaUrl?.startsWith('blob:') ? '' : rest.mediaUrl };
       }
-      save() {
-        const hudOpacity = parseFloat(document.getElementById('p-hud-opacity')?.value ?? 0.38);
+      save(recordUndo = true) {
+        if (recordUndo) this.pushUndo();
+        const hudOpacity = parseFloat(document.getElementById('p-hud-opacity')?.value ?? 0.0);
         const layoutMode = document.body.classList.contains('layout-mobile') ? 'mobile' : 'desktop';
-        localStorage.setItem('audioview_m_v29', JSON.stringify({
+        localStorage.setItem('audioview_m_v30', JSON.stringify({
           activeId: this.activeId, masterBrightness: this.masterBrightness, masterSaturation: this.masterSaturation,
-          hudOpacity, layoutMode, surfaces: this.surfaces.map(s => this.serializeSurface(s))
+          hudOpacity, layoutMode, fillMode: this.fillMode, surfaces: this.surfaces.map(s => this.serializeSurface(s))
         }));
       }
       load() {
         try {
-          const d = JSON.parse(localStorage.getItem('audioview_m_v29') || 'null');
+          const d = JSON.parse(localStorage.getItem('audioview_m_v30') || 'null');
           if (d?.surfaces?.length) {
-            this.masterBrightness = d.masterBrightness ?? 1.25;
-            this.masterSaturation = d.masterSaturation ?? 50;
+            this.masterBrightness = d.masterBrightness ?? 1.15;
+            this.masterSaturation = d.masterSaturation ?? 90;
             if (typeof d.hudOpacity === 'number') {
               document.documentElement.style.setProperty('--hud-alpha', String(d.hudOpacity));
-              document.documentElement.style.setProperty('--hud-alpha-pill', String(Math.max(0.12, d.hudOpacity - 0.04)));
+              document.documentElement.style.setProperty('--hud-alpha-pill', String(Math.max(0.0, d.hudOpacity - 0.04)));
               const el = document.getElementById('p-hud-opacity'); if (el) el.value = d.hudOpacity;
             }
             if (d.layoutMode === 'mobile') {
@@ -1957,6 +2279,8 @@
 
         const p1 = cur.s1;
         document.getElementById('p1-dot-color').value = rgbToHex(p1.dotColor);
+        document.getElementById('p1-dot-color2').value = rgbToHex(p1.dotColor2 || [0.851, 0.439, 1.0]);
+        document.getElementById('p1-dot-color3').value = rgbToHex(p1.dotColor3 || [1.0, 0.941, 1.0]);
         setRange('p1-bright', 'v1-bright', p1.dotBright);
         setRange('p1-dot-size', 'v1-dot-size', p1.dotSize, (x) => x.toFixed(3));
         setRange('p1-spacing', 'v1-spacing', p1.spacing);
@@ -1967,6 +2291,8 @@
         setRange('p1-segments', 'v1-segments', p1.segments, (x) => String(Math.round(x)));
         setRange('p1-twist', 'v1-twist', p1.twist);
         setRange('p1-zoom', 'v1-zoom', p1.zoom);
+        setRange('p1-speed', 'v1-speed', p1.speed ?? 0.65);
+        setRange('p1-rot', 'v1-rot', p1.rot ?? 0.0);
         document.getElementById('p1-concentric-enable').checked = !!p1.concentricEnable;
         setRange('p1-ring-scale', 'v1-ring-scale', p1.ringScale);
 
@@ -2011,6 +2337,7 @@
         setRange('p4-density', 'v4-density', p4.density, (x) => x.toFixed(1));
         setRange('p4-twist', 'v4-twist', p4.twist);
         setRange('p4-speed', 'v4-speed', p4.speed);
+        setRange('p4-rot', 'v4-rot', p4.rot ?? 0.0);
         setRange('p4-glow', 'v4-glow', p4.glow);
 
         const ph = cur.photism;
@@ -2054,6 +2381,7 @@
           : (cur.maskPoints?.length >= 3 ? `Polígono (${cur.maskPoints.length} pontos)` : 'Sem recorte (Quad completo)');
 
         document.getElementById('btn-toggle-pins').classList.toggle('active', manager.pinsVisible);
+
         btnDesktop.classList.toggle('active', !document.body.classList.contains('layout-mobile'));
         btnMobile.classList.toggle('active', document.body.classList.contains('layout-mobile'));
       }
@@ -2089,7 +2417,7 @@
       document.getElementById('p-hud-opacity').oninput = (e) => {
         const v = parseFloat(e.target.value);
         document.documentElement.style.setProperty('--hud-alpha', String(v));
-        document.documentElement.style.setProperty('--hud-alpha-pill', String(Math.max(0.12, v - 0.04)));
+        document.documentElement.style.setProperty('--hud-alpha-pill', String(Math.max(0.0, v - 0.04)));
         syncUI(); manager.save();
       };
       document.getElementById('p-master-brightness').oninput = (e) => { manager.masterBrightness = parseFloat(e.target.value); syncUI(); manager.save(); };
@@ -2224,13 +2552,15 @@
       // Style 1 (Dot Grid)
       document.getElementById('p1-bright').oninput = (e) => { const c = manager.getActive(); if (c) { c.s1.dotBright = parseFloat(e.target.value); syncUI(); manager.save(); } };
       document.getElementById('p1-dot-color').oninput = (e) => { const c = manager.getActive(); if (c) { c.s1.dotColor = hexToRgb(e.target.value); manager.save(); } };
+      document.getElementById('p1-dot-color2').oninput = (e) => { const c = manager.getActive(); if (c) { c.s1.dotColor2 = hexToRgb(e.target.value); manager.save(); } };
+      document.getElementById('p1-dot-color3').oninput = (e) => { const c = manager.getActive(); if (c) { c.s1.dotColor3 = hexToRgb(e.target.value); manager.save(); } };
       const bindS1 = (id, key, isBool = false) => {
         const el = document.getElementById(id);
         el[isBool ? 'onchange' : 'oninput'] = (e) => { const c = manager.getActive(); if (!c) return; c.s1[key] = isBool ? e.target.checked : parseFloat(e.target.value); syncUI(); manager.save(); };
       };
       bindS1('p1-dot-size', 'dotSize'); bindS1('p1-spacing', 'spacing'); bindS1('p1-max-scale', 'maxScale');
       bindS1('p1-wave-mod', 'waveMod'); bindS1('p1-color-react', 'colorReact'); bindS1('p1-kaleido-enable', 'kaleidoEnable', true);
-      bindS1('p1-segments', 'segments'); bindS1('p1-twist', 'twist'); bindS1('p1-zoom', 'zoom');
+      bindS1('p1-segments', 'segments'); bindS1('p1-twist', 'twist'); bindS1('p1-zoom', 'zoom'); bindS1('p1-speed', 'speed'); bindS1('p1-rot', 'rot');
       bindS1('p1-concentric-enable', 'concentricEnable', true); bindS1('p1-ring-scale', 'ringScale');
 
       // Style 2 (Osciloscibe)
@@ -2260,7 +2590,7 @@
       document.getElementById('p4-col3').oninput = (e) => { const c = manager.getActive(); if (c) { c.s4.col3 = hexToRgb(e.target.value); manager.save(); } };
       const bindS4 = (id, key) => { document.getElementById(id).oninput = (e) => { const c = manager.getActive(); if (c) { c.s4[key] = parseFloat(e.target.value); syncUI(); manager.save(); } }; };
       bindS4('p4-zoom', 'zoom'); bindS4('p4-symmetry', 'symmetry'); bindS4('p4-dotSize', 'dotSize');
-      bindS4('p4-density', 'density'); bindS4('p4-twist', 'twist'); bindS4('p4-speed', 'speed'); bindS4('p4-glow', 'glow');
+      bindS4('p4-density', 'density'); bindS4('p4-twist', 'twist'); bindS4('p4-speed', 'speed'); bindS4('p4-rot', 'rot'); bindS4('p4-glow', 'glow');
 
       // Áudio e mapping
       const btnMic = document.getElementById('btn-toggle-mic');
@@ -2273,8 +2603,38 @@
       };
       document.getElementById('btn-close-modal').onclick = () => document.getElementById('permission-modal').classList.remove('active');
       document.getElementById('btn-toggle-pins').onclick = () => { manager.pinsVisible = !manager.pinsVisible; manager.syncPins(); syncUI(); };
-      document.getElementById('btn-fullscreen').onclick = () => !document.fullscreenElement ? document.documentElement.requestFullscreen() : document.exitFullscreen();
+      const toggleFullscreenAndFill = () => {
+        if (!document.fullscreenElement) {
+          manager.fillMode = true;
+          manager.fillAllScreens(true);
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+        syncUI();
+      };
+      const triggerFillScreen = () => {
+        manager.fillAllScreens(true);
+        syncUI();
+      };
+      document.getElementById('btn-fullscreen').onclick = toggleFullscreenAndFill;
+      document.getElementById('btn-fill-screen').onclick = triggerFillScreen;
+      document.getElementById('btn-undo-global').onclick = () => manager.undo();
       document.getElementById('btn-reset-all').onclick = () => manager.surfaces.forEach(s => manager.resetPins(s));
+      window.addEventListener('resize', () => { if (manager.fillMode) manager.fillAllScreens(false); });
+      document.addEventListener('fullscreenchange', () => { if (manager.fillMode) setTimeout(() => manager.fillAllScreens(false), 60); });
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault(); manager.undo(); return;
+        }
+        if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+          if (e.key.toLowerCase() === 'f') { e.preventDefault(); toggleFullscreenAndFill(); }
+          else if (e.key.toLowerCase() === 'p') { e.preventDefault(); triggerFillScreen(); }
+        }
+      });
+      manager.pushUndo();
       syncUI();
     });
   </script>
