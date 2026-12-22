@@ -415,12 +415,28 @@
           </div>
         </div>
 
-        <div class="hud-glass-bar" style="background: rgba(255, 255, 255, 0.04); border-bottom: none;">
+        <div class="hud-glass-bar" style="background: rgba(255, 255, 255, 0.04);">
           <span>Saturacao</span>
           <div style="display:flex; align-items:center; gap:6px;">
             <input type="range" id="p-master-saturation" min="0" max="100" step="1" value="100">
             <span id="v-master-saturation" style="min-width:38px; text-align:right; color:#fff;">100%</span>
           </div>
+        </div>
+
+        <div class="hud-glass-bar" style="background: rgba(0, 245, 212, 0.05); flex-direction:column; align-items:stretch; gap:6px; border-bottom: none;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span>Resolucao</span>
+            <select id="p-render-res" style="max-width:165px; padding:4px 8px; font-size:10.5px;">
+              <option value="720">720p (Minima / Leve)</option>
+              <option value="1080" selected>1080p (Padrao)</option>
+              <option value="1440">1440p (Alta / 2K)</option>
+              <option value="2160">2160p (4K / Maxima)</option>
+            </select>
+          </div>
+          <label class="check-row" style="font-size:10px; color:var(--text-muted);">
+            <input type="checkbox" id="p-res-apply-all">
+            <span>Aplicar para todos os modos e areas</span>
+          </label>
         </div>
       </div>
     </details>
@@ -1527,17 +1543,17 @@
       return p;
     }
 
-    function syncCanvasAspect(canvas, surf) {
+    function syncCanvasAspect(canvas, surf, baseH = 1080) {
       if (!canvas || !surf?.points) return false;
+      const h = Math.max(720, Math.min(2160, Math.round(Number(baseH) || 1080)));
       const [p0, p1, p2, p3] = surf.points;
       const quadW = Math.max(1, (Math.hypot(p1.x - p0.x, p1.y - p0.y) + Math.hypot(p2.x - p3.x, p2.y - p3.y)) * 0.5);
       const quadH = Math.max(1, (Math.hypot(p3.x - p0.x, p3.y - p0.y) + Math.hypot(p2.x - p1.x, p2.y - p1.y)) * 0.5);
       const targetAspect = quadW / quadH;
-      const baseH = 720;
-      const targetW = Math.max(128, Math.min(2560, Math.round(baseH * targetAspect)));
-      if (Math.abs(canvas.width - targetW) > 4 || canvas.height !== baseH) {
+      const targetW = Math.max(128, Math.min(4096, Math.round(h * targetAspect)));
+      if (Math.abs(canvas.width - targetW) > 4 || canvas.height !== h) {
         canvas.width = targetW;
-        canvas.height = baseH;
+        canvas.height = h;
         return true;
       }
       return false;
@@ -1687,9 +1703,9 @@
         gl.bindTexture(gl.TEXTURE_2D, this.fboDraw.tex);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, this.canvas.width, this.canvas.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       }
-      render(surf, audio, isGrid, masterBright = 1.25, masterSat = 0.5, dt = 0.016) {
+      render(surf, audio, isGrid, masterBright = 1.25, masterSat = 0.5, dt = 0.016, baseH = 1080) {
         const gl = this.gl; if (!gl || !this.fboDraw) return;
-        if (syncCanvasAspect(this.canvas, surf)) this.resizeFBO();
+        if (syncCanvasAspect(this.canvas, surf, baseH)) this.resizeFBO();
         this.time += Math.min(dt, 0.05);
         gl.viewport(0, 0, this.canvas.width, this.canvas.height);
         if (isGrid) {
@@ -1773,6 +1789,14 @@
       }
       createTex() { const gl = this.gl, tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 2, 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(16)); return tex; }
       createFBO() { const gl = this.gl, fb = gl.createFramebuffer(), tex = gl.createTexture(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, this.canvas.width, this.canvas.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); return { fb, tex }; }
+      resizeFBO() {
+        const gl = this.gl; if (!gl) return;
+        [this.fboPing, this.fboPong].forEach(f => {
+          if (!f) return;
+          gl.bindTexture(gl.TEXTURE_2D, f.tex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, this.canvas.width, this.canvas.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        });
+      }
       async startCamera(deviceId) {
         this.stopCamera();
         this.stream = await navigator.mediaDevices.getUserMedia({ video: deviceId ? { deviceId: { exact: deviceId } } : true, audio: false });
@@ -1791,8 +1815,9 @@
         gl.bindTexture(gl.TEXTURE_2D, this.texSrcA); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
         gl.bindTexture(gl.TEXTURE_2D, this.texSrcB); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
       }
-      render(surf, audio, dt, masterBright = 1.25) {
+      render(surf, audio, dt, masterBright = 1.25, baseH = 1080) {
         const gl = this.gl; if (!gl || !this.fboPing) return;
+        if (syncCanvasAspect(this.canvas, surf, baseH)) this.resizeFBO();
         this.time += Math.min(dt, 0.05);
         if (this.videoEl && this.videoEl.readyState >= 2) { gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.bindTexture(gl.TEXTURE_2D, this.texSrcA); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.videoEl); }
         const ph = surf.photism;
@@ -1832,6 +1857,14 @@
       }
       createTex() { const gl = this.gl, tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1280, 720, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); return tex; }
       createFBO() { const gl = this.gl, fb = gl.createFramebuffer(), tex = gl.createTexture(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, this.canvas.width, this.canvas.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); return { fb, tex }; }
+      resizeFBO() {
+        const gl = this.gl; if (!gl) return;
+        [this.fboPing, this.fboPong].forEach(f => {
+          if (!f) return;
+          gl.bindTexture(gl.TEXTURE_2D, f.tex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, this.canvas.width, this.canvas.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        });
+      }
       saveUndo() { if (this.undoStack.length >= 16) this.undoStack.shift(); this.undoStack.push(this.paintCtx.getImageData(0, 0, 1280, 720)); }
       undo() { if (this.undoStack.length > 1) { this.undoStack.pop(); this.paintCtx.putImageData(this.undoStack[this.undoStack.length - 1], 0, 0); } }
       clear() { this.paintCtx.clearRect(0, 0, 1280, 720); this.injectCtx.clearRect(0, 0, 1280, 720); this.saveUndo(); }
@@ -1844,13 +1877,14 @@
           ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore();
         });
       }
-      render(surf, audio, dt, masterBright = 1.25) {
+      render(surf, audio, dt, masterBright = 1.25, baseH = 1080) {
         const gl = this.gl; if (!gl || !this.fboPing) return;
+        if (syncCanvasAspect(this.canvas, surf, baseH)) this.resizeFBO();
         this.time += Math.min(dt, 0.05); const cfg = surf.drawCfg;
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.texCanvas); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.paintCanvas);
         gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.texInject); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.injectCanvas);
-        gl.viewport(0, 0, 1280, 720); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fboPong.fb); gl.useProgram(this.prog);
+        gl.viewport(0, 0, this.canvas.width, this.canvas.height); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fboPong.fb); gl.useProgram(this.prog);
         gl.uniform1i(this.u.canvasTex, 0); gl.uniform1i(this.u.injectTex, 1); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.fboPing.tex); gl.uniform1i(this.u.fbPrev, 2);
         gl.uniform1i(this.u.psychedelic, cfg.mode === 'psychedelic' ? 1 : 0); gl.uniform1f(this.u.time, this.time); gl.uniform1f(this.u.audio, audio.energy.total); gl.uniform1f(this.u.bass, audio.energy.bass); gl.uniform1f(this.u.mid, audio.energy.mid); gl.uniform1f(this.u.meltSpeed, cfg.meltSpeed); gl.uniform1f(this.u.meltAudio, cfg.meltAudio); gl.uniform1f(this.u.meltDecay, cfg.meltDecay); gl.uniform1f(this.u.masterBright, masterBright);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
@@ -1867,6 +1901,8 @@
         this.surfaces = []; this.activeId = null; this.isGridMode = false; this.pinsVisible = true;
         this.fillMode = true; this.undoStack = []; this.maxUndo = 15; this._isRestoring = false;
         this.drawPaintActive = true; this.maskEditMode = 'none'; this.masterBrightness = 1.95; this.masterSaturation = 100;
+        this.defaultResH = 1080; this.applyResToAll = false;
+        this.modeRes = { 'shader-0': 1080, 'shader-1': 1080, 'shader-2': 1080, 'shader-3': 1080, 'camera': 1080, 'image': 1080, 'draw': 1080 };
         this.pins = [0,1,2,3].map(i => document.getElementById(`pin-${i}`));
         this.edges = { top: document.getElementById('edge-top'), bottom: document.getElementById('edge-bottom'), left: document.getElementById('edge-left'), right: document.getElementById('edge-right') };
         this.bindPinDrag(); this.bindEdgeDrag(); this.load();
@@ -1889,6 +1925,7 @@
           mediaUrl: '', mediaMuted: true, mediaLoop: true, ytId: '', ytInteractive: false, opacity: 1.0,
           points: pts || (this.fillMode ? [{ x: 0, y: 0 }, { x: W, y: 0 }, { x: W, y: H }, { x: 0, y: H }] : [{ x: W * 0.08, y: H * 0.08 }, { x: W * 0.92, y: H * 0.08 }, { x: W * 0.92, y: H * 0.92 }, { x: W * 0.08, y: H * 0.92 }]),
           maskPoints: [], maskShape: 'circle', maskCircleR: 0.98, maskCircleSoft: 0.015, maskFisheye: 17,
+          resH: 1080,
           s1: structuredClone(def.s1), s2: structuredClone(def.s2), s3: structuredClone(def.s3), s4: structuredClone(def.s4), photism: structuredClone(def.photism), drawCfg: structuredClone(def.drawCfg)
         };
       }
@@ -1925,13 +1962,13 @@
         s.renderer?.destroy(); s.renderer = null; el.innerHTML = '';
         const clipBox = document.createElement('div'); clipBox.className = 'surface-clip-container'; s.clipEl = clipBox; el.appendChild(clipBox);
         if (s.source.startsWith('shader-')) {
-          const cvs = document.createElement('canvas'); cvs.className = 'surface-canvas'; cvs.width = 1280; cvs.height = 720; clipBox.appendChild(cvs); s.renderer = new SurfaceShaderRenderer(cvs);
+          const cvs = document.createElement('canvas'); cvs.className = 'surface-canvas'; cvs.width = 1920; cvs.height = 1080; clipBox.appendChild(cvs); s.renderer = new SurfaceShaderRenderer(cvs);
         } else if (s.source === 'camera' || s.source === 'image') {
-          const cvs = document.createElement('canvas'); cvs.className = 'surface-canvas'; cvs.width = 1280; cvs.height = 720; clipBox.appendChild(cvs); s.renderer = new SurfacePhotismRenderer(cvs);
+          const cvs = document.createElement('canvas'); cvs.className = 'surface-canvas'; cvs.width = 1920; cvs.height = 1080; clipBox.appendChild(cvs); s.renderer = new SurfacePhotismRenderer(cvs);
           if (s.source === 'image' && s.mediaUrl) s.renderer.setImageUrl(s.mediaUrl);
           if (s.source === 'camera') s.renderer.startCamera(s.photism.cameraId).catch(() => {});
         } else if (s.source === 'draw') {
-          const cvs = document.createElement('canvas'); cvs.className = 'surface-canvas'; cvs.width = 1280; cvs.height = 720; clipBox.appendChild(cvs); s.renderer = new SurfaceTabletRenderer(cvs);
+          const cvs = document.createElement('canvas'); cvs.className = 'surface-canvas'; cvs.width = 1920; cvs.height = 1080; clipBox.appendChild(cvs); s.renderer = new SurfaceTabletRenderer(cvs);
         } else if (s.source === 'video') {
           const vid = document.createElement('video'); vid.className = 'surface-media'; vid.autoplay = true; vid.playsInline = true; vid.muted = s.mediaMuted; vid.loop = s.mediaLoop;
           if (s.mediaUrl) vid.src = s.mediaUrl; clipBox.appendChild(vid); s.mediaEl = vid;
@@ -2146,11 +2183,33 @@
         document.getElementById('btn-mode-grid').classList.toggle('active', v);
         this.pinsVisible = true; this.syncPins();
       }
+      getSurfaceRes(s) {
+        if (!s) return this.defaultResH || 1080;
+        if (this.applyResToAll) return this.defaultResH || 1080;
+        if (this.modeRes && this.modeRes[s.source]) return this.modeRes[s.source];
+        return s.resH || this.defaultResH || 1080;
+      }
+      setResolution(resH, surface = null) {
+        const val = Math.max(720, Math.min(2160, Math.round(Number(resH) || 1080)));
+        if (this.applyResToAll) {
+          this.defaultResH = val;
+          Object.keys(this.modeRes).forEach(k => { this.modeRes[k] = val; });
+          this.surfaces.forEach(s => { s.resH = val; });
+        } else {
+          const target = surface || this.getActive();
+          if (target) {
+            target.resH = val;
+            this.modeRes[target.source] = val;
+          }
+        }
+        this.save();
+      }
       render(dt) {
         for (const s of this.surfaces) {
           if (!s.renderer || (s.opacity !== undefined && s.opacity <= 0.001)) continue;
-          if (s.source.startsWith('shader-')) s.renderer.render(s, this.audio, this.isGridMode, this.masterBrightness, this.masterSaturation / 100, dt);
-          else s.renderer.render(s, this.audio, dt, this.masterBrightness);
+          const resH = this.getSurfaceRes(s);
+          if (s.source.startsWith('shader-')) s.renderer.render(s, this.audio, this.isGridMode, this.masterBrightness, this.masterSaturation / 100, dt, resH);
+          else s.renderer.render(s, this.audio, dt, this.masterBrightness, resH);
         }
       }
       serializeSurface(s) {
@@ -2167,7 +2226,7 @@
         const layoutMode = document.body.classList.contains('layout-mobile') ? 'mobile' : 'desktop';
         localStorage.setItem('audioview_m_v30', JSON.stringify({
           activeId: this.activeId, masterBrightness: this.masterBrightness, masterSaturation: this.masterSaturation,
-          hudOpacity, layoutMode, fillMode: this.fillMode, surfaces: this.surfaces.map(s => this.serializeSurface(s))
+          hudOpacity, layoutMode, fillMode: this.fillMode, defaultResH: this.defaultResH, applyResToAll: this.applyResToAll, modeRes: this.modeRes, surfaces: this.surfaces.map(s => this.serializeSurface(s))
         }));
       }
       load() {
@@ -2176,6 +2235,9 @@
           if (d?.surfaces?.length) {
             this.masterBrightness = d.masterBrightness ?? 1.15;
             this.masterSaturation = d.masterSaturation ?? 90;
+            this.defaultResH = d.defaultResH ?? 1080;
+            this.applyResToAll = !!d.applyResToAll;
+            if (d.modeRes) Object.assign(this.modeRes, d.modeRes);
             if (typeof d.hudOpacity === 'number') {
               document.documentElement.style.setProperty('--hud-alpha', String(d.hudOpacity));
               document.documentElement.style.setProperty('--hud-alpha-pill', String(Math.max(0.0, d.hudOpacity - 0.04)));
@@ -2336,6 +2398,10 @@
         document.getElementById('v-master-brightness').innerText = manager.masterBrightness.toFixed(2);
         document.getElementById('p-master-saturation').value = manager.masterSaturation;
         document.getElementById('v-master-saturation').innerText = Math.round(manager.masterSaturation) + '%';
+        const resSel = document.getElementById('p-render-res');
+        if (resSel) resSel.value = String(manager.getSurfaceRes(cur));
+        const resAllChk = document.getElementById('p-res-apply-all');
+        if (resAllChk) resAllChk.checked = !!manager.applyResToAll;
 
         const SOURCE_BADGES = {
           'shader-0': 'DOT GRID',
@@ -2524,6 +2590,17 @@
       };
       document.getElementById('p-master-brightness').oninput = (e) => { const v = parseFloat(e.target.value); manager.masterBrightness = v; setValLabel('v-master-brightness', v.toFixed(2)); manager.saveDebounced(); };
       document.getElementById('p-master-saturation').oninput = (e) => { const v = parseFloat(e.target.value); manager.masterSaturation = v; setValLabel('v-master-saturation', Math.round(v) + '%'); manager.saveDebounced(); };
+      document.getElementById('p-render-res').onchange = (e) => { manager.setResolution(parseInt(e.target.value) || 1080); syncUI(); };
+      document.getElementById('p-res-apply-all').onchange = (e) => {
+        manager.applyResToAll = e.target.checked;
+        if (manager.applyResToAll) {
+          const curRes = parseInt(document.getElementById('p-render-res').value) || 1080;
+          manager.setResolution(curRes);
+        } else {
+          manager.save();
+        }
+        syncUI();
+      };
 
       document.getElementById('btn-mode-grid').onclick = () => manager.setGrid(!manager.isGridMode);
       document.getElementById('btn-grid-save-exit').onclick = () => { manager.setGrid(false); manager.save(); };
