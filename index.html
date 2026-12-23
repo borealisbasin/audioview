@@ -29,6 +29,7 @@
       --thumb-size: 24px;
     }
 
+    * { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.28) transparent; }
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
     body, html { width: 100%; height: 100%; overflow: hidden; background: #000; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; color: var(--text); }
 
@@ -206,13 +207,18 @@
       box-shadow: inset 0 0 0 1px rgba(0, 245, 212, 0.35);
     }
 
-    body.hud-is-hidden.hud-sleeping #top-bar,
-    body.hud-is-hidden.hud-sleeping #sidebar-drawer,
-    body.hud-is-hidden.hud-sleeping .warp-pin,
-    body.hud-is-hidden.hud-sleeping .warp-edge-hit,
-    body.hud-is-hidden.hud-sleeping #warp-outline-svg { opacity: 0 !important; pointer-events: none !important; }
-    body.hud-is-hidden #btn-hud-float { opacity: 0.35; pointer-events: auto !important; }
+    body.hud-is-hidden #top-bar,
+    body.hud-is-hidden #sidebar-drawer,
+    body.hud-is-hidden .warp-pin,
+    body.hud-is-hidden .warp-edge-hit,
+    body.hud-is-hidden #warp-outline-svg {
+      opacity: 0 !important; pointer-events: none !important;
+      visibility: hidden; transition: opacity 0.28s ease, visibility 0s linear 0.28s;
+    }
+    /* Com o HUD oculto o botao so aparece enquanto o mouse se move (ou ao tocar na tela). */
+    body.hud-is-hidden #btn-hud-float { opacity: 0.35; }
     body.hud-is-hidden #btn-hud-float:hover { opacity: 1; }
+    body.hud-is-hidden.hud-sleeping #btn-hud-float { opacity: 0; pointer-events: none; }
 
     .hud-audio-top-box {
       padding: 10px 14px;
@@ -383,7 +389,7 @@
       border: 3px solid #fff; box-shadow: 0 0 0 1.5px rgba(0,0,0,0.55);
       transform: translate(-50%, -50%); pointer-events: none;
     }
-    .cp-rgb-row { display: grid; grid-template-columns: repeat(3, 1fr) 18px; gap: 6px; align-items: center; }
+    .cp-rgb-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-items: center; }
     .cp-rgb-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; }
     .cp-rgb-cell input {
       width: 100%; text-align: center; padding: 6px 4px; border-radius: 7px;
@@ -391,9 +397,6 @@
       font-family: var(--font-mono);
     }
     .cp-rgb-cell span { font-size: 11px; color: #374151; font-weight: 600; }
-    .cp-wheel-toggle {
-      border: none; background: transparent; color: #374151; cursor: pointer; font-size: 12px; padding: 4px 2px;
-    }
 
     .osc-line-chips { display: flex; gap: 4px; flex-wrap: nowrap; }
     .osc-line-chip, .osc-ring-chip {
@@ -421,10 +424,10 @@
     <div class="warp-edge-hit horiz" id="edge-bottom" data-edge="bottom" title="Arraste para ajustar altura inferior"></div>
     <div class="warp-edge-hit vert" id="edge-left" data-edge="left" title="Arraste para ajustar largura esquerda"></div>
     <div class="warp-edge-hit vert" id="edge-right" data-edge="right" title="Arraste para ajustar largura direita"></div>
-    <div class="warp-pin" id="pin-0" data-corner="TL" data-idx="0"></div>
-    <div class="warp-pin" id="pin-1" data-corner="TR" data-idx="1"></div>
-    <div class="warp-pin" id="pin-2" data-corner="BR" data-idx="2"></div>
-    <div class="warp-pin" id="pin-3" data-corner="BL" data-idx="3"></div>
+    <div class="warp-pin" id="pin-0" data-corner="TL" data-idx="0" title="Arraste: redimensiona tudo. Shift + arrastar: move só este canto"></div>
+    <div class="warp-pin" id="pin-1" data-corner="TR" data-idx="1" title="Arraste: redimensiona tudo. Shift + arrastar: move só este canto"></div>
+    <div class="warp-pin" id="pin-2" data-corner="BR" data-idx="2" title="Arraste: redimensiona tudo. Shift + arrastar: move só este canto"></div>
+    <div class="warp-pin" id="pin-3" data-corner="BL" data-idx="3" title="Arraste: redimensiona tudo. Shift + arrastar: move só este canto"></div>
   </div>
 
   <div id="webgl-diag-banner"></div>
@@ -445,7 +448,7 @@
         <button class="btn-pill active" id="btn-mode-desktop">Desktop</button>
         <button class="btn-pill" id="btn-mode-mobile">Mobile</button>
       </div>
-      <button id="btn-toggle-mic" class="btn-mic">AUDIO OFF</button>
+      <button id="btn-toggle-mic" class="btn-mic">ÁUDIO OFF</button>
       <button id="btn-toggle-drawer" class="btn-top active">AJUSTES</button>
     </div>
   </header>
@@ -455,33 +458,33 @@
       <span id="drawer-title-text">AJUSTES</span>
       <div class="drawer-drag-actions">
         <button type="button" class="drawer-mini-btn is-docked" id="btn-drawer-pip" title="Abrir em Picture-in-Picture / janela flutuante ou acoplar">PIP / DESACOPLAR</button>
-        <button type="button" class="drawer-mini-btn" id="btn-drawer-reset-pos" title="Resetar posicao">↺</button>
+        <button type="button" class="drawer-mini-btn" id="btn-drawer-reset-pos" title="Resetar posição">↺</button>
       </div>
     </div>
 
     <details open class="hud-res-top-box">
-      <summary>Resolucao e Formato</summary>
+      <summary>Resolução e Formato</summary>
       <div class="section-body">
         <div class="ctrl-row">
           <label style="color:#fff;">Qualidade</label>
           <select id="p-render-res" style="max-width:62%; padding:5px 8px; font-size:10.5px;">
-            <option value="720">720p (Minima / Leve)</option>
-            <option value="1080" selected>1080p (Padrao)</option>
+            <option value="720">720p (Mínima / Leve)</option>
+            <option value="1080" selected>1080p (Padrão)</option>
             <option value="1440">1440p (Alta / 2K)</option>
-            <option value="2160">2160p (4K / Maxima)</option>
+            <option value="2160">2160p (4K / Máxima)</option>
           </select>
         </div>
-        <button type="button" id="btn-circle-mode-top" class="btn-circle-highlight" title="Atalho: C (alterna entre circulo e a area anterior)">
-          MODO CIRCULO (C): OFF
+        <button type="button" id="btn-circle-mode-top" class="btn-circle-highlight" title="Atalho: C (alterna entre círculo e a área anterior)">
+          MODO CÍRCULO (C): OFF
         </button>
         <div id="circle-proj-controls" style="display:none; flex-direction:column; gap:7px; padding:8px 10px; border-radius:10px; background:rgba(0,245,212,0.07); border:1px solid rgba(0,245,212,0.28);">
           <div class="ctrl-row"><label>Olho de Peixe</label><input type="range" id="p-fisheye" min="0" max="100" step="1" value="0"><span class="ctrl-val" id="v-fisheye">0%</span></div>
-          <div class="ctrl-row"><label>Raio Circulo</label><input type="range" id="p-circle-radius" min="0.10" max="0.90" step="0.01" value="0.44"><span class="ctrl-val" id="v-circle-radius">44%</span></div>
-          <div class="ctrl-row"><label>Suavizar Borda</label><input type="range" id="p-circle-feather" min="0.00" max="0.40" step="0.005" value="0.08"><span class="ctrl-val" id="v-circle-feather">20%</span></div>
+          <div class="ctrl-row"><label>Raio Círculo</label><input type="range" id="p-circle-radius" min="0.10" max="0.50" step="0.01" value="0.44"><span class="ctrl-val" id="v-circle-radius">44%</span></div>
+          <div class="ctrl-row"><label>Suavizar Borda</label><input type="range" id="p-circle-feather" min="0.00" max="0.20" step="0.005" value="0.08"><span class="ctrl-val" id="v-circle-feather">40%</span></div>
         </div>
         <label class="check-row" style="font-size:10px; color:var(--text-muted);">
           <input type="checkbox" id="p-res-apply-all">
-          <span>Aplicar para todos os modos e areas</span>
+          <span>Aplicar para todos os modos e áreas</span>
         </label>
       </div>
     </details>
@@ -498,37 +501,37 @@
     </div>
 
     <details open class="hud-audio-top-box">
-      <summary>Fonte e Processamento de Audio</summary>
+      <summary>Fonte e Processamento de Áudio</summary>
       <div class="section-body">
-        <div class="ctrl-row"><label>Origem Audio</label>
+        <div class="ctrl-row"><label>Origem Áudio</label>
           <select id="select-audio-source" style="max-width:58%;">
             <option value="mic">Microfone / Entrada</option>
-            <option value="system" selected>Audio do Sistema (Tela/Aba)</option>
+            <option value="system" selected>Áudio do Sistema (Tela/Aba)</option>
           </select>
         </div>
         <div id="audio-system-hint" style="display:block; font-size:10px; color:var(--text-muted); font-family:var(--font-mono); line-height:1.35;">
-          Ao ativar, selecione a Aba/Janela/Tela e marque "Compartilhar audio".
+          Ao ativar, selecione a Aba/Janela/Tela e marque "Compartilhar áudio".
         </div>
         <div class="ctrl-row"><label>Sensibilidade</label><input type="range" id="p-audio-sens" min="0.1" max="8.0" step="0.1" value="0.8"><span class="ctrl-val" id="v-audio-sens">10%</span></div>
         <div class="ctrl-row"><label>Ganho</label><input type="range" id="p-audio-gain" min="0.1" max="3" step="0.1" value="1.5"><span class="ctrl-val" id="v-audio-gain">1.5</span></div>
         <div class="ctrl-row"><label>Noise Gate</label><input type="range" id="p-noise-gate" min="0.0" max="0.25" step="0.01" value="0.09"><span class="ctrl-val" id="v-noise-gate">0.09</span></div>
-        <div class="ctrl-row"><label>Suavizacao</label><input type="range" id="p-audio-smooth" min="0" max="100" step="1" value="20"><span class="ctrl-val" id="v-audio-smooth">20%</span></div>
+        <div class="ctrl-row"><label>Suavização</label><input type="range" id="p-audio-smooth" min="0" max="100" step="1" value="20"><span class="ctrl-val" id="v-audio-smooth">20%</span></div>
         <div class="ctrl-row"><label>Anti-Flicker (Sem Delay)</label><input type="range" id="p-anti-flicker" min="0" max="100" step="1" value="45"><span class="ctrl-val" id="v-anti-flicker">45%</span></div>
-        <div class="ctrl-row"><label>Atenuacao Grave</label><input type="range" id="p-bass-att" min="0.1" max="1.6" step="0.05" value="0.75"><span class="ctrl-val" id="v-bass-att">0.75</span></div>
+        <div class="ctrl-row"><label>Atenuação Grave</label><input type="range" id="p-bass-att" min="0.1" max="1.6" step="0.05" value="0.75"><span class="ctrl-val" id="v-bass-att">0.75</span></div>
 
-        <div class="spectrum-wrap" id="spectrum-wrap" title="Arraste a faixa para mover, as bordas para redimensionar ou clique fora para definir area">
+        <div class="spectrum-wrap" id="spectrum-wrap" title="Arraste a faixa para mover, as bordas para redimensionar ou clique fora para definir área">
           <canvas class="spectrum-canvas" id="spectrum-canvas" width="320" height="52"></canvas>
           <div class="spec-band-overlay" id="spec-band-overlay" style="left:0%; width:100%;"></div>
           <div class="spec-handle" id="spec-handle-start" style="left:0%;"></div>
           <div class="spec-handle" id="spec-handle-end" style="left:100%;"></div>
         </div>
         <div class="spec-range-label">
-          <span id="v-spec-range">Faixa: 0% - 100%</span>
-          <span id="v-spec-preset">Modo: Padrao</span>
+          <span id="v-spec-range">Faixa: 30 Hz - 16 kHz</span>
+          <span id="v-spec-preset">Modo: Padrão</span>
         </div>
 
         <div class="preset-row" id="audio-instrument-presets">
-          <button type="button" class="preset-chip active" data-inst="default">Padrao</button>
+          <button type="button" class="preset-chip active" data-inst="default">Padrão</button>
           <button type="button" class="preset-chip" data-inst="vocal">Vocal</button>
           <button type="button" class="preset-chip" data-inst="drums">Bateria</button>
           <button type="button" class="preset-chip" data-inst="guitar">Guitarra</button>
@@ -536,9 +539,9 @@
         </div>
 
         <div class="band-eq-box">
-          <div class="band-eq-title">Reatividade por Frequencia</div>
+          <div class="band-eq-title">Reatividade por Frequência</div>
           <div class="ctrl-row"><label>Graves (Bass)</label><input type="range" id="p-band-bass" min="0" max="2.5" step="0.05" value="1.90"><span class="ctrl-val" id="v-band-bass">1.90</span></div>
-          <div class="ctrl-row"><label>Medios (Mid)</label><input type="range" id="p-band-mid" min="0" max="2.5" step="0.05" value="1.40"><span class="ctrl-val" id="v-band-mid">1.40</span></div>
+          <div class="ctrl-row"><label>Médios (Mid)</label><input type="range" id="p-band-mid" min="0" max="2.5" step="0.05" value="1.40"><span class="ctrl-val" id="v-band-mid">1.40</span></div>
           <div class="ctrl-row"><label>Agudos (Treble)</label><input type="range" id="p-band-treb" min="0" max="2.5" step="0.05" value="1.90"><span class="ctrl-val" id="v-band-treb">1.90</span></div>
         </div>
       </div>
@@ -548,7 +551,7 @@
       <summary>HUD</summary>
       <div class="section-body" style="padding: 0; gap: 0;">
         <div class="hud-glass-bar">
-          <span>Transparencia HUD</span>
+          <span>Transparência HUD</span>
           <div style="display:flex; align-items:center; gap:6px;">
             <input type="range" id="p-hud-opacity" min="0.0" max="0.92" step="0.02" value="0.0">
             <span id="v-hud-opacity" style="min-width:34px; text-align:right; color:#fff;">0%</span>
@@ -562,7 +565,7 @@
           </div>
         </div>
         <div class="hud-glass-bar" style="background: rgba(255, 255, 255, 0.04);">
-          <span>Saturacao</span>
+          <span>Saturação</span>
           <div style="display:flex; align-items:center; gap:6px;">
             <input type="range" id="p-master-saturation" min="0" max="100" step="1" value="100">
             <span id="v-master-saturation" style="min-width:38px; text-align:right; color:#fff;">100%</span>
@@ -575,7 +578,7 @@
       <!-- OSCILOSCOPIO PRO -->
       <div id="container-style-2" style="display:none;">
         <details open>
-          <summary>Osciloscopio Pro (Fosforo)</summary>
+          <summary>Osciloscópio Pro (Fósforo)</summary>
           <div class="section-body">
             <div class="ctrl-row"><label>Modo</label>
               <select id="p2-submode" style="max-width:58%;">
@@ -595,7 +598,7 @@
 
             <div id="p2-spacing-wrap" style="display:flex; flex-direction:column; gap:6px;">
               <div class="ctrl-row" id="p2-line-spacing-row">
-                <label>Espacamento Linhas</label>
+                <label>Espaçamento Linhas</label>
                 <input type="range" id="p2-line-spacing" min="0.00" max="1.40" step="0.02" value="1.00">
                 <span class="ctrl-val" id="v2-line-spacing">100%</span>
               </div>
@@ -607,14 +610,14 @@
 
             <label class="check-row">
               <input type="checkbox" id="p2-phosphor" checked>
-              <span>Tela de Fosforo (Neon Classico)</span>
+              <span>Tela de Fósforo (Neon Clássico)</span>
             </label>
             <label class="check-row">
               <input type="checkbox" id="p2-grid">
               <span>Grade CRT sutil</span>
             </label>
 
-            <div class="ctrl-row"><label>Cores (se sem fosforo)</label>
+            <div class="ctrl-row"><label>Cores (se sem fósforo)</label>
               <div style="display:flex; gap:6px; align-items:center;">
                 <button type="button" class="swatch-btn" id="p2-col1" style="background:#0cf57a;" title="Cor Base"></button>
                 <button type="button" class="swatch-btn" id="p2-col2" style="background:#9bffcc;" title="Cor Pico"></button>
@@ -623,10 +626,10 @@
 
             <div class="ctrl-row"><label>Decay / Eco (Vulto)</label><input type="range" id="p2-decay" min="0.00" max="0.94" step="0.02" value="0.72"><span class="ctrl-val" id="v2-decay">72%</span></div>
             <div class="ctrl-row"><label>Amplitude</label><input type="range" id="p2-amp" min="0.20" max="2.50" step="0.05" value="1.25"><span class="ctrl-val" id="v2-amp">1.25</span></div>
-            <div class="ctrl-row"><label>Frequencia Base</label><input type="range" id="p2-freq" min="0.50" max="6.00" step="0.10" value="1.80"><span class="ctrl-val" id="v2-freq">1.80</span></div>
+            <div class="ctrl-row"><label>Frequência Base</label><input type="range" id="p2-freq" min="0.50" max="6.00" step="0.10" value="1.80"><span class="ctrl-val" id="v2-freq">1.80</span></div>
             <div class="ctrl-row"><label>Reatividade</label><input type="range" id="p2-react" min="0.20" max="2.50" step="0.05" value="1.45"><span class="ctrl-val" id="v2-react">1.45</span></div>
-            <div class="ctrl-row"><label>Espessura Traco</label><input type="range" id="p2-thick" min="0.0015" max="0.015" step="0.0005" value="0.004"><span class="ctrl-val" id="v2-thick">0.004</span></div>
-            <div class="ctrl-row"><label>Brilho Fosforo</label><input type="range" id="p2-glow" min="0.10" max="2.00" step="0.05" value="1.15"><span class="ctrl-val" id="v2-glow">1.15</span></div>
+            <div class="ctrl-row"><label>Espessura Traço</label><input type="range" id="p2-thick" min="0.0015" max="0.015" step="0.0005" value="0.004"><span class="ctrl-val" id="v2-thick">0.004</span></div>
+            <div class="ctrl-row"><label>Brilho Fósforo</label><input type="range" id="p2-glow" min="0.10" max="2.00" step="0.05" value="1.15"><span class="ctrl-val" id="v2-glow">1.15</span></div>
             <div class="ctrl-row"><label>Zoom</label><input type="range" id="p2-zoom" min="0.45" max="2.20" step="0.05" value="1.00"><span class="ctrl-val" id="v2-zoom">1.00</span></div>
           </div>
         </details>
@@ -635,15 +638,15 @@
       <!-- KALEIDODOT PRO -->
       <div id="container-style-4" style="display:block;">
         <details open>
-          <summary>KaleidoDot Pro (Area Ativa)</summary>
+          <summary>KaleidoDot Pro (Área Ativa)</summary>
           <div class="section-body">
             <div class="ctrl-row"><label>Modo Visual</label>
               <select id="p4-mode" style="max-width:58%;">
                 <option value="ourpick" selected>Our Pick</option>
                 <option value="0">Dot Grid Fluido</option>
                 <option value="1">Mandala de Fogo</option>
-                <option value="2">Caleidoscopio Liquido</option>
-                <option value="3">Tunel Psicodelico</option>
+                <option value="2">Caleidoscópio Líquido</option>
+                <option value="3">Túnel Psicodélico</option>
               </select>
             </div>
             <div class="ctrl-row"><label>Paleta de Cores</label>
@@ -661,13 +664,13 @@
               </div>
             </div>
             <div class="ctrl-row"><label>Zoom Interno</label><input type="range" id="p4-zoom" min="0.30" max="3.50" step="0.01" value="3.36"><span class="ctrl-val" id="v4-zoom">3.36</span></div>
-            <div class="ctrl-row"><label>Simetria (Petalas)</label><input type="range" id="p4-symmetry" min="3" max="24" step="1" value="12"><span class="ctrl-val" id="v4-symmetry">12</span></div>
+            <div class="ctrl-row"><label>Simetria (Pétalas)</label><input type="range" id="p4-symmetry" min="3" max="24" step="1" value="12"><span class="ctrl-val" id="v4-symmetry">12</span></div>
             <div class="ctrl-row"><label>Tam. Pontos / Efeito</label><input type="range" id="p4-dotSize" min="0.35" max="2.80" step="0.01" value="2.36"><span class="ctrl-val" id="v4-dotSize">2.36</span></div>
-            <div class="ctrl-row"><label>Espacamento</label><input type="range" id="p4-spacing" min="0.40" max="2.60" step="0.02" value="1.00"><span class="ctrl-val" id="v4-spacing">1.00</span></div>
+            <div class="ctrl-row"><label>Espaçamento</label><input type="range" id="p4-spacing" min="0.40" max="2.60" step="0.02" value="1.00"><span class="ctrl-val" id="v4-spacing">1.00</span></div>
             <div class="ctrl-row"><label>Densidade / Camadas</label><input type="range" id="p4-density" min="2.0" max="14.0" step="0.1" value="14.0"><span class="ctrl-val" id="v4-density">14.0</span></div>
-            <div class="ctrl-row"><label>Torcao Espiral</label><input type="range" id="p4-twist" min="-3.0" max="3.0" step="0.05" value="1.15"><span class="ctrl-val" id="v4-twist">1.15</span></div>
+            <div class="ctrl-row"><label>Torção Espiral</label><input type="range" id="p4-twist" min="-3.0" max="3.0" step="0.05" value="1.15"><span class="ctrl-val" id="v4-twist">1.15</span></div>
             <div class="ctrl-row"><label>Velocidade (100%=0.5)</label><input type="range" id="p4-speed" min="0.0" max="0.50" step="0.01" value="0.34"><span class="ctrl-val" id="v4-speed">0.34</span></div>
-            <div class="ctrl-row"><label>Rotacao (0 = Pulso)</label><input type="range" id="p4-rot" min="0.0" max="2.0" step="0.01" value="0.00"><span class="ctrl-val" id="v4-rot">0.00</span></div>
+            <div class="ctrl-row"><label>Rotação (0 = Pulso)</label><input type="range" id="p4-rot" min="0.0" max="2.0" step="0.01" value="0.00"><span class="ctrl-val" id="v4-rot">0.00</span></div>
             <div class="ctrl-row"><label>Brilho / Glow</label><input type="range" id="p4-glow" min="0.4" max="2.8" step="0.01" value="1.67"><span class="ctrl-val" id="v4-glow">1.67</span></div>
           </div>
         </details>
@@ -676,30 +679,30 @@
       <!-- EVILEYE PRO -->
       <div id="container-style-1" style="display:none;">
         <details open>
-          <summary>EvilEye Pro (Area Ativa)</summary>
+          <summary>EvilEye Pro (Área Ativa)</summary>
           <div class="section-body">
             <div class="ctrl-row"><label>Paleta de Cores</label>
               <div style="display:flex; align-items:center; gap:5px; max-width:60%; flex:1; justify-content:flex-end;">
                 <select id="p1-palette" style="max-width:106px; padding:5px 6px;">
                   <option value="4" selected>Personalizar</option>
                   <option value="0">Brilho Solar</option>
-                  <option value="1">Fogo Vulcao</option>
+                  <option value="1">Fogo Vulcão</option>
                   <option value="2">Neon</option>
                   <option value="3">Cyber</option>
                 </select>
-                <button type="button" class="swatch-btn" id="p1-col1" data-palette-sel="p1-palette" style="background:#ff2a14;" title="Cor 1 (Halo / Iris)"></button>
+                <button type="button" class="swatch-btn" id="p1-col1" data-palette-sel="p1-palette" style="background:#ff2a14;" title="Cor 1 (Halo / Íris)"></button>
                 <button type="button" class="swatch-btn" id="p1-col2" data-palette-sel="p1-palette" style="background:#ff7a18;" title="Cor 2 (Veias)"></button>
-                <button type="button" class="swatch-btn" id="p1-col3" data-palette-sel="p1-palette" style="background:#ffd166;" title="Cor 3 (Nucleo)"></button>
+                <button type="button" class="swatch-btn" id="p1-col3" data-palette-sel="p1-palette" style="background:#ffd166;" title="Cor 3 (Núcleo)"></button>
               </div>
             </div>
-            <div class="ctrl-row"><label>Brilho Iris</label><input type="range" id="p1-bright" min="0.3" max="2.5" step="0.02" value="0.60"><span class="ctrl-val" id="v1-bright">0.60</span></div>
+            <div class="ctrl-row"><label>Brilho Íris</label><input type="range" id="p1-bright" min="0.3" max="2.5" step="0.02" value="0.60"><span class="ctrl-val" id="v1-bright">0.60</span></div>
             <div class="ctrl-row"><label>Zoom</label><input type="range" id="p1-zoom" min="0.4" max="2.5" step="0.02" value="0.58"><span class="ctrl-val" id="v1-zoom">0.58</span></div>
-            <div class="ctrl-row"><label>Espacamento</label><input type="range" id="p1-spacing" min="0.12" max="1.20" step="0.02" value="0.64"><span class="ctrl-val" id="v1-spacing">0.64</span></div>
+            <div class="ctrl-row"><label>Espaçamento</label><input type="range" id="p1-spacing" min="0.12" max="1.20" step="0.02" value="0.64"><span class="ctrl-val" id="v1-spacing">0.64</span></div>
             <div class="ctrl-row"><label>Reatividade Cor</label><input type="range" id="p1-react" min="0.2" max="2.2" step="0.05" value="1.15"><span class="ctrl-val" id="v1-react">1.15</span></div>
-            <div class="ctrl-row"><label>Onda / Pulsacao</label><input type="range" id="p1-wave" min="0.2" max="3.5" step="0.05" value="1.45"><span class="ctrl-val" id="v1-wave">1.45</span></div>
-            <div class="ctrl-row"><label>Torcao Espiral</label><input type="range" id="p1-twist" min="-2.5" max="2.5" step="0.05" value="0.00"><span class="ctrl-val" id="v1-twist">0.00</span></div>
+            <div class="ctrl-row"><label>Onda / Pulsação</label><input type="range" id="p1-wave" min="0.2" max="3.5" step="0.05" value="1.45"><span class="ctrl-val" id="v1-wave">1.45</span></div>
+            <div class="ctrl-row"><label>Torção Espiral</label><input type="range" id="p1-twist" min="-2.5" max="2.5" step="0.05" value="0.00"><span class="ctrl-val" id="v1-twist">0.00</span></div>
             <div class="ctrl-row"><label>Velocidade (100%=0.5)</label><input type="range" id="p1-speed" min="0.0" max="0.50" step="0.01" value="0.27"><span class="ctrl-val" id="v1-speed">0.27</span></div>
-            <div class="ctrl-row"><label>Rotacao</label><input type="range" id="p1-rot" min="0.0" max="2.0" step="0.05" value="0.50"><span class="ctrl-val" id="v1-rot">0.50</span></div>
+            <div class="ctrl-row"><label>Rotação</label><input type="range" id="p1-rot" min="0.0" max="2.0" step="0.05" value="0.50"><span class="ctrl-val" id="v1-rot">0.50</span></div>
             <div class="ctrl-row"><label>Segmentos</label><input type="range" id="p1-segments" min="3" max="24" step="1" value="9"><span class="ctrl-val" id="v1-segments">9</span></div>
           </div>
         </details>
@@ -708,7 +711,7 @@
       <!-- LIQUID PRO -->
       <div id="container-style-3" style="display:none;">
         <details open>
-          <summary>Liquid Pro (Area Ativa)</summary>
+          <summary>Liquid Pro (Área Ativa)</summary>
           <div class="section-body">
             <div class="ctrl-row"><label>Paleta de Cores</label>
               <div style="display:flex; align-items:center; gap:5px; max-width:60%; flex:1; justify-content:flex-end;">
@@ -716,7 +719,7 @@
                   <option value="4" selected>Personalizar</option>
                   <option value="0">Neon</option>
                   <option value="1">Cyber</option>
-                  <option value="2">Fogo Vulcao</option>
+                  <option value="2">Fogo Vulcão</option>
                   <option value="3">Acid</option>
                 </select>
                 <button type="button" class="swatch-btn" id="p3-col1" data-palette-sel="p3-palette" style="background:#00f5d4;" title="Cor 1"></button>
@@ -725,7 +728,7 @@
               </div>
             </div>
             <div class="ctrl-row"><label>Reatividade</label><input type="range" id="p3-react" min="0.2" max="2.5" step="0.05" value="1.40"><span class="ctrl-val" id="v3-react">1.40</span></div>
-            <div class="ctrl-row"><label>Distorcao / Warp</label><input type="range" id="p3-warp" min="0.4" max="3.0" step="0.05" value="1.55"><span class="ctrl-val" id="v3-warp">1.55</span></div>
+            <div class="ctrl-row"><label>Distorção / Warp</label><input type="range" id="p3-warp" min="0.4" max="3.0" step="0.05" value="1.55"><span class="ctrl-val" id="v3-warp">1.55</span></div>
             <div class="ctrl-row"><label>Velocidade</label><input type="range" id="p3-speed" min="0.1" max="2.5" step="0.05" value="0.95"><span class="ctrl-val" id="v3-speed">0.95</span></div>
             <div class="ctrl-row"><label>Escala</label><input type="range" id="p3-scale" min="0.8" max="4.0" step="0.05" value="2.10"><span class="ctrl-val" id="v3-scale">2.10</span></div>
             <div class="ctrl-row"><label>Reflexo Specular</label><input type="range" id="p3-spec" min="0.2" max="2.5" step="0.05" value="1.35"><span class="ctrl-val" id="v3-spec">1.35</span></div>
@@ -743,10 +746,13 @@
           <button id="btn-toggle-pins" class="btn-sub" style="flex:1;">Pinos (T)</button>
           <button id="btn-fill-screen" class="btn-sub" style="flex:1;">Preencher (P)</button>
         </div>
+        <div style="font-size:9.5px; font-family:var(--font-mono); color:var(--accent-cyan);">Shift + arrastar pino: mover só aquele canto</div>
         <div style="display:flex; gap:6px;">
           <button id="btn-fullscreen" class="btn-sub" style="flex:1;">Tela Cheia (F)</button>
           <button id="btn-undo-global" class="btn-sub" style="flex:1;">Desfazer (Ctrl+Z)</button>
         </div>
+        <button id="btn-reset-all" class="btn-sub" title="Volta todos os modos e o mapeamento ao padrão">Restaurar padrões</button>
+        <div style="font-size:9.5px; font-family:var(--font-mono); color:var(--text-muted);">Ajustes e mapeamento são salvos sozinhos neste navegador</div>
       </div>
     </details>
   </aside>
@@ -766,15 +772,14 @@
         <div class="cp-rgb-cell"><input type="number" id="cp-r" min="0" max="255" value="255"><span>R</span></div>
         <div class="cp-rgb-cell"><input type="number" id="cp-g" min="0" max="255" value="26"><span>G</span></div>
         <div class="cp-rgb-cell"><input type="number" id="cp-b" min="0" max="255" value="255"><span>B</span></div>
-        <button type="button" class="cp-wheel-toggle" id="cp-cycle-mode" title="Alternar modo">⇕</button>
       </div>
     </div>
   </div>
 
   <div id="permission-modal">
     <div class="modal-card">
-      <h3 style="color:#fff; margin-bottom:8px; font-size:14px;">Permissao Necessaria</h3>
-      <p id="permission-modal-msg" style="color:var(--text-muted); line-height:1.45;">Permita o acesso ao audio no navegador.</p>
+      <h3 style="color:#fff; margin-bottom:8px; font-size:14px;">Permissão Necessária</h3>
+      <p id="permission-modal-msg" style="color:var(--text-muted); line-height:1.45;">Permita o acesso ao áudio no navegador.</p>
       <button id="btn-close-modal" class="btn-sub btn-sub-cyan" style="margin-top:12px;">Entendi</button>
     </div>
   </div>
@@ -798,46 +803,50 @@
   </script>
 
   <script id="fs-draw" type="x-shader/x-fragment">
+    // STYLE (1 a 4) e PASS_LENS sao definidos pelo JS: cada modo vira um programa proprio.
     precision highp float;
     varying vec2 vUv;
     uniform vec2 u_resolution;
-    uniform float u_style;
     uniform bool u_isGrid;
-    uniform float u_audio, u_bass, u_mid, u_treb, u_fuzz, u_waveP, u_spinP;
+    uniform float u_audio, u_bass, u_mid, u_treb, u_fuzz;
+    // Fases acumuladas no JS quadro a quadro. Multiplicar o tempo total pelo som ou por um slider
+    // faria a imagem saltar cada vez mais conforme a sessao avanca.
+    uniform float u_t, u_flow, u_rot, u_pulse;
     uniform float u_masterBright;
     uniform sampler2D u_audioTex;
 
     uniform vec3 u_dotColor, u_dotColor2, u_dotColor3;
     uniform float u_dotBright;
-    uniform float u_dotSize, u_spacing, u_maxScale, u_waveMod, u_colorReact, u_twist, u_zoom, u_ringScale, u_dotSpeed, u_dotRot;
+    uniform float u_dotSize, u_spacing, u_waveMod, u_colorReact, u_twist, u_zoom, u_ringScale;
     uniform bool u_kaleidoEnable, u_concentricEnable;
     uniform float u_segments;
 
     uniform vec3 u_oscCol1, u_oscCol2;
     uniform float u_oscReact, u_oscAmp, u_oscFreq, u_oscThick, u_oscGlow, u_oscZoom;
     uniform bool u_oscPhosphorMode, u_oscGridEnable;
-    uniform float u_oscSubMode;
     uniform float u_oscLineCount;
-    uniform float u_oscRingCount;
     uniform float u_oscLineSpacing;
     uniform vec4 u_oscLineOffsets;
-    uniform vec4 u_oscRingOffsets;
 
     uniform vec3 u_neonCol1, u_neonCol2, u_neonCol3;
-    uniform float u_neonReact, u_neonWarp, u_neonSpeed, u_neonScale, u_neonSpec;
+    uniform float u_neonReact, u_neonWarp, u_neonScale, u_neonSpec;
     uniform float u_neonTouchRadius;
     uniform vec2 u_rippleCenter;
     uniform float u_rippleStrength, u_rippleTime;
 
     uniform int u_kdMode, u_kdPalette;
     uniform vec3 u_kdCol1, u_kdCol2, u_kdCol3;
-    uniform float u_kdSymmetry, u_kdZoom, u_kdDotSize, u_kdSpacing, u_kdDensity, u_kdTwist, u_kdSpeed, u_kdGlow, u_kdRot;
+    uniform float u_kdSymmetry, u_kdZoom, u_kdDotSize, u_kdSpacing, u_kdDensity, u_kdTwist, u_kdGlow, u_kdRot;
 
     uniform float u_fisheye;
     uniform bool u_circleEnable;
     uniform vec2 u_circleCenter;
     uniform float u_circleRadius;
     uniform float u_circleFeather;
+
+    #ifdef PASS_LENS
+    uniform sampler2D u_src;
+    #endif
 
     #define TAU 6.28318530718
 
@@ -849,6 +858,8 @@
     float softSat(float v, float cap) {
       return cap * (1.0 - exp(-max(0.0, v) / max(cap, 0.001)));
     }
+
+    float sq(float x) { return x * x; }
 
     float hash21(vec2 p) {
       p = fract(p * vec2(123.34, 456.21));
@@ -945,7 +956,7 @@
       float glowAmt = clamp(u_oscGlow, 0.1, 2.0);
       float zoomScale = clamp(u_oscZoom, 0.4, 2.4);
       float masterB = clamp(u_masterBright, 0.2, 2.5);
-      float ph = u_waveP * (0.65 + freq * 0.22);
+      float ph = u_t;
 
       vec3 baseCol = u_oscPhosphorMode ? vec3(0.05, 0.96, 0.45) : u_oscCol1;
       vec3 coreCol = u_oscPhosphorMode ? vec3(0.75, 1.00, 0.86) : u_oscCol2;
@@ -1011,14 +1022,12 @@
       float midMod  = softSat(u_mid  * react * 1.55, 1.65);
       float trebMod = softSat((u_treb + u_fuzz) * react * 1.75, 1.75);
       float waveModNorm  = clamp(u_waveMod / 1.8, 0.0, 2.6);
-      float speed = max(0.0, u_dotSpeed);
-      float rotAmt = max(0.0, u_dotRot);
-      float t = (u_waveP * 0.42 + u_spinP * 0.22) * speed;
+      float t = u_t;
 
       vec2 p = uv / max(u_zoom, 0.25);
       p /= max(0.50, 1.0 + bassMod * 0.14);
       float rPre = length(p);
-      float dynRot = (u_waveP * 0.09 + u_spinP * 0.22) * speed * rotAmt + sin(t * 1.4 - rPre * 3.2) * (0.06 + midMod * 0.16) * waveModNorm;
+      float dynRot = u_rot + sin(t * 1.4 - rPre * 3.2) * (0.06 + midMod * 0.16) * waveModNorm;
       p = mat2(cos(dynRot), -sin(dynRot), sin(dynRot), cos(dynRot)) * p;
 
       float r = length(p);
@@ -1036,7 +1045,7 @@
       vec2 warpP = vec2(aSym * 2.4, logR * 1.5 - t * 0.45);
       float w1 = fbm(warpP * (1.2 + 0.45 * waveModNorm) + vec2(t * 0.28, -t * 0.22)) - 0.5;
       float w2 = fbm(warpP * 1.9 + vec2(5.1, 2.7) + vec2(-t * 0.25, t * 0.32)) - 0.5;
-      vec2 qPolar = vec2(aSym * (segs * 0.72 * radDensity) + w1 * (0.65 + midMod * 0.55), logR * (1.65 * u_ringScale * 1.15) - t * (0.52 + bassMod * 0.48) + w2 * (0.55 + midMod * 0.42));
+      vec2 qPolar = vec2(aSym * (segs * 0.72 * radDensity) + w1 * (0.65 + midMod * 0.55), logR * (1.65 * u_ringScale * 1.15) - u_flow + w2 * (0.55 + midMod * 0.42));
 
       vec2 v1 = dgVoronoi(qPolar * vec2(1.35, 0.82), t * 0.72 + midMod * 0.95);
       float webLine1 = smoothstep(0.115 + u_dotSize * 1.9 + trebMod * 0.02, 0.007, v1.y);
@@ -1045,12 +1054,12 @@
       float webLine2 = smoothstep(0.095 + u_dotSize * 1.3 + trebMod * 0.015, 0.005, v2.y);
 
       float irisFibers = pow(max(0.0, sin(aSym * (segs * 14.0 + radDensity * 18.0) + w1 * 8.5 + sin(logR * 9.0 - t * 2.1) * (1.2 + bassMod * 0.8))), 4.6) * (0.50 + 0.65 * trebMod);
-      float pulseRing = exp(-pow((fract(r * 1.4 - t * 0.55) - 0.5) / 0.14, 2.0)) * (bassMod * 0.65 + midMod * 0.25);
+      float pulseRing = exp(-sq((fract(r * 1.4 - t * 0.55) - 0.5) / 0.14)) * (bassMod * 0.65 + midMod * 0.25);
       float plumeMask = u_kaleidoEnable ? mix(0.35, 1.35, pow(max(0.0, cos(aSym * segs * 0.5)), 1.55)) : 1.0;
 
       float pupilR = clamp(0.026 + bassMod * 0.024 - trebMod * 0.006, 0.016, 0.082);
       float pupilMask = smoothstep(pupilR * 0.58, pupilR * 1.12, r);
-      float haloRing = exp(-pow((r - pupilR * 1.55) / max(0.05, 0.115 + bassMod * 0.055), 2.0));
+      float haloRing = exp(-sq((r - pupilR * 1.55) / max(0.05, 0.115 + bassMod * 0.055)));
       float webEnv = u_concentricEnable ? smoothstep(pupilR * 0.72, pupilR * 2.05, r) * smoothstep(3.25, 0.70, r) : smoothstep(3.25, 0.70, r);
 
       vec3 col = vec3(0.0);
@@ -1059,7 +1068,7 @@
       col += webTint * (webLine1 * 0.98 + webLine2 * 0.54) * webEnv * plumeMask * (0.68 + trebMod * 0.65);
       col += mix(u_dotColor, u_dotColor2, 0.65) * (1.0 - webHollow1) * 0.24 * webEnv * plumeMask * (0.45 + bassMod * 0.55);
       col += u_dotColor3 * pow(max(0.0, webLine1 * (0.55 + 0.45 * webLine2)), 1.55) * webEnv * (0.62 + trebMod * 0.95) * plumeMask;
-      col += mix(u_dotColor, u_dotColor3, 0.55) * exp(-pow((r - pupilR * 1.04) / (0.016 + bassMod * 0.008), 2.0)) * (0.75 + bassMod * 0.95);
+      col += mix(u_dotColor, u_dotColor3, 0.55) * exp(-sq((r - pupilR * 1.04) / (0.016 + bassMod * 0.008))) * (0.75 + bassMod * 0.95);
       col *= pupilMask;
 
       float vig = smoothstep(3.40, 0.62, length(uv));
@@ -1079,8 +1088,8 @@
 
     vec3 renderStyle3(vec2 uv) {
       float aDrive = clamp(u_audio, 0.0, 1.0);
-      float react = clamp(u_neonReact, 0.2, 2.5), warpAmt = clamp(u_neonWarp, 0.4, 3.0), speed = clamp(u_neonSpeed, 0.1, 2.5);
-      float t = (u_waveP * 0.38 + u_spinP * 0.18) * speed;
+      float react = clamp(u_neonReact, 0.2, 2.5), warpAmt = clamp(u_neonWarp, 0.4, 3.0);
+      float t = u_t;
       vec2 p = uv * clamp(u_neonScale, 0.8, 4.0);
       if (u_rippleStrength > 0.001) {
         float rScale = clamp(u_neonTouchRadius, 0.08, 1.0);
@@ -1091,7 +1100,7 @@
         float waveRip = sin(distRip * freqRip - u_rippleTime * 9.0) * exp(-distRip * falloffRip);
         p += normalize(dRip + vec2(1e-5)) * waveRip * u_rippleStrength * (0.35 * mix(0.45, 1.0, rScale));
       }
-      float ang = 0.20 * sin(t * 0.32) + u_spinP * 0.16 * speed;
+      float ang = 0.20 * sin(t * 0.32) + u_rot;
       p = mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * p;
       float h = neonHeight(p, t, react, warpAmt);
       float hx = neonHeight(p + vec2(0.02, 0.0), t, react, warpAmt);
@@ -1110,7 +1119,7 @@
       float c = cos(a), s = sin(a);
       return vec2(c * p.x - s * p.y, s * p.x + c * p.y);
     }
-    vec4 kdLayerFractal(vec2 p, float t, float n, float density, float twist, float lineScale, float spacing, float bass, float mid, float treb, float layerId) {
+    vec4 kdLayerFractal(vec2 p, float t, float tRot, float n, float density, float twist, float lineScale, float spacing, float bass, float mid, float treb, float layerId) {
       float r0 = length(p);
       float a0 = atan(p.y, p.x);
 
@@ -1146,7 +1155,7 @@
 
         z = abs(z);
         if (z.x < z.y) z = z.yx;
-        z = kdRot2(z, foldAngle + fi * 0.18 + t * (0.045 + 0.015 * fi) * u_kdRot);
+        z = kdRot2(z, foldAngle + fi * 0.18 + tRot * (0.045 + 0.015 * fi));
         z = z * (1.42 + 0.06 * sin(t * 0.3 + fi)) - vec2(shiftX, shiftY);
 
         float dLineX = abs(z.x);
@@ -1207,26 +1216,37 @@
       if (p < 0.666) return mix(u_kdCol2, u_kdCol3, (p - 0.333) / 0.333);
       return mix(u_kdCol3, u_kdCol1, (p - 0.666) / 0.334);
     }
-    vec3 kdSamplePhotoreal(vec2 p, float t, float n, float density, float twist, float lineScale, float bass, float mid, float treb, float hueShift) {
+    vec3 kdShade(float phase, float laser, float laserP, float ribsP, float haze, float bass, float treb) {
+      vec3 baseCol   = kdVideoSpectrum(phase);
+      vec3 laserCol  = kdVideoSpectrum(phase + 0.28 + treb * 0.12);
+      vec3 hazeCol   = kdVideoSpectrum(phase - 0.35) * 0.28;
+
+      vec3 col = hazeCol * haze * 0.14 * smoothstep(0.20, 0.90, haze);
+      col += baseCol * ribsP * (0.68 + bass * 0.38);
+      col += mix(laserCol, vec3(1.0, 0.97, 0.94), 0.32) * laserP * (1.05 + treb * 0.55);
+      return col;
+    }
+    // Geometria calculada uma vez; so a matiz muda por canal. O deslocamento da franja RGB fica em PASS_LENS.
+    vec3 kdSamplePhotoreal(vec2 p, float t, float n, float density, float twist, float lineScale, float bass, float mid, float treb) {
       float r = length(p);
 
-      vec4 fFront = kdLayerFractal(p, t, n, density, twist, lineScale, u_kdSpacing, bass, mid, treb, 0.0);
-      vec2 pBack = kdRot2(p * (1.85 - bass * 0.22), 0.32 - t * 0.085 * u_kdRot);
-      vec4 fBack  = kdLayerFractal(pBack, t * 0.72 + 2.4, n, max(2.0, density - 1.5), -twist * 0.7, lineScale * 0.85, u_kdSpacing, bass, mid, treb, 1.0);
+      vec4 fFront = kdLayerFractal(p, t, u_flow, n, density, twist, lineScale, u_kdSpacing, bass, mid, treb, 0.0);
+      vec2 pBack = kdRot2(p * (1.85 - bass * 0.22), 0.32 - u_flow * 0.085);
+      vec4 fBack  = kdLayerFractal(pBack, t * 0.72 + 2.4, u_flow * 0.72 + 2.4 * u_kdRot, n, max(2.0, density - 1.5), -twist * 0.7, lineScale * 0.85, u_kdSpacing, bass, mid, treb, 1.0);
 
       float laser = fFront.x + fBack.x * 0.48;
       float ribs  = fFront.y + fBack.y * 0.52;
       float haze  = fFront.z * 0.68 + fBack.z * 0.32;
       float voidM = min(fFront.w, mix(1.0, fBack.w, 0.62));
 
-      float colorPhase = log(max(r, 0.025)) * 0.22 - t * 0.14 + ribs * 0.32 + haze * 0.24 + mid * 0.18 + hueShift;
-      vec3 baseCol   = kdVideoSpectrum(colorPhase);
-      vec3 laserCol  = kdVideoSpectrum(colorPhase + 0.28 + treb * 0.12);
-      vec3 hazeCol   = kdVideoSpectrum(colorPhase - 0.35) * 0.28;
+      float colorPhase = log(max(r, 0.025)) * 0.22 - t * 0.14 + ribs * 0.32 + haze * 0.24 + mid * 0.18;
+      float ribsP = pow(ribs, 1.35), laserP = pow(laser, 1.55);
 
-      vec3 col = hazeCol * haze * 0.14 * smoothstep(0.20, 0.90, haze);
-      col += baseCol * pow(ribs, 1.35) * (0.68 + bass * 0.38);
-      col += mix(laserCol, vec3(1.0, 0.97, 0.94), 0.32) * pow(laser, 1.55) * (1.05 + treb * 0.55);
+      vec3 col = vec3(
+        kdShade(colorPhase + 0.032, laser, laserP, ribsP, haze, bass, treb).r,
+        kdShade(colorPhase,         laser, laserP, ribsP, haze, bass, treb).g,
+        kdShade(colorPhase - 0.032, laser, laserP, ribsP, haze, bass, treb).b
+      );
 
       float sparkle = pow(max(0.0, vnoise(p * 34.0 + vec2(t * 2.2, -t * 1.9))), 14.0) * smoothstep(0.25, 0.95, laser);
       col += vec3(1.0, 0.95, 0.85) * sparkle * (0.85 + treb * 2.1);
@@ -1245,22 +1265,15 @@
       float zoomScale = max(u_kdZoom, 0.22) * (0.94 - bass * 0.16);
       vec2 p = uv * 1.48 * zoomScale;
 
-      float speedNorm = max(0.18, u_kdSpeed * 2.0);
-      float rot = (u_waveP * 0.055 + u_spinP * 0.085 * (0.35 + mid)) * speedNorm * max(0.25, u_kdRot);
-      p = kdRot2(p, rot);
+      p = kdRot2(p, u_rot);
 
-      float t = (u_waveP * 0.36 + u_spinP * 0.16) * speedNorm;
+      float t = u_t;
       float n = max(3.0, floor(u_kdSymmetry + 0.5));
       float r = length(p);
 
-      float caAmt = (0.0012 + treb * 0.0022) * smoothstep(0.10, 1.25, r);
-      vec2 dir = (r > 1e-4) ? (p / r) : vec2(0.0);
+      if (r >= 2.10) return vec3(0.0); // a vinheta ja zera tudo daqui para fora
 
-      vec3 colR = kdSamplePhotoreal(p + dir * caAmt, t, n, u_kdDensity, u_kdTwist, u_kdDotSize, bass, mid, treb, 0.032);
-      vec3 colG = kdSamplePhotoreal(p,               t, n, u_kdDensity, u_kdTwist, u_kdDotSize, bass, mid, treb, 0.000);
-      vec3 colB = kdSamplePhotoreal(p - dir * caAmt, t, n, u_kdDensity, u_kdTwist, u_kdDotSize, bass, mid, treb, -0.032);
-
-      vec3 col = vec3(colR.r, colG.g, colB.b);
+      vec3 col = kdSamplePhotoreal(p, t, n, u_kdDensity, u_kdTwist, u_kdDotSize, bass, mid, treb);
 
       float coreLamp = exp(-r * (10.5 - bass * 2.0)) * (0.28 + bass * 0.40);
       col += kdVideoSpectrum(t * 0.14 + mid * 0.18) * coreLamp;
@@ -1273,9 +1286,9 @@
         float rayDist = abs(mod(ang + TAU + t * 0.12, raySeg) - raySeg * 0.5) * r;
         float thinRay = smoothstep(0.0045, 0.0008, rayDist);
 
-        float travel = fract(u_waveP * 0.55);
+        float travel = u_pulse;
         float segPos = r - travel * 1.35;
-        float dash = exp(-pow(segPos / 0.16, 2.0)) * smoothstep(0.04, 0.18, r) * smoothstep(1.45, 0.45, r);
+        float dash = exp(-sq(segPos / 0.16)) * smoothstep(0.04, 0.18, r) * smoothstep(1.45, 0.45, r);
         float rayPulse = thinRay * dash * mid * 0.58 * pulseAmt;
         col += kdVideoSpectrum(t * 0.18 + r * 0.35) * rayPulse;
       }
@@ -1286,6 +1299,43 @@
       return acesToneMap(col);
     }
 
+    float circleMask(float d) {
+      float rMax = clamp(u_circleRadius, 0.05, 0.495);
+      float f = clamp(u_circleFeather, 0.002, rMax * 0.45);
+      float outerEdge = rMax + f * 0.35;
+      if (d >= outerEdge) return 0.0;
+      return pow(1.0 - smoothstep(max(0.0, rMax - f), outerEdge, d), 1.35);
+    }
+    float fisheyeMaxR() { return u_circleEnable ? max(u_circleRadius, 0.15) : 0.72; }
+
+    #ifdef PASS_LENS
+    // Segunda etapa do KaleidoDot: franja RGB (aberracao cromatica) e mascara do circulo.
+    void main() {
+      float minRes = min(u_resolution.x, u_resolution.y);
+      vec2 centerPx = u_circleEnable ? (u_circleCenter * u_resolution) : (0.5 * u_resolution);
+      vec2 d = (gl_FragCoord.xy - centerPx) / minRes;
+      float len = length(d);
+      float mask = u_circleEnable ? circleMask(len) : 1.0;
+      if (mask <= 0.0) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
+
+      float lens = 1.0, dLens = 1.0;
+      if (u_fisheye > 0.001) {
+        float k = u_fisheye * 1.65;
+        float maxR = fisheyeMaxR();
+        float rn = len * len / (maxR * maxR);
+        float c = 1.0 + k * 0.42;
+        lens = (1.0 + k * rn) / c;
+        dLens = (1.0 + 3.0 * k * rn) / c;
+      }
+      float bass = softSat(u_bass * 1.55, 1.55);
+      float treb = softSat((u_treb + u_fuzz) * 1.65, 1.65);
+      float scale = 1.48 * max(u_kdZoom, 0.22) * (0.94 - bass * 0.16);
+      float ca = (0.0012 + treb * 0.0022) * smoothstep(0.10, 1.25, len * lens * scale) / (scale * dLens);
+      vec2 off = (len > 1e-5) ? (d / len * ca * minRes / u_resolution) : vec2(0.0);
+      vec3 col = vec3(texture2D(u_src, vUv + off).r, texture2D(u_src, vUv).g, texture2D(u_src, vUv - off).b);
+      gl_FragColor = vec4(col * mask, 1.0);
+    }
+    #else
     void main() {
       if (u_isGrid) {
         vec2 cell = vec2(16.0, 16.0*(u_resolution.y/u_resolution.x));
@@ -1298,34 +1348,40 @@
       vec2 centerPx = u_circleEnable ? (u_circleCenter * u_resolution) : (0.5 * u_resolution);
       vec2 uv = (gl_FragCoord.xy - centerPx) / minRes;
 
+      // Fora do circulo e preto: nao calcula o efeito ali.
+      float mask = 1.0;
+      if (u_circleEnable) {
+        #if STYLE == 4
+        // A mascara entra em PASS_LENS; aqui so sobra uma margem para o deslocamento RGB.
+        if (circleMask(max(0.0, length(uv) - 0.02)) <= 0.0) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
+        #else
+        mask = circleMask(length(uv));
+        if (mask <= 0.0) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
+        #endif
+      }
+
       if (u_fisheye > 0.001) {
         float k = u_fisheye * 1.65;
         float r2 = dot(uv, uv);
-        float maxR = u_circleEnable ? max(u_circleRadius, 0.15) : 0.72;
+        float maxR = fisheyeMaxR();
         float rn = r2 / (maxR * maxR);
         float factor = (1.0 + k * rn) / (1.0 + k * 0.42);
         uv *= factor;
       }
 
-      vec3 outCol;
-      if (u_style < 0.5) outCol = renderStyle1(uv);
-      else if (u_style < 1.5) outCol = renderStyle2(uv);
-      else if (u_style < 2.5) outCol = renderStyle3(uv);
-      else outCol = renderStyle4(uv);
+      #if STYLE == 1
+      vec3 outCol = renderStyle1(uv);
+      #elif STYLE == 2
+      vec3 outCol = renderStyle2(uv);
+      #elif STYLE == 3
+      vec3 outCol = renderStyle3(uv);
+      #else
+      vec3 outCol = renderStyle4(uv);
+      #endif
 
-      if (u_circleEnable) {
-        float dCircle = length((gl_FragCoord.xy - centerPx) / minRes);
-        float rMax = clamp(u_circleRadius, 0.05, 0.495);
-        float f = clamp(u_circleFeather, 0.002, rMax * 0.45);
-        float innerEdge = max(0.0, rMax - f);
-        float outerEdge = rMax + f * 0.35;
-        float mask = 1.0 - smoothstep(innerEdge, outerEdge, dCircle);
-        mask = pow(mask, 1.35);
-        if (dCircle >= outerEdge) mask = 0.0;
-        outCol *= mask;
-      }
-      gl_FragColor = vec4(outCol, 1.0);
+      gl_FragColor = vec4(outCol * mask, 1.0);
     }
+    #endif
   </script>
 
   <script id="fs-compose" type="x-shader/x-fragment">
@@ -1336,18 +1392,30 @@
     uniform float u_mixTrail;
     void main() {
       vec3 a = texture2D(u_curr, vUv).rgb;
-      vec3 b = texture2D(u_trail, vUv).rgb * u_mixTrail;
+      // O -0.002 (meio nivel de 8 bits) garante que o rastro chegue a zero em vez de travar numa nevoa.
+      vec3 b = max(vec3(0.0), texture2D(u_trail, vUv).rgb * u_mixTrail - vec3(0.002));
       gl_FragColor = vec4(max(a, b), 1.0);
     }
   </script>
 
   <script type="module">
+    // O espectro (0 a 1) e logaritmico, como o ouvido: cada oitava ocupa o mesmo espaco.
+    const SPEC_BINS = 128, SPEC_MIN_HZ = 30, SPEC_MAX_HZ = 16000;
+    const specToHz = (x) => SPEC_MIN_HZ * Math.pow(SPEC_MAX_HZ / SPEC_MIN_HZ, x);
+    const hzToSpec = (hz) => Math.log(hz / SPEC_MIN_HZ) / Math.log(SPEC_MAX_HZ / SPEC_MIN_HZ);
+    const BASS_END = Math.round(hzToSpec(250) * SPEC_BINS);   // graves: 30 a 250 Hz
+    const MID_END = Math.round(hzToSpec(4000) * SPEC_BINS);   // medios: 250 a 4000 Hz; agudos: dali ate 16 kHz
+    // Mantem o nivel medio de cada faixa igual ao das versoes anteriores (medido com musica sintetica).
+    const LEVEL_TRIM = { rms: 0.617, bass: 0.783, mid: 0.66, treble: 1.134 };
+    // Realce da batida: quanto cada faixa se destaca da propria media recente. Som continuo nao muda.
+    const PUNCH = 2.0;
+
     const INST_PRESETS = {
-      default: { label: 'Padrao',   start: 0.00, end: 1.00, bass: 1.90, mid: 1.40, treb: 1.90 },
-      vocal:   { label: 'Vocal',    start: 0.18, end: 0.58, bass: 0.35, mid: 1.55, treb: 1.15 },
-      drums:   { label: 'Bateria',  start: 0.00, end: 0.22, bass: 1.65, mid: 0.70, treb: 1.35 },
-      guitar:  { label: 'Guitarra', start: 0.14, end: 0.52, bass: 0.55, mid: 1.60, treb: 1.10 },
-      bass:    { label: 'Baixo',    start: 0.02, end: 0.20, bass: 1.75, mid: 0.55, treb: 0.25 }
+      default: { label: 'Padrão',   start: 0.00,            end: 1.00,            bass: 1.90, mid: 1.40, treb: 1.90 },
+      vocal:   { label: 'Vocal',    start: hzToSpec(150),   end: hzToSpec(5000),  bass: 0.35, mid: 1.55, treb: 1.15 },
+      drums:   { label: 'Bateria',  start: hzToSpec(40),    end: hzToSpec(400),   bass: 1.65, mid: 0.70, treb: 1.35 },
+      guitar:  { label: 'Guitarra', start: hzToSpec(90),    end: hzToSpec(4000),  bass: 0.55, mid: 1.60, treb: 1.10 },
+      bass:    { label: 'Baixo',    start: hzToSpec(35),    end: hzToSpec(300),   bass: 1.75, mid: 0.55, treb: 0.25 }
     };
 
     const KD_PALETTES = {
@@ -1377,12 +1445,14 @@
       diagBanner.textContent = msg;
       diagBanner.style.display = 'block';
     };
+    const hideDiag = () => { if (diagBanner) diagBanner.style.display = 'none'; };
 
     class AudioEngine {
       constructor() {
-        this.ctx = null; this.analyser = null; this.gainNode = null; this.stream = null; this.source = null;
-        this.sourceMode = 'system';
-        this.freqData = new Uint8Array(128); this.timeData = new Uint8Array(128); this.timeData.fill(128);
+        this.ctx = null; this.analyser = null; this.specAnalyser = null; this.gainNode = null; this.stream = null; this.source = null;
+        this.sourceMode = 'system'; this.activeSource = null; this.onEnded = null;
+        this.fftData = null; this.specMap = null;
+        this.freqData = new Uint8Array(SPEC_BINS); this.timeData = new Uint8Array(128); this.timeData.fill(128);
         this.isReady = false; this.isMuted = true;
         this.smoothing = 0.20; this.antiFlicker = 0.45;
         this.sens = 0.8; this.gain = 1.5; this.gate = 0.09; this.bassAtt = 0.75;
@@ -1390,45 +1460,86 @@
         this.bandBass = 1.90; this.bandMid = 1.40; this.bandTreb = 1.90;
         this.envelope = 0.0; this.fuzzDrive = 0.0;
         this.energy = { bass: 0, mid: 0, treble: 0, total: 0 };
-        this.wavePhase = 0.0; this.spinPhase = 0.0;
+        this.recent = { rms: 0, bass: 0, mid: 0 }; // media de cada faixa no ultimo segundo
+        this.waveStep = 0.0; this.spinStep = 0.0; // quanto a animacao anda neste quadro
       }
-      async init(mode = null) {
-        if (mode) this.sourceMode = mode;
+      static get canCaptureSystem() { return Boolean(navigator.mediaDevices?.getDisplayMedia); }
+      async captureSystem() {
+        const display = await navigator.mediaDevices.getDisplayMedia({
+          video: true, systemAudio: 'include',
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+        });
+        const audioTracks = display.getAudioTracks();
+        if (!audioTracks.length) {
+          display.getTracks().forEach(t => t.stop());
+          throw new Error('Nenhum áudio foi compartilhado. Ative de novo e marque a opção de compartilhar o áudio.');
+        }
+        display.getVideoTracks().forEach(vt => vt.stop());
+        return new MediaStream(audioTracks);
+      }
+      captureMic() {
+        // Sem os filtros de chamada de voz, que cortam a musica e nivelam o volume
+        return navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: false
+        });
+      }
+      async init(mode = this.sourceMode) {
+        if (!navigator.mediaDevices) throw new Error('Este navegador só libera áudio em páginas https ou em arquivo local.');
         if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
         if (this.ctx.state === 'suspended') await this.ctx.resume();
+        // Captura primeiro: se for cancelada, a fonte que ja estava ligada continua
+        const stream = mode === 'system' ? await this.captureSystem() : await this.captureMic();
         this.disconnect();
-        if (this.sourceMode === 'system') {
-          const displayStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-          const audioTracks = displayStream.getAudioTracks();
-          if (!audioTracks.length) { displayStream.getTracks().forEach(t => t.stop()); throw new Error("Marque 'Compartilhar audio'."); }
-          displayStream.getVideoTracks().forEach(vt => vt.stop());
-          this.stream = new MediaStream(audioTracks);
-          audioTracks[0].onended = () => this.disconnect();
-          this.source = this.ctx.createMediaStreamSource(this.stream);
-        } else {
-          this.stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-          this.source = this.ctx.createMediaStreamSource(this.stream);
-        }
-        if (!this.gainNode) {
-          this.gainNode = this.ctx.createGain();
-          this.analyser = this.ctx.createAnalyser();
-          this.analyser.fftSize = 256;
-          this.analyser.smoothingTimeConstant = this.getWebAudioSmoothing();
-          this.gainNode.connect(this.analyser);
-        }
-        this.gainNode.gain.value = this.gain;
+        this.sourceMode = this.activeSource = mode;
+        this.stream = stream;
+        // Compartilhamento encerrado pelo navegador ou microfone desconectado
+        stream.getAudioTracks()[0].onended = () => { this.disconnect(); this.onEnded?.(); };
+        if (!this.gainNode) this.buildGraph();
+        this.source = this.ctx.createMediaStreamSource(stream);
         this.source.connect(this.gainNode);
-        this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
-        this.timeData = new Uint8Array(this.analyser.frequencyBinCount);
         this.isReady = true; this.isMuted = false;
       }
+      buildGraph() {
+        this.gainNode = this.ctx.createGain();
+        this.gainNode.gain.value = this.gain;
+        this.analyser = this.ctx.createAnalyser();      // forma de onda do Osciloscope
+        this.analyser.fftSize = 256;
+        this.specAnalyser = this.ctx.createAnalyser();  // espectro: 2048 pontos separam os graves
+        this.specAnalyser.fftSize = 2048;
+        this.gainNode.connect(this.analyser);
+        this.gainNode.connect(this.specAnalyser);
+        this.fftData = new Uint8Array(this.specAnalyser.frequencyBinCount);
+        const hzPerBin = this.ctx.sampleRate / this.specAnalyser.fftSize, last = this.fftData.length - 1;
+        this.specMap = Array.from({ length: SPEC_BINS }, (_, i) => {
+          const lo = specToHz(i / SPEC_BINS) / hzPerBin, hi = specToHz((i + 1) / SPEC_BINS) / hzPerBin;
+          return { lo: Math.min(last, Math.ceil(lo)), hi: Math.min(last, Math.floor(hi)), mid: Math.min(last - 1, (lo + hi) * 0.5) };
+        });
+      }
+      readSpectrum(dt) {
+        // Ajustado pelo tempo do quadro: 60 ou 144 Hz dao a mesma suavizacao
+        const base = 0.45 + this.getSmoothNorm() * 0.45;
+        this.specAnalyser.smoothingTimeConstant = Math.pow(base, Math.max(0.2, Math.min(3, dt * 60)));
+        this.specAnalyser.getByteFrequencyData(this.fftData);
+        const fft = this.fftData;
+        for (let i = 0; i < SPEC_BINS; i++) {
+          const m = this.specMap[i];
+          if (m.hi > m.lo) {
+            let sum = 0;
+            for (let k = m.lo; k <= m.hi; k++) sum += fft[k];
+            this.freqData[i] = sum / (m.hi - m.lo + 1);
+          } else {
+            const k = Math.floor(m.mid), t = m.mid - k;
+            this.freqData[i] = fft[k] * (1 - t) + fft[k + 1] * t;
+          }
+        }
+      }
       setGain(v) { this.gain = v; if (this.gainNode) this.gainNode.gain.value = v; }
-      setSmoothing(v) { this.smoothing = v; if (this.analyser) this.analyser.smoothingTimeConstant = this.getWebAudioSmoothing(); }
+      setSmoothing(v) { this.smoothing = v; }
       getSmoothNorm() { return Math.max(0, Math.min(1, Number(this.smoothing))); }
-      getWebAudioSmoothing() { return Math.min(0.995, 0.72 + this.getSmoothNorm() * 0.27); }
       disconnect() {
         if (this.stream) { this.stream.getTracks().forEach(t => { t.onended = null; t.stop(); }); this.stream = null; }
         if (this.source) { try { this.source.disconnect(); } catch (e) {} this.source = null; }
+        this.activeSource = null;
         this.isReady = false; this.isMuted = true; this.zeroAll();
       }
       zeroAll() { this.envelope = 0; this.fuzzDrive = 0; this.energy.total = this.energy.bass = this.energy.mid = this.energy.treble = 0; }
@@ -1441,57 +1552,92 @@
         return base;
       }
 
+      punch(key, v, dt) {
+        const avg = this.recent[key] || v;
+        this.recent[key] = avg + (v - avg) * (1 - Math.exp(-dt / 0.8));
+        if (avg < 0.001) return v;
+        return v * Math.max(0.4, Math.min(1.6, 1 + PUNCH * (v / avg - 1)));
+      }
+
       update(dt, activeStyle = 4) {
         const safeDt = Math.min(dt, 0.05);
-        this.wavePhase += safeDt * 0.9;
-        this.spinPhase += safeDt * 0.35;
-        if (!this.isReady || this.isMuted || !this.analyser) { this.zeroAll(); return; }
-        this.analyser.getByteFrequencyData(this.freqData);
-        const len = this.freqData.length;
-        const bEnd = Math.floor(len * 0.12), mEnd = Math.floor(len * 0.45);
+        this.waveStep = safeDt * 0.9;
+        this.spinStep = safeDt * 0.35;
+        if (!this.isReady || this.isMuted || !this.specAnalyser) { this.zeroAll(); return; }
+        this.readSpectrum(safeDt);
+        const len = SPEC_BINS;
         const iStart = Math.max(0, Math.min(len - 1, Math.floor(this.specStart * len)));
         const iEnd = Math.max(iStart + 1, Math.min(len, Math.ceil(this.specEnd * len)));
-        let sB = 0, sM = 0, sT = 0, sWin = 0, nWin = 0;
-        const sNorm = this.getSmoothNorm();
-        const af = this.getEffectiveAntiFlicker(activeStyle);
+        let sB = 0, sM = 0, sT = 0, sWin = 0;
         for (let i = 0; i < len; i++) {
           const v = this.freqData[i] / 255;
-          if (i < bEnd) sB += v; else if (i < mEnd) sM += v; else sT += v;
-          if (i >= iStart && i < iEnd) { sWin += v * v; nWin++; }
+          if (i < BASS_END) sB += v; else if (i < MID_END) sM += v; else sT += v;
+          if (i >= iStart && i < iEnd) sWin += v * v;
         }
-        const rms = Math.sqrt(sWin / Math.max(1, nWin));
+        sB = this.punch('bass', sB * LEVEL_TRIM.bass / BASS_END, safeDt);
+        sM = this.punch('mid', sM * LEVEL_TRIM.mid / (MID_END - BASS_END), safeDt);
+        sT *= LEVEL_TRIM.treble / (len - MID_END);
+        const rms = this.punch('rms', Math.sqrt(sWin / (iEnd - iStart)) * LEVEL_TRIM.rms, safeDt);
         const tgt = rms > this.gate ? Math.min(1, ((rms - this.gate) / Math.max(0.001, 1 - this.gate)) * this.sens) : 0;
 
-        const oscFactor = activeStyle === 2 ? 0.42 : 1.0;
-        const attackRate = 1 - Math.exp(-(14 * Math.pow(0.08, sNorm) * (activeStyle === 2 ? Math.max(0.35, 1.0 - af * 0.42) : 1.0)) * safeDt);
-        const decayRate = 1 - Math.exp(-(mix(9.5, 2.2, Math.min(1.0, af)) * oscFactor * Math.pow(0.12, sNorm)) * safeDt);
-        function mix(a, b, t) { return a + (b - a) * t; }
-        const rate = tgt > this.envelope ? attackRate : decayRate;
-        this.envelope += (tgt - this.envelope) * rate;
-        if (this.envelope < 0.003) { this.zeroAll(); return; }
+        const sNorm = this.getSmoothNorm();
+        const af = Math.min(1.0, this.getEffectiveAntiFlicker(activeStyle));
+        const osc = activeStyle === 2;
+        const mix = (a, b, t) => a + (b - a) * t;
+        const alpha = (rate) => 1 - Math.exp(-rate * safeDt);
+        // Sobe rapido para acompanhar a batida; a descida mantem a suavidade de sempre
+        const slowDown = Math.pow(0.12, sNorm);
+        const envRate = tgt > this.envelope
+          ? 45 * slowDown * (osc ? Math.max(0.35, 1.0 - af * 0.42) : 1.0)
+          : mix(9.5, 2.2, af) * slowDown * (osc ? 0.42 : 1.0);
+        this.envelope += (tgt - this.envelope) * alpha(envRate);
+        if (tgt === 0 && this.envelope < 0.003) { this.zeroAll(); return; }
 
-        const bandAlpha = 1 - Math.exp(-(mix(24.0, 7.5, Math.min(1.0, af)) * (activeStyle === 2 ? 0.45 : 1.0) * Math.pow(0.14, sNorm)) * safeDt);
-        this.energy.total += (this.envelope - this.energy.total) * bandAlpha;
-        this.energy.bass += (Math.min(1.8, (sB / Math.max(1, bEnd)) * this.envelope * this.bassAtt * this.bandBass) - this.energy.bass) * bandAlpha;
-        this.energy.mid  += (Math.min(1.8, (sM / Math.max(1, mEnd - bEnd)) * this.envelope * this.bandMid) - this.energy.mid) * bandAlpha;
-        this.energy.treble += (Math.min(1.8, (sT / Math.max(1, len - mEnd)) * this.envelope * this.bandTreb) - this.energy.treble) * bandAlpha;
-        this.fuzzDrive += (Math.min(1.2, Math.min(this.energy.mid, this.energy.treble * 1.2) * 1.8 * this.energy.total) - this.fuzzDrive) * bandAlpha;
+        const riseAlpha = alpha(mix(70, 30, af) * slowDown * (osc ? 0.45 : 1.0));
+        const fallAlpha = alpha(mix(24.0, 7.5, af) * Math.pow(0.14, sNorm) * (osc ? 0.45 : 1.0));
+        const follow = (current, target) => current + (target - current) * (target > current ? riseAlpha : fallAlpha);
+        const e = this.energy;
+        e.total = follow(e.total, this.envelope);
+        e.bass = follow(e.bass, Math.min(1.8, sB * this.envelope * this.bassAtt * this.bandBass));
+        e.mid = follow(e.mid, Math.min(1.8, sM * this.envelope * this.bandMid));
+        e.treble = follow(e.treble, Math.min(1.8, sT * this.envelope * this.bandTreb));
+        this.fuzzDrive = follow(this.fuzzDrive, Math.min(1.2, Math.min(e.mid, e.treble * 1.2) * 1.8 * e.total));
         const speedScale = 1.15 - sNorm * 0.72;
-        this.wavePhase += (1.2 + this.energy.bass * 3.0 + this.fuzzDrive * 2.2) * safeDt * speedScale;
-        this.spinPhase += (Math.min(1.6, this.energy.mid * 1.3 + this.fuzzDrive * 1.2) + 0.12) * safeDt * speedScale;
+        this.waveStep += (1.2 + e.bass * 3.0 + this.fuzzDrive * 2.2) * safeDt * speedScale;
+        this.spinStep += (Math.min(1.6, e.mid * 1.3 + this.fuzzDrive * 1.2) + 0.12) * safeDt * speedScale;
       }
     }
 
-    function compileProgram(gl, vsSrc, fsSrc, label = 'prog') {
+    // Dispara a compilacao sem consultar o resultado, para nao travar a pagina.
+    function startProgram(gl, vsSrc, fsSrc, label = 'prog') {
       const p = gl.createProgram(), v = gl.createShader(gl.VERTEX_SHADER), f = gl.createShader(gl.FRAGMENT_SHADER);
       gl.shaderSource(v, vsSrc); gl.compileShader(v);
-      if (!gl.getShaderParameter(v, gl.COMPILE_STATUS)) showDiag(`VS ${label}: ${gl.getShaderInfoLog(v)}`);
       gl.shaderSource(f, fsSrc); gl.compileShader(f);
-      if (!gl.getShaderParameter(f, gl.COMPILE_STATUS)) showDiag(`FS ${label}: ${gl.getShaderInfoLog(f)}`);
       gl.attachShader(p, v); gl.attachShader(p, f);
       gl.bindAttribLocation(p, 0, 'position'); gl.linkProgram(p);
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) showDiag(`LINK ${label}: ${gl.getProgramInfoLog(p)}`);
-      return p;
+      const locs = {};
+      const u = (n) => {
+        if (!(n in locs)) locs[n] = gl.getUniformLocation(p, n);
+        return locs[n];
+      };
+      return { p, v, f, label, u, ready: false, failed: false };
+    }
+
+    // true quando o programa pode ser usado. So bloqueia se o navegador nao tiver compilacao paralela.
+    function programReady(gl, entry, parallelExt) {
+      if (entry.ready) return true;
+      if (entry.failed || gl.isContextLost()) return false;
+      if (parallelExt && !gl.getProgramParameter(entry.p, parallelExt.COMPLETION_STATUS_KHR)) return false;
+      if (!gl.getProgramParameter(entry.p, gl.LINK_STATUS)) {
+        if (gl.isContextLost()) return false;
+        entry.failed = true;
+        const log = gl.getShaderInfoLog(entry.v) || gl.getShaderInfoLog(entry.f) || gl.getProgramInfoLog(entry.p);
+        showDiag(`SHADER ${entry.label}: ${log}`);
+        return false;
+      }
+      gl.deleteShader(entry.v); gl.deleteShader(entry.f);
+      entry.ready = true;
+      return true;
     }
 
     function createTarget(gl, w, h) {
@@ -1554,32 +1700,50 @@
       const gl = cvs.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' })
             || cvs.getContext('experimental-webgl', { antialias: false, alpha: false });
       if (!gl) {
-        showDiag('WebGL indisponivel neste navegador.');
+        showDiag('WebGL indisponível neste navegador.');
         return;
       }
 
       const vsSrc = document.getElementById('vs-main').text;
-      const prog = compileProgram(gl, vsSrc, document.getElementById('fs-draw').text, 'draw');
-      const progFade = compileProgram(gl, vsSrc, document.getElementById('fs-fade').text, 'fade');
-      const progCompose = compileProgram(gl, vsSrc, document.getElementById('fs-compose').text, 'compose');
-
-      const drawUniforms = {};
-      const u = (n) => {
-        if (!(n in drawUniforms)) drawUniforms[n] = gl.getUniformLocation(prog, n);
-        return drawUniforms[n];
+      const fsDrawSrc = document.getElementById('fs-draw').text;
+      const fsForStyle = (style, extra = '') => `#define STYLE ${style}\n${extra}${fsDrawSrc}`;
+      const programSources = {
+        style1: () => fsForStyle(1),
+        style2: () => fsForStyle(2),
+        style3: () => fsForStyle(3),
+        style4: () => fsForStyle(4),
+        lens: () => fsForStyle(4, '#define PASS_LENS\n'),
+        compose: () => document.getElementById('fs-compose').text,
+        fade: () => document.getElementById('fs-fade').text
       };
-      const uFadePrev = gl.getUniformLocation(progFade, 'u_prev');
-      const uFadeDecay = gl.getUniformLocation(progFade, 'u_decay');
-      const uCompCurr = gl.getUniformLocation(progCompose, 'u_curr');
-      const uCompTrail = gl.getUniformLocation(progCompose, 'u_trail');
-      const uCompMix = gl.getUniformLocation(progCompose, 'u_mixTrail');
+      const programsByStyle = {
+        1: ['style1'],
+        2: ['style2', 'compose', 'fade'],
+        3: ['style3'],
+        4: ['style4', 'lens']
+      };
+      const warmupOrder = [4, 1, 2, 3].flatMap(k => programsByStyle[k]);
+      let programs = {};
+      let parallelExt = null;
+      let audioTex = null;
 
-      const vbo = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      const requestProgram = (key) => {
+        if (!programs[key]) programs[key] = startProgram(gl, vsSrc, programSources[key](), key);
+        return programs[key];
+      };
+      const styleProgramsReady = (style) => {
+        const entries = programsByStyle[style].map(requestProgram);
+        return entries.every(e => programReady(gl, e, parallelExt));
+      };
+      // Com o modo atual pronto, compila os outros um a um para a troca de modo ser imediata.
+      const warmupNextProgram = () => {
+        for (const key of warmupOrder) {
+          const entry = programs[key];
+          if (!entry) { requestProgram(key); return; }
+          if (!entry.failed && !programReady(gl, entry, parallelExt)) return;
+        }
+      };
 
-      const audioTex = gl.createTexture();
       const audioTexBytes = new Uint8Array(128 * 4);
       const smoothTimeWave = new Float32Array(128);
       smoothTimeWave.fill(128);
@@ -1588,15 +1752,40 @@
         audioTexBytes[i * 4 + 1] = waveVal;
         audioTexBytes[i * 4 + 3] = 255;
       }
-      gl.activeTexture(gl.TEXTURE2);
-      gl.bindTexture(gl.TEXTURE_2D, audioTex);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 128, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, audioTexBytes);
 
-      let rtCurr = null, rtTrailA = null, rtTrailB = null;
+      const targets = { curr: null, trailA: null, trailB: null };
+
+      // Cria (ou recria, se o contexto WebGL for restaurado) tudo que vive na placa de video.
+      const initGL = () => {
+        programs = {};
+        targets.curr = targets.trailA = targets.trailB = null;
+        parallelExt = gl.getExtension('KHR_parallel_shader_compile');
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+        audioTex = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE2);
+        gl.bindTexture(gl.TEXTURE_2D, audioTex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 128, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, audioTexBytes);
+      };
+      initGL();
+
+      let contextLost = false;
+      cvs.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault(); // sem isto o navegador nunca devolve o contexto
+        contextLost = true;
+        showDiag('A placa de vídeo reiniciou. Recuperando a imagem...');
+      });
+      cvs.addEventListener('webglcontextrestored', () => {
+        contextLost = false;
+        hideDiag();
+        initGL();
+      });
 
       const state = {
         style: 4,
@@ -1639,8 +1828,8 @@
         { x: 0.03, y: 0.97 }
       ];
 
+      // A origem do audio (microfone/sistema) vale para todos os modos, por isso nao entra no perfil.
       const makeAudioProfile = (overrides = {}) => Object.assign({
-        sourceMode: 'system',
         sens: 0.8,
         gain: 1.5,
         gate: 0.09,
@@ -1787,6 +1976,14 @@
         }
       };
 
+      // O shader limita a suavizacao a 45% do raio; o slider acompanha para nao ter trecho sem efeito.
+      const featherMax = () => Math.ceil(Math.min(0.495, state.circleRadius) * 0.45 / 0.005) * 0.005;
+      const featherPct = () => Math.round(Math.min(1, state.circleFeather / featherMax()) * 100) + '%';
+      const syncFeatherUI = () => {
+        for (const el of getByIdAllRoots('p-circle-feather')) { el.max = featherMax().toFixed(3); el.value = state.circleFeather.toFixed(3); }
+        for (const el of getByIdAllRoots('v-circle-feather')) el.textContent = featherPct();
+      };
+
       const syncCircleUIEverywhere = () => {
         for (const r of getActiveRoots()) {
           const circleCtrls = r.getElementById('circle-proj-controls');
@@ -1794,21 +1991,18 @@
           if (circleCtrls) circleCtrls.style.display = state.circleEnable ? 'flex' : 'none';
           if (btnCircleTop) {
             btnCircleTop.classList.toggle('active', state.circleEnable);
-            btnCircleTop.textContent = state.circleEnable ? 'MODO CIRCULO (C): ON' : 'MODO CIRCULO (C): OFF';
+            btnCircleTop.textContent = state.circleEnable ? 'MODO CÍRCULO (C): ON' : 'MODO CÍRCULO (C): OFF';
           }
           const elR = r.getElementById('p-circle-radius');
           const elRV = r.getElementById('v-circle-radius');
           if (elR) elR.value = state.circleRadius.toFixed(2);
           if (elRV) elRV.textContent = Math.round(state.circleRadius * 100) + '%';
-          const elF = r.getElementById('p-circle-feather');
-          const elFV = r.getElementById('v-circle-feather');
-          if (elF) elF.value = state.circleFeather.toFixed(3);
-          if (elFV) elFV.textContent = Math.round((state.circleFeather / 0.40) * 100) + '%';
           const elFi = r.getElementById('p-fisheye');
           const elFiV = r.getElementById('v-fisheye');
           if (elFi) elFi.value = String(Math.round(state.fisheye * 100));
           if (elFiV) elFiV.textContent = Math.round(state.fisheye * 100) + '%';
         }
+        syncFeatherUI();
       };
 
       const setValAll = (id, v) => {
@@ -1834,7 +2028,6 @@
         if (!prof) return;
         const activePreset = drawer.querySelector('#audio-instrument-presets .preset-chip.active')?.dataset.inst || 'manual';
         prof.audio = {
-          sourceMode: audio.sourceMode,
           sens: audio.sens, gain: audio.gain, gate: audio.gate,
           smoothing: audio.smoothing, antiFlicker: audio.antiFlicker, bassAtt: audio.bassAtt,
           specStart: audio.specStart, specEnd: audio.specEnd,
@@ -1887,13 +2080,11 @@
         const prof = perModeProfiles[styleKey];
         if (!prof) return;
         const a = prof.audio;
-        audio.sourceMode = a.sourceMode;
         audio.sens = a.sens; audio.setGain(a.gain); audio.gate = a.gate;
         audio.setSmoothing(a.smoothing); audio.antiFlicker = a.antiFlicker; audio.bassAtt = a.bassAtt;
         audio.specStart = a.specStart; audio.specEnd = a.specEnd;
         audio.bandBass = a.bandBass; audio.bandMid = a.bandMid; audio.bandTreb = a.bandTreb;
 
-        setValAll('select-audio-source', a.sourceMode);
         setValAll('p-audio-sens', a.sens); setTxtAll('v-audio-sens', `${Math.round((a.sens/8)*100)}%`);
         setValAll('p-audio-gain', a.gain); setTxtAll('v-audio-gain', a.gain.toFixed(1));
         setValAll('p-noise-gate', a.gate); setTxtAll('v-noise-gate', a.gate.toFixed(2));
@@ -2000,10 +2191,18 @@
         }
       };
 
-      const undoStack = [];
-      const pushUndo = () => {
-        undoStack.push(corners.map(c => ({ x: c.x, y: c.y })));
-        if (undoStack.length > 15) undoStack.shift();
+      // Um historico por modo; com "Aplicar para todos" a area e compartilhada, entao o historico tambem e.
+      const undoStacks = {};
+      const currentUndoStack = () => {
+        const key = state.resApplyAll ? 'all' : state.style;
+        return undoStacks[key] || (undoStacks[key] = []);
+      };
+      const pushUndoIfChanged = (before) => {
+        const changed = before.some((c, i) => Math.abs(c.x - corners[i].x) > 1e-5 || Math.abs(c.y - corners[i].y) > 1e-5);
+        if (!changed) return;
+        const stack = currentUndoStack();
+        stack.push(cloneCorners(before));
+        if (stack.length > 15) stack.shift();
       };
 
       const pinEls = [0, 1, 2, 3].map(i => document.getElementById(`pin-${i}`));
@@ -2021,26 +2220,20 @@
         });
         if (!visible) return;
         const [tl, tr, br, bl] = dst;
-        const midTopY = (tl.y + tr.y) * 0.5;
-        const midBotY = (bl.y + br.y) * 0.5;
-        const midLeftX = (tl.x + bl.x) * 0.5;
-        const midRightX = (tr.x + br.x) * 0.5;
-
-        edgeTop.style.left = `${Math.min(tl.x, tr.x)}px`;
-        edgeTop.style.top = `${midTopY - 7}px`;
-        edgeTop.style.width = `${Math.max(24, Math.abs(tr.x - tl.x))}px`;
-
-        edgeBottom.style.left = `${Math.min(bl.x, br.x)}px`;
-        edgeBottom.style.top = `${midBotY - 7}px`;
-        edgeBottom.style.width = `${Math.max(24, Math.abs(br.x - bl.x))}px`;
-
-        edgeLeft.style.left = `${midLeftX - 7}px`;
-        edgeLeft.style.top = `${Math.min(tl.y, bl.y)}px`;
-        edgeLeft.style.height = `${Math.max(24, Math.abs(bl.y - tl.y))}px`;
-
-        edgeRight.style.left = `${midRightX - 7}px`;
-        edgeRight.style.top = `${Math.min(tr.y, br.y)}px`;
-        edgeRight.style.height = `${Math.max(24, Math.abs(br.y - tr.y))}px`;
+        // Centradas no lado e giradas com ele, porque Shift + arrastar pode inclinar a borda
+        const place = (el, a, b, vertical) => {
+          const len = Math.max(24, Math.hypot(b.x - a.x, b.y - a.y));
+          const angle = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI - (vertical ? 90 : 0);
+          const w = vertical ? 14 : len, h = vertical ? len : 14;
+          el.style.left = `${(a.x + b.x) * 0.5 - w * 0.5}px`;
+          el.style.top = `${(a.y + b.y) * 0.5 - h * 0.5}px`;
+          el.style[vertical ? 'height' : 'width'] = `${len}px`;
+          el.style.transform = `rotate(${angle}deg)`;
+        };
+        place(edgeTop, tl, tr, false);
+        place(edgeBottom, bl, br, false);
+        place(edgeLeft, tl, bl, true);
+        place(edgeRight, tr, br, true);
       };
 
       const applyTransform = () => {
@@ -2066,7 +2259,7 @@
 
         const m = solveHomography(src, dst);
         cvs.style.transform = m ? `matrix3d(${m.join(',')})` : 'none';
-        cvs.style.filter = `saturate(${state.sat}%)`;
+        cvs.style.filter = state.sat === 100 ? 'none' : `saturate(${state.sat}%)`;
       };
 
       const syncFormatToAllModes = () => {
@@ -2095,18 +2288,57 @@
         });
       };
 
+      // Menor "abertura" entre os 4 cantos: positiva enquanto a area nao cruza nem vira do avesso.
+      const cornerSpread = (q) => Math.min(...q.map((p, i) => {
+        const a = q[(i + 3) % 4], b = q[(i + 1) % 4];
+        return (p.x - a.x) * (b.y - p.y) - (p.y - a.y) * (b.x - p.x);
+      }));
+      // Leva os cantos ate o destino, parando antes de a area se cruzar.
+      const moveCornersSafely = (target) => {
+        const from = cloneCorners(corners);
+        const limit = Math.min(0.004, cornerSpread(from) * 0.9);
+        if (cornerSpread(target) >= limit) { corners = target; return; }
+        const at = (t) => from.map((c, i) => ({ x: c.x + (target[i].x - c.x) * t, y: c.y + (target[i].y - c.y) * t }));
+        let lo = 0, hi = 1;
+        for (let i = 0; i < 12; i++) {
+          const mid = (lo + hi) * 0.5;
+          if (cornerSpread(at(mid)) >= limit) lo = mid; else hi = mid;
+        }
+        corners = at(lo);
+      };
+      // Posicao do mouse dentro da imagem, desfazendo a deformacao da area.
+      const screenToCanvas = (e) => {
+        const vw = window.innerWidth || 1, vh = window.innerHeight || 1;
+        const m = solveHomography(
+          corners.map(c => ({ x: c.x * vw, y: c.y * vh })),
+          [{ x: 0, y: 0 }, { x: vw, y: 0 }, { x: vw, y: vh }, { x: 0, y: vh }]
+        );
+        if (!m) return { x: e.clientX, y: e.clientY };
+        const w = m[3] * e.clientX + m[7] * e.clientY + 1;
+        return { x: (m[0] * e.clientX + m[4] * e.clientY + m[12]) / w, y: (m[1] * e.clientX + m[5] * e.clientY + m[13]) / w };
+      };
+
+      const shareAreaWithAllModes = () => {
+        syncFormatToAllModes();
+        for (const prof of Object.values(perModeProfiles)) {
+          prof.hud.resHeight = state.resHeight;
+          prof.corners = cloneCorners(corners);
+          prof.savedRectCorners = cloneCorners(savedRectCorners);
+        }
+      };
+
       let activePinIdx = -1;
       let pinDragStart = null;
       pinEls.forEach((el, idx) => {
         el.addEventListener('pointerdown', (e) => {
           e.preventDefault(); e.stopPropagation();
-          pushUndo();
+          commitWheel();
           activePinIdx = idx;
           const baseCorners = corners.map(c => ({ x: c.x, y: c.y }));
           const cx = (baseCorners[0].x + baseCorners[1].x + baseCorners[2].x + baseCorners[3].x) * 0.25;
           const cy = (baseCorners[0].y + baseCorners[1].y + baseCorners[2].y + baseCorners[3].y) * 0.25;
           const r0 = Math.max(0.05, Math.hypot(baseCorners[idx].x - cx, baseCorners[idx].y - cy));
-          pinDragStart = { baseCorners, cx, cy, r0 };
+          pinDragStart = { baseCorners, cx, cy, r0, single: e.shiftKey, x: e.clientX, y: e.clientY };
           el.classList.add('active');
           el.setPointerCapture(e.pointerId);
         });
@@ -2115,6 +2347,14 @@
           const vw = window.innerWidth || 1, vh = window.innerHeight || 1;
           const px = e.clientX / vw, py = e.clientY / vh;
           const { baseCorners, cx, cy, r0 } = pinDragStart;
+          if (pinDragStart.single) { // Shift: so este canto (correcao de perspectiva)
+            const target = cloneCorners(baseCorners);
+            target[idx].x = Math.max(-0.5, Math.min(1.5, baseCorners[idx].x + (e.clientX - pinDragStart.x) / vw));
+            target[idx].y = Math.max(-0.5, Math.min(1.5, baseCorners[idx].y + (e.clientY - pinDragStart.y) / vh));
+            moveCornersSafely(target);
+            applyTransform();
+            return;
+          }
           const r1 = Math.max(0.08, Math.min(1.4, Math.hypot(px - cx, py - cy)));
           const scale = r1 / r0;
           for (let i = 0; i < 4; i++) {
@@ -2126,6 +2366,7 @@
         const stopDrag = (e) => {
           if (activePinIdx !== idx) return;
           activePinIdx = -1;
+          pushUndoIfChanged(pinDragStart.baseCorners);
           pinDragStart = null;
           el.classList.remove('active');
           try { el.releasePointerCapture(e.pointerId); } catch (_) {}
@@ -2140,7 +2381,7 @@
         if (!el) return;
         el.addEventListener('pointerdown', (e) => {
           e.preventDefault(); e.stopPropagation();
-          pushUndo();
+          commitWheel();
           activeEdge = el.dataset.edge;
           edgeStart = {
             x: e.clientX, y: e.clientY,
@@ -2155,24 +2396,26 @@
           const dx = (e.clientX - edgeStart.x) / vw;
           const dy = (e.clientY - edgeStart.y) / vh;
           const b = edgeStart.base;
-          corners = b.map(c => ({ x: c.x, y: c.y }));
+          const next = cloneCorners(b);
           if (activeEdge === 'top') {
-            corners[0].y = Math.max(-0.5, Math.min(corners[3].y - 0.08, b[0].y + dy));
-            corners[1].y = Math.max(-0.5, Math.min(corners[2].y - 0.08, b[1].y + dy));
+            next[0].y = Math.max(-0.5, Math.min(next[3].y - 0.08, b[0].y + dy));
+            next[1].y = Math.max(-0.5, Math.min(next[2].y - 0.08, b[1].y + dy));
           } else if (activeEdge === 'bottom') {
-            corners[2].y = Math.min(1.5, Math.max(corners[1].y + 0.08, b[2].y + dy));
-            corners[3].y = Math.min(1.5, Math.max(corners[0].y + 0.08, b[3].y + dy));
+            next[2].y = Math.min(1.5, Math.max(next[1].y + 0.08, b[2].y + dy));
+            next[3].y = Math.min(1.5, Math.max(next[0].y + 0.08, b[3].y + dy));
           } else if (activeEdge === 'left') {
-            corners[0].x = Math.max(-0.5, Math.min(corners[1].x - 0.08, b[0].x + dx));
-            corners[3].x = Math.max(-0.5, Math.min(corners[2].x - 0.08, b[3].x + dx));
+            next[0].x = Math.max(-0.5, Math.min(next[1].x - 0.08, b[0].x + dx));
+            next[3].x = Math.max(-0.5, Math.min(next[2].x - 0.08, b[3].x + dx));
           } else if (activeEdge === 'right') {
-            corners[1].x = Math.min(1.5, Math.max(corners[0].x + 0.08, b[1].x + dx));
-            corners[2].x = Math.min(1.5, Math.max(corners[3].x + 0.08, b[2].x + dx));
+            next[1].x = Math.min(1.5, Math.max(next[0].x + 0.08, b[1].x + dx));
+            next[2].x = Math.min(1.5, Math.max(next[3].x + 0.08, b[2].x + dx));
           }
+          moveCornersSafely(next);
           applyTransform();
         });
         const stopEdge = (e) => {
           if (activeEdge !== el.dataset.edge) return;
+          pushUndoIfChanged(edgeStart.base);
           activeEdge = null; edgeStart = null;
           el.classList.remove('active');
           try { el.releasePointerCapture(e.pointerId); } catch (_) {}
@@ -2182,17 +2425,28 @@
       });
 
       const projStage = document.getElementById('projection-stage');
+      // Uma sequencia de giros da roda conta como um passo do Ctrl+Z
+      let wheelBefore = null, wheelTimer = 0;
+      const commitWheel = () => {
+        clearTimeout(wheelTimer);
+        const before = wheelBefore;
+        wheelBefore = null;
+        if (before) pushUndoIfChanged(before);
+      };
       projStage.addEventListener('wheel', (e) => {
-        if (e.target.closest('#sidebar-drawer, .color-picker-popover, #permission-modal')) return;
         e.preventDefault();
-        const scaleFactor = e.deltaY < 0 ? 1.07 : 0.93;
-        let cx = 0, cy = 0;
-        for (let i = 0; i < 4; i++) { cx += corners[i].x; cy += corners[i].y; }
-        cx /= 4; cy /= 4;
-        for (let i = 0; i < 4; i++) {
-          corners[i].x = cx + (corners[i].x - cx) * scaleFactor;
-          corners[i].y = cy + (corners[i].y - cy) * scaleFactor;
+        const px = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+        const scaleFactor = Math.pow(1.07, -Math.max(-100, Math.min(100, px)) / 100);
+        const xs = corners.map(c => c.x), ys = corners.map(c => c.y);
+        const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+        if (scaleFactor < 1 ? size * scaleFactor < 0.08 : size * scaleFactor > 4) return;
+        if (!state.circleEnable) {
+          if (!wheelBefore) wheelBefore = cloneCorners(corners);
+          clearTimeout(wheelTimer);
+          wheelTimer = setTimeout(commitWheel, 400);
         }
+        const cx = xs.reduce((a, b) => a + b) / 4, cy = ys.reduce((a, b) => a + b) / 4;
+        corners = corners.map(c => ({ x: cx + (c.x - cx) * scaleFactor, y: cy + (c.y - cy) * scaleFactor }));
         applyTransform();
       }, { passive: false });
 
@@ -2205,13 +2459,15 @@
       let cornersStart = [];
 
       projStage.addEventListener('pointerdown', (e) => {
+        commitWheel();
         if (e.target.closest('.warp-pin, .warp-edge-hit')) return;
         if (e.ctrlKey && state.style === 3) {
           const vw = window.innerWidth || 1, vh = window.innerHeight || 1;
           const minRes = Math.min(vw, vh);
           const centerPxX = state.circleEnable ? state.circleCenter.x * vw : vw * 0.5;
           const centerPxY = state.circleEnable ? (1.0 - state.circleCenter.y) * vh : vh * 0.5;
-          state.ripple.center = [(e.clientX - centerPxX) / minRes, (centerPxY - e.clientY) / minRes];
+          const p = screenToCanvas(e);
+          state.ripple.center = [(p.x - centerPxX) / minRes, (centerPxY - p.y) / minRes];
           state.ripple.strength = 1.0;
           state.ripple.active = true;
           projStage.setPointerCapture(e.pointerId);
@@ -2221,7 +2477,8 @@
           const vw = window.innerWidth || 1, vh = window.innerHeight || 1;
           const minRes = Math.min(vw, vh);
           const zoomScale = Math.max(0.4, Math.min(2.4, state.s2.zoom));
-          const pViewY = ((vh * 0.5 - e.clientY) / minRes) / zoomScale;
+          const pointerY = screenToCanvas(e).y;
+          const pViewY = ((vh * 0.5 - pointerY) / minRes) / zoomScale;
           const count = Math.round(Math.max(1, Math.min(4, state.s2.lineCount)));
           const baseSpan = (count === 1) ? 0.0 : (count === 2 ? 0.34 : (count === 3 ? 0.56 : 0.72));
           const spanY = baseSpan * Math.max(0.0, state.s2.lineSpacing);
@@ -2233,7 +2490,7 @@
             if (d < closestDist) { closestDist = d; closestIdx = i; }
           }
           draggingOscLine = closestIdx;
-          oscDragStartY = e.clientY;
+          oscDragStartY = pointerY;
           oscLineStartOffset = state.s2.lineOffsets[closestIdx];
           projStage.setPointerCapture(e.pointerId);
           return;
@@ -2244,7 +2501,6 @@
           cornersStart = [{ x: state.circleCenter.x, y: state.circleCenter.y }];
         } else {
           cornersStart = corners.map(c => ({ x: c.x, y: c.y }));
-          pushUndo();
         }
         projStage.setPointerCapture(e.pointerId);
       });
@@ -2253,7 +2509,7 @@
         if (draggingOscLine !== -1) {
           const minRes = Math.min(window.innerWidth || 1, window.innerHeight || 1);
           const zoomScale = Math.max(0.4, Math.min(2.4, state.s2.zoom));
-          const dy = -(e.clientY - oscDragStartY) / (minRes * zoomScale);
+          const dy = -(screenToCanvas(e).y - oscDragStartY) / (minRes * zoomScale);
           state.s2.lineOffsets[draggingOscLine] = Math.max(-0.85, Math.min(0.85, oscLineStartOffset + dy));
           return;
         }
@@ -2262,7 +2518,8 @@
           const minRes = Math.min(vw, vh);
           const centerPxX = state.circleEnable ? state.circleCenter.x * vw : vw * 0.5;
           const centerPxY = state.circleEnable ? (1.0 - state.circleCenter.y) * vh : vh * 0.5;
-          state.ripple.center = [(e.clientX - centerPxX) / minRes, (centerPxY - e.clientY) / minRes];
+          const p = screenToCanvas(e);
+          state.ripple.center = [(p.x - centerPxX) / minRes, (centerPxY - p.y) / minRes];
           state.ripple.strength = 1.0;
           return;
         }
@@ -2283,10 +2540,11 @@
           if (state.resApplyAll) syncFormatToAllModes();
           else perModeFormat[state.style].circleCenter = { x: state.circleCenter.x, y: state.circleCenter.y };
         } else {
-          for (let i = 0; i < 4; i++) {
-            corners[i].x = Math.max(-0.6, Math.min(1.6, cornersStart[i].x + dx));
-            corners[i].y = Math.max(-0.6, Math.min(1.6, cornersStart[i].y + dy));
-          }
+          // Limita o deslocamento, nao cada canto: assim a correcao de perspectiva nao se perde na beirada
+          const keepVisible = (vals, d) => Math.max(0.1 - Math.max(...vals), Math.min(0.9 - Math.min(...vals), d));
+          const mx = keepVisible(cornersStart.map(c => c.x), dx);
+          const my = keepVisible(cornersStart.map(c => c.y), dy);
+          corners = cornersStart.map(c => ({ x: c.x + mx, y: c.y + my }));
           applyTransform();
         }
       });
@@ -2295,55 +2553,69 @@
         if (state.ripple.active) { state.ripple.active = false; try { projStage.releasePointerCapture(e.pointerId); } catch (_) {} }
         if (draggingOscLine !== -1) { draggingOscLine = -1; try { projStage.releasePointerCapture(e.pointerId); } catch (_) {} }
         if (draggingOscRing !== -1) { draggingOscRing = -1; try { projStage.releasePointerCapture(e.pointerId); } catch (_) {} }
-        if (draggingStage) { draggingStage = false; try { projStage.releasePointerCapture(e.pointerId); } catch (_) {} }
+        if (draggingStage) { draggingStage = false; if (cornersStart.length === 4) pushUndoIfChanged(cornersStart); try { projStage.releasePointerCapture(e.pointerId); } catch (_) {} }
       };
       projStage.addEventListener('pointerup', stopStageDrag);
       projStage.addEventListener('pointercancel', stopStageDrag);
 
       const fillScreen = () => {
-        pushUndo();
+        const before = cloneCorners(corners);
         corners = [{ x: 0.0, y: 0.0 }, { x: 1.0, y: 0.0 }, { x: 1.0, y: 1.0 }, { x: 0.0, y: 1.0 }];
+        pushUndoIfChanged(before);
         applyTransform();
       };
 
       const undoCorner = () => {
-        if (!undoStack.length) return;
-        corners = undoStack.pop();
+        commitWheel();
+        const stack = currentUndoStack();
+        if (!stack.length) return;
+        corners = stack.pop();
         applyTransform();
       };
 
+      const freeTarget = (name) => {
+        const rt = targets[name];
+        if (!rt) return;
+        gl.deleteFramebuffer(rt.fb); gl.deleteTexture(rt.tex);
+        targets[name] = null;
+      };
+      // Criados so quando o modo usa, no tamanho atual do canvas (textura nova ja nasce preta).
+      const getTarget = (name) => {
+        const rt = targets[name];
+        if (rt && rt.w === cvs.width && rt.h === cvs.height) return rt;
+        freeTarget(name);
+        targets[name] = createTarget(gl, cvs.width, cvs.height);
+        return targets[name];
+      };
+      const freeUnusedTargets = (style) => {
+        if (style !== 2) { freeTarget('trailA'); freeTarget('trailB'); }
+        if (style !== 2 && style !== 4) freeTarget('curr');
+      };
       const clearTargets = () => {
-        if (!rtCurr || !rtTrailA || !rtTrailB) return;
         gl.clearColor(0, 0, 0, 1);
-        [rtCurr, rtTrailA, rtTrailB].forEach(rt => {
+        for (const rt of Object.values(targets)) {
+          if (!rt) continue;
           gl.bindFramebuffer(gl.FRAMEBUFFER, rt.fb);
           gl.clear(gl.COLOR_BUFFER_BIT);
-        });
+        }
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      };
-
-      const rebuildTargets = () => {
-        const w = cvs.width, h = cvs.height;
-        if (rtCurr) { gl.deleteFramebuffer(rtCurr.fb); gl.deleteTexture(rtCurr.tex); }
-        if (rtTrailA) { gl.deleteFramebuffer(rtTrailA.fb); gl.deleteTexture(rtTrailA.tex); }
-        if (rtTrailB) { gl.deleteFramebuffer(rtTrailB.fb); gl.deleteTexture(rtTrailB.tex); }
-        rtCurr = createTarget(gl, w, h);
-        rtTrailA = createTarget(gl, w, h);
-        rtTrailB = createTarget(gl, w, h);
-        clearTargets();
       };
 
       const applyResolution = (h) => {
         const height = Math.max(720, Math.min(2160, Number(h) || 1080));
         state.resHeight = height;
-        const aspect = Math.max(0.5, (window.innerWidth || 16) / Math.max(1, window.innerHeight || 9));
-        cvs.width = Math.round(height * aspect);
-        cvs.height = height;
-        rebuildTargets();
+        const aspect = Math.max(0.3, (window.innerWidth || 16) / Math.max(1, window.innerHeight || 9));
+        const width = Math.round(height * aspect);
+        if (cvs.width !== width || cvs.height !== height) { cvs.width = width; cvs.height = height; }
         applyTransform();
       };
       applyResolution(1080);
-      window.addEventListener('resize', () => applyResolution(state.resHeight));
+      let resizeTimer = 0;
+      window.addEventListener('resize', () => {
+        applyTransform();
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => applyResolution(state.resHeight), 150);
+      });
 
       // Color picker (suporta documento principal e PiP)
       const pop = document.getElementById('color-picker-popover');
@@ -2356,7 +2628,8 @@
       const grad = hueCtx.createLinearGradient(0, 0, hueCanvas.width, 0);
       grad.addColorStop(0, '#ff0000'); grad.addColorStop(0.17, '#ffff00'); grad.addColorStop(0.33, '#00ff00');
       grad.addColorStop(0.50, '#00ffff'); grad.addColorStop(0.67, '#0000ff'); grad.addColorStop(0.83, '#ff00ff'); grad.addColorStop(1, '#ff0000');
-      hueCtx.fillStyle = grad; hueCtx.fillRect(0, 0, hueCanvas.width, hueCanvas.height);
+      const drawHueStrip = () => { hueCtx.fillStyle = grad; hueCtx.fillRect(0, 0, hueCanvas.width, hueCanvas.height); };
+      drawHueStrip();
 
       let activeSwatchId = null, activeColorSetter = null, cpH = 140, cpS = 1, cpV = 1;
       const hsvToRgb = (h, s, v) => {
@@ -2401,18 +2674,9 @@
             const popW = 258, popH = 290;
             const left = Math.max(8, Math.min((win.innerWidth || window.innerWidth) - popW - 10, rect.right - popW));
             const top = Math.max(8, Math.min((win.innerHeight || window.innerHeight) - popH - 10, rect.bottom + 8));
-            if (btn.ownerDocument !== document) {
-              const pipPop = btn.ownerDocument.getElementById('color-picker-popover');
-              if (pipPop) {
-                pipPop.style.left = `${left}px`;
-                pipPop.style.top = `${top}px`;
-                pipPop.classList.add('open');
-              }
-            } else {
-              pop.style.left = `${left}px`;
-              pop.style.top = `${top}px`;
-              pop.classList.add('open');
-            }
+            pop.style.left = `${left}px`;
+            pop.style.top = `${top}px`;
+            pop.classList.add('open');
           });
         }
       };
@@ -2441,19 +2705,28 @@
       hueWrap.addEventListener('pointermove', (e) => { if (dragHue) updHue(e); });
       hueWrap.addEventListener('pointerup', () => dragHue=false);
       cpR.oninput = cpG.oninput = cpB.oninput = () => { [cpH,cpS,cpV] = rgbToHsv(parseInt(cpR.value)||0, parseInt(cpG.value)||0, parseInt(cpB.value)||0); syncCP(false); };
+      if (!window.EyeDropper) cpEye.style.display = 'none';
       cpEye.onclick = async () => {
-        if (!window.EyeDropper) return;
-        try { const res = await (new EyeDropper()).open(); const hx = res.sRGBHex; [cpH,cpS,cpV] = rgbToHsv(parseInt(hx.slice(1,3),16), parseInt(hx.slice(3,5),16), parseInt(hx.slice(5,7),16)); syncCP(true); } catch(_){}
+        const win = cpEye.ownerDocument.defaultView || window;
+        if (!win.EyeDropper) return;
+        try { const res = await (new win.EyeDropper()).open(); const hx = res.sRGBHex; [cpH,cpS,cpV] = rgbToHsv(parseInt(hx.slice(1,3),16), parseInt(hx.slice(3,5),16), parseInt(hx.slice(5,7),16)); syncCP(true); } catch(_){}
       };
-      document.addEventListener('pointerdown', (e) => {
+      const closePickerOutside = (e) => {
         if (pop.classList.contains('open') && !e.target.closest('.color-picker-popover,.swatch-btn')) pop.classList.remove('open');
-      });
+      };
+      document.addEventListener('pointerdown', closePickerOutside);
+      const movePickerTo = (doc) => {
+        pop.classList.remove('open');
+        if (pop.ownerDocument !== doc) doc.body.appendChild(pop);
+        drawHueStrip();
+      };
 
       // Spectrum labels (sincroniza todos os roots)
       const updateSpecLabels = () => {
-        const sPct = Math.round(audio.specStart * 100);
-        const ePct = Math.round(audio.specEnd * 100);
-        setTxtAll('v-spec-range', `Faixa: ${sPct}% - ${ePct}%`);
+        const sPct = audio.specStart * 100;
+        const ePct = audio.specEnd * 100;
+        const fmtHz = (x) => { const hz = specToHz(x); return hz < 995 ? `${Math.round(hz / 5) * 5} Hz` : `${(hz / 1000).toFixed(hz < 9950 ? 1 : 0)} kHz`; };
+        setTxtAll('v-spec-range', `Faixa: ${fmtHz(audio.specStart)} - ${fmtHz(audio.specEnd)}`);
         for (const el of getByIdAllRoots('spec-band-overlay')) {
           el.style.left = `${sPct}%`;
           el.style.width = `${Math.max(2, ePct - sPct)}%`;
@@ -2561,6 +2834,7 @@
           selSrcRoot.onchange = (e) => {
             audio.sourceMode = e.target.value;
             setValAll('select-audio-source', e.target.value);
+            if (audioOn() && audio.activeSource !== e.target.value) startAudio(e.target.value);
           };
         }
 
@@ -2729,14 +3003,10 @@
         if (resApplyAllCb && !resApplyAllCb.dataset.bound) {
           resApplyAllCb.dataset.bound = '1';
           resApplyAllCb.onchange = (e) => {
+            commitWheel();
             state.resApplyAll = e.target.checked;
             setCheckedAll('p-res-apply-all', e.target.checked);
-            if (state.resApplyAll) {
-              syncFormatToAllModes();
-              [4, 1, 2, 3].forEach(k => { perModeProfiles[k].hud.resHeight = state.resHeight; });
-            } else {
-              saveCurrentModeProfile(state.style);
-            }
+            shareAreaWithAllModes();
           };
         }
 
@@ -2750,12 +3020,13 @@
           state.circleRadius = v;
           if (state.resApplyAll) syncFormatToAllModes();
           else perModeFormat[state.style].circleRadius = v;
+          syncFeatherUI();
         }, x => Math.round(x*100)+'%');
         bindRRoot('p-circle-feather', 'v-circle-feather', v => {
           state.circleFeather = v;
           if (state.resApplyAll) syncFormatToAllModes();
           else perModeFormat[state.style].circleFeather = v;
-        }, x => Math.round((x/0.40)*100)+'%');
+        }, () => featherPct());
         bindRRoot('p-fisheye', 'v-fisheye', v => {
           state.fisheye = v / 100;
           if (state.resApplyAll) syncFormatToAllModes();
@@ -2792,13 +3063,12 @@
         const bFs = root.getElementById('btn-fullscreen');
         if (bFs && !bFs.dataset.bound) {
           bFs.dataset.bound = '1';
-          bFs.onclick = () => {
-            if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{});
-            else document.exitFullscreen?.().catch(()=>{});
-          };
+          bFs.onclick = () => toggleFullscreen();
         }
         const bUndo = root.getElementById('btn-undo-global');
         if (bUndo && !bUndo.dataset.bound) { bUndo.dataset.bound = '1'; bUndo.onclick = undoCorner; }
+        const bReset = root.getElementById('btn-reset-all');
+        if (bReset && !bReset.dataset.bound) { bReset.dataset.bound = '1'; bReset.onclick = resetAllSettings; }
       };
 
       const syncOscSubmodeUI = () => {
@@ -2811,6 +3081,7 @@
       const setCircleMode = (enable) => {
         const next = Boolean(enable);
         if (next === state.circleEnable) return;
+        commitWheel();
         if (next) {
           savedRectCorners = corners.map(c => ({ x: c.x, y: c.y }));
           state.circleEnable = true;
@@ -2828,16 +3099,83 @@
       };
 
       const selectStyleMode = (style) => {
-        if (state.style !== style) {
-          saveCurrentModeProfile(state.style);
-        }
+        if (state.style === style) return; // reaplicar o perfil salvo apagaria os ajustes atuais
+        commitWheel();
+        saveCurrentModeProfile(state.style);
+        showStyle(style);
+      };
+      const showStyle = (style) => {
         state.style = style;
+        restartPhaseIfLong();
+        freeUnusedTargets(style);
         applyModeProfileToUI(style);
         syncModeMarkersEverywhere(style);
         syncCircleUIEverywhere();
         applyTransform();
         clearTargets();
       };
+
+      // Ajustes e mapeamento ficam salvos neste navegador
+      const SETTINGS_KEY = 'audioview-settings-v1';
+      // Copia 'def' trocando so o que veio salvo com o mesmo tipo: dado estragado ou antigo nao quebra a tela
+      const mergeSaved = (def, val) => {
+        if (Array.isArray(def)) return def.map((d, i) => mergeSaved(d, Array.isArray(val) ? val[i] : undefined));
+        if (def && typeof def === 'object') {
+          return Object.fromEntries(Object.entries(def).map(([k, d]) => [k, mergeSaved(d, val && typeof val === 'object' ? val[k] : undefined)]));
+        }
+        if (typeof def === 'number') return Number.isFinite(val) ? val : def;
+        return typeof val === typeof def ? val : def;
+      };
+      const defaultProfiles = mergeSaved(perModeProfiles);
+      let lastSaved = '';
+      const saveSettings = () => {
+        saveCurrentModeProfile(state.style);
+        const json = JSON.stringify({
+          style: state.style, resApplyAll: state.resApplyAll, source: audio.sourceMode,
+          mobile: document.body.classList.contains('layout-mobile'), profiles: perModeProfiles
+        });
+        if (json === lastSaved) return;
+        try { localStorage.setItem(SETTINGS_KEY, json); lastSaved = json; } catch (_) {}
+      };
+      const loadProfiles = (saved, style, applyAll) => {
+        for (const k of Object.keys(perModeProfiles)) {
+          const prof = mergeSaved(defaultProfiles[k], saved?.[k]);
+          for (const name of ['corners', 'savedRectCorners']) {
+            if (!(cornerSpread(prof[name]) > 0)) prof[name] = cloneCorners(defaultCorners);
+          }
+          perModeProfiles[k] = prof;
+        }
+        state.resApplyAll = false; // carrega a area do modo antes de voltar a compartilhar
+        showStyle(style);
+        state.resApplyAll = applyAll;
+        setCheckedAll('p-res-apply-all', applyAll);
+      };
+      const restoreSettings = () => {
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY)); } catch (_) {}
+        setLayoutMobile(saved?.mobile === true);
+        const source = saved?.source === 'mic' || !AudioEngine.canCaptureSystem ? 'mic' : 'system';
+        audio.sourceMode = source;
+        setValAll('select-audio-source', source);
+        loadProfiles(saved?.profiles, perModeProfiles[saved?.style] ? saved.style : 4, saved?.resApplyAll === true);
+      };
+      // Dois cliques, para nao perder o mapeamento sem querer
+      let resetArmed = 0;
+      const resetAllSettings = () => {
+        clearTimeout(resetArmed);
+        if (!resetArmed) {
+          setTxtAll('btn-reset-all', 'Clique de novo para apagar tudo');
+          resetArmed = setTimeout(() => { resetArmed = 0; setTxtAll('btn-reset-all', RESET_LABEL); }, 3000);
+          return;
+        }
+        resetArmed = 0;
+        setTxtAll('btn-reset-all', RESET_LABEL);
+        commitWheel();
+        for (const k of Object.keys(undoStacks)) delete undoStacks[k];
+        loadProfiles(null, state.style, false);
+        saveSettings();
+      };
+      const RESET_LABEL = 'Restaurar padrões';
 
       const styleButtons = [
         { id: 'btn-select-s4', style: 4 },
@@ -2851,31 +3189,76 @@
       });
 
       // Desktop / Mobile toggle
-      document.getElementById('btn-mode-desktop').onclick = () => {
-        document.body.classList.remove('layout-mobile'); document.body.classList.add('layout-desktop');
-        document.getElementById('btn-mode-desktop').classList.add('active');
-        document.getElementById('btn-mode-mobile').classList.remove('active');
+      const setLayoutMobile = (mobile) => {
+        document.body.classList.toggle('layout-mobile', mobile); document.body.classList.toggle('layout-desktop', !mobile);
+        document.getElementById('btn-mode-mobile').classList.toggle('active', mobile);
+        document.getElementById('btn-mode-desktop').classList.toggle('active', !mobile);
       };
-      document.getElementById('btn-mode-mobile').onclick = () => {
-        document.body.classList.remove('layout-desktop'); document.body.classList.add('layout-mobile');
-        document.getElementById('btn-mode-mobile').classList.add('active');
-        document.getElementById('btn-mode-desktop').classList.remove('active');
-      };
+      document.getElementById('btn-mode-desktop').onclick = () => setLayoutMobile(false);
+      document.getElementById('btn-mode-mobile').onclick = () => setLayoutMobile(true);
 
       // Audio toggle
       const btnMic = document.getElementById('btn-toggle-mic');
       const selSrc = document.getElementById('select-audio-source');
-      btnMic.onclick = async () => {
-        if (audio.isReady && !audio.isMuted) { audio.disconnect(); btnMic.innerText='AUDIO OFF'; btnMic.classList.remove('active'); return; }
-        try { await audio.init(selSrc.value); btnMic.innerText = selSrc.value==='system' ? 'SISTEMA ON' : 'MIC ON'; btnMic.classList.add('active'); }
-        catch (err) { document.getElementById('permission-modal-msg').innerText = err.message || 'Falha ao capturar audio.'; document.getElementById('permission-modal').classList.add('active'); }
+      const audioOn = () => audio.isReady && !audio.isMuted;
+      const syncAudioButton = () => {
+        const on = audioOn();
+        btnMic.innerText = on ? (audio.activeSource === 'system' ? 'SISTEMA ON' : 'MIC ON') : 'ÁUDIO OFF';
+        btnMic.classList.toggle('active', on);
+        keepScreenAwake();
       };
+      audio.onEnded = syncAudioButton;
+      const audioErrorText = (err) => ({
+        NotAllowedError: 'Acesso ao áudio negado ou cancelado. Ative de novo e permita no navegador.',
+        NotFoundError: 'Nenhum microfone ou entrada de áudio foi encontrado.',
+        NotReadableError: 'A entrada de áudio está em uso por outro programa.'
+      })[err.name] || err.message || 'Falha ao capturar áudio.';
+      let audioStarting = false;
+      const startAudio = async (mode) => {
+        if (audioStarting) return;
+        audioStarting = true;
+        try { await audio.init(mode); }
+        catch (err) {
+          document.getElementById('permission-modal-msg').innerText = audioErrorText(err);
+          document.getElementById('permission-modal').classList.add('active');
+          if (audioOn()) { audio.sourceMode = audio.activeSource; setValAll('select-audio-source', audio.activeSource); }
+        }
+        audioStarting = false;
+        syncAudioButton();
+      };
+      btnMic.onclick = () => {
+        if (audioOn()) { audio.disconnect(); syncAudioButton(); }
+        else startAudio(selSrc.value);
+      };
+      if (!AudioEngine.canCaptureSystem) { // celulares e alguns navegadores
+        selSrc.querySelector('option[value="system"]').disabled = true;
+        document.getElementById('audio-system-hint').textContent = 'Este navegador não captura o som do sistema. Use o microfone ou uma entrada de linha.';
+      }
+
+      // Impede a tela de apagar com o audio ligado ou em tela cheia
+      let wakeLock = null, wakeLockPending = false;
+      const keepScreenAwake = async () => {
+        const wanted = (audioOn() || document.fullscreenElement) && document.visibilityState === 'visible';
+        if (!wanted) { wakeLock?.release().catch(() => {}); wakeLock = null; return; }
+        if (wakeLock || wakeLockPending || !navigator.wakeLock) return;
+        wakeLockPending = true;
+        try {
+          const lock = await navigator.wakeLock.request('screen');
+          lock.addEventListener('release', () => { if (wakeLock === lock) wakeLock = null; });
+          wakeLock = lock;
+        } catch (_) {}
+        wakeLockPending = false;
+      };
+      document.addEventListener('visibilitychange', keepScreenAwake);
+      document.addEventListener('fullscreenchange', keepScreenAwake);
+
       document.getElementById('btn-close-modal').onclick = () => document.getElementById('permission-modal').classList.remove('active');
 
       // PiP / Desacoplar & Arrastar painel
       const dockBack = () => {
         document.body.classList.remove('is-pip-mode');
         if (drawer.parentElement !== drawerHome) drawerHome.appendChild(drawer);
+        movePickerTo(document);
         drawer.style.cssText = ''; btnPip.textContent='PIP / DESACOPLAR'; btnPip.classList.add('is-docked'); btnPip.classList.remove('is-pip'); pipWin = null;
         syncModeMarkersEverywhere(state.style);
       };
@@ -2898,6 +3281,12 @@
         drawer.style.left = `${nl}px`;
         drawer.style.top = `${nt}px`;
       });
+      // Painel solto volta para dentro quando a janela encolhe ou muda de tela
+      window.addEventListener('resize', () => {
+        if (pipWin || !drawer.style.left) return;
+        drawer.style.left = `${Math.max(4, Math.min(window.innerWidth - 100, parseFloat(drawer.style.left)))}px`;
+        drawer.style.top = `${Math.max(4, Math.min(window.innerHeight - 60, parseFloat(drawer.style.top)))}px`;
+      });
       const stopDrawerDrag = (e) => {
         if (!draggingDrawer) return;
         draggingDrawer = false;
@@ -2918,15 +3307,13 @@
           pipWin.document.body.style.cssText = 'margin:0;padding:8px;background:#0d0e14;overflow:auto;';
           drawer.style.cssText = 'position:relative;left:0;top:0;right:auto;width:100%;max-width:100%;max-height:none;';
           drawer.classList.remove('collapsed'); pipWin.document.body.appendChild(drawer);
-          // Clona o color-picker popover para o PiP para nao falhar ao abrir swatches la dentro
-          if (!pipWin.document.getElementById('color-picker-popover')) {
-            const popClone = pop.cloneNode(true);
-            pipWin.document.body.appendChild(popClone);
-          }
+          // Move o seletor de cor junto: um clone viria sem os eventos e sem a faixa de matiz
+          movePickerTo(pipWin.document);
+          pipWin.document.addEventListener('pointerdown', closePickerOutside);
+          pipWin.addEventListener('keydown', onShortcut);
           document.body.classList.add('is-pip-mode');
           btnPip.textContent='ACOPLAR'; btnPip.classList.remove('is-docked'); btnPip.classList.add('is-pip');
           bindControlsForRoot(pipWin.document);
-          bindAllSwatches();
           syncModeMarkersEverywhere(state.style);
           syncCircleUIEverywhere();
           pipWin.addEventListener('pagehide', dockBack, { once: true });
@@ -2945,7 +3332,23 @@
         btnHud.innerText = hudHidden ? 'MOSTRAR HUD (H)' : 'OCULTAR HUD (H)';
       };
       btnHud.onclick = toggleHud;
-      btnDrawer.onclick = () => { drawer.classList.toggle('collapsed'); btnDrawer.classList.toggle('active'); };
+      let hudSleepTimer = 0, lastMoveX = -1, lastMoveY = -1;
+      const wakeHudButton = () => {
+        if (!hudHidden) return;
+        document.body.classList.remove('hud-sleeping');
+        clearTimeout(hudSleepTimer);
+        hudSleepTimer = setTimeout(() => { if (hudHidden) document.body.classList.add('hud-sleeping'); }, 2500);
+      };
+      window.addEventListener('pointermove', (e) => {
+        if (e.clientX === lastMoveX && e.clientY === lastMoveY) return;
+        lastMoveX = e.clientX; lastMoveY = e.clientY;
+        wakeHudButton();
+      });
+      window.addEventListener('pointerdown', wakeHudButton, true);
+      btnDrawer.onclick = () => {
+        if (pipWin) { pipWin.focus?.(); return; } // recolher aqui deixaria a janela PiP em branco
+        drawer.classList.toggle('collapsed'); btnDrawer.classList.toggle('active');
+      };
 
       const setPinsVisible = (vis) => {
         state.showPins = Boolean(vis);
@@ -2956,15 +3359,28 @@
       document.getElementById('btn-grid-save-exit').onclick = () => {
         state.isGrid = false;
         document.getElementById('btn-grid-save-exit').style.display = 'none';
+        saveSettings();
       };
 
-      window.addEventListener('keydown', (e) => {
+      const toggleFullscreen = () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{});
+        else document.exitFullscreen?.().catch(()=>{});
+      };
+
+      // Sliders e checkboxes nao usam letras nem numeros: so campos de texto e listas bloqueiam os atalhos.
+      const isTypingTarget = (el) => {
+        const tag = el?.tagName;
+        if (tag === 'SELECT' || tag === 'TEXTAREA') return true;
+        return tag === 'INPUT' && !/^(range|checkbox|radio|button)$/.test(el.type);
+      };
+      const onShortcut = (e) => {
         const k = (e.key || '').toLowerCase();
-        if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+        if (isTypingTarget(e.target)) return;
         if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); undoCorner(); return; }
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
         if (k==='h') { e.preventDefault(); toggleHud(); }
         else if (k==='t') { e.preventDefault(); setPinsVisible(!state.showPins); }
-        else if (k==='f') { e.preventDefault(); document.getElementById('btn-fullscreen').click(); }
+        else if (k==='f') { e.preventDefault(); toggleFullscreen(); }
         else if (k==='m') { e.preventDefault(); btnMic.click(); }
         else if (k==='p') { e.preventDefault(); fillScreen(); }
         else if (k==='c') { e.preventDefault(); setCircleMode(!state.circleEnable); }
@@ -2972,13 +3388,220 @@
         else if (k==='2') selectStyleMode(1);
         else if (k==='3') selectStyleMode(2);
         else if (k==='4') selectStyleMode(3);
-        else if (k==='escape') { pop.classList.remove('open'); if (document.fullscreenElement) document.exitFullscreen?.().catch(()=>{}); drawer.classList.add('collapsed'); btnDrawer.classList.remove('active'); }
-      });
+        else if (k==='escape') {
+          pop.classList.remove('open');
+          if (document.fullscreenElement) document.exitFullscreen?.().catch(()=>{});
+          if (!pipWin) { drawer.classList.add('collapsed'); btnDrawer.classList.remove('active'); }
+        }
+      };
+      window.addEventListener('keydown', onShortcut);
+      // Lista escolhida com o mouse solta o foco, para os atalhos voltarem a funcionar.
+      let selectByPointer = false;
+      drawer.addEventListener('pointerdown', () => { selectByPointer = true; });
+      drawer.addEventListener('keydown', () => { selectByPointer = false; });
+      drawer.addEventListener('change', (e) => { if (selectByPointer && e.target.tagName === 'SELECT') e.target.blur(); });
+
+      // Cada modo acumula as proprias fases, ja multiplicadas pelo som e pelos sliders do momento.
+      //   t: tempo do efeito   flow: avanco radial / giro das dobras   rot: rotacao   pulse: ciclo 0 a 1
+      const newPhase = () => ({ t: 0, flow: 0, rot: 0, pulse: 0 });
+      const phases = { 1: newPhase(), 2: newPhase(), 3: newPhase(), 4: newPhase() };
+      const FULL_TURN = Math.PI * 2;
+      const softSat = (v, cap) => cap * (1 - Math.exp(-Math.max(0, v) / cap)); // igual ao shader
+      const advancePhase = (style) => {
+        const w = audio.waveStep, s = audio.spinStep, ph = phases[style];
+        if (style === 1) {
+          const speed = Math.max(0, state.s1.speed);
+          const bassMod = softSat(audio.energy.bass * Math.max(0.10, state.s1.colorReact) * 1.55, 1.65);
+          const dt = (w * 0.42 + s * 0.22) * speed;
+          ph.t += dt;
+          ph.flow += dt * (0.52 + bassMod * 0.48);
+          ph.rot += (w * 0.09 + s * 0.22) * speed * Math.max(0, state.s1.rot);
+        } else if (style === 2) {
+          ph.t += w * (0.65 + state.s2.freq * 0.22);
+        } else if (style === 3) {
+          const speed = Math.max(0.1, Math.min(2.5, state.s3.speed));
+          ph.t += (w * 0.38 + s * 0.18) * speed;
+          ph.rot += s * 0.16 * speed;
+        } else {
+          const speed = Math.max(0.18, state.speed * 2);
+          const mid = softSat(audio.energy.mid * 1.55, 1.55);
+          const dt = (w * 0.36 + s * 0.16) * speed;
+          ph.t += dt;
+          ph.flow += dt * state.rot;
+          ph.rot += (w * 0.055 + s * 0.085 * (0.35 + mid)) * speed * Math.max(0.25, state.rot);
+          ph.pulse = (ph.pulse + w * 0.55) % 1;
+        }
+        ph.rot %= FULL_TURN;
+      };
+
+      // 32 bits na placa de video perdem precisao quando a fase cresce por horas (o Liquid borra e pixela).
+      // Ao passar do limite, a fase recomeca com uma fusao suave entre a imagem antiga e a nova.
+      const PHASE_LIMIT = 2400, PHASE_FADE_S = 4;
+      let phaseFade = null;
+      const restartPhase = (ph) => { ph.t = 0; ph.flow = 0; }; // rot e pulse ja sao ciclicos
+      const updatePhaseFade = (dt) => {
+        const ph = phases[state.style];
+        if (phaseFade) {
+          phaseFade.time += dt;
+          if (phaseFade.time >= PHASE_FADE_S) phaseFade = null;
+        } else if (Math.max(ph.t, ph.flow) > PHASE_LIMIT) {
+          phaseFade = { t: ph.t, flow: ph.flow, time: 0 };
+          restartPhase(ph);
+        }
+      };
+      const restartPhaseIfLong = () => {
+        phaseFade = null;
+        const ph = phases[state.style];
+        if (Math.max(ph.t, ph.flow) > PHASE_LIMIT * 0.5) restartPhase(ph);
+      };
+
+      const setStyleUniforms = {
+        1: (u) => {
+          const s = state.s1;
+          gl.uniform3fv(u('u_dotColor'), s.dotColor); gl.uniform3fv(u('u_dotColor2'), s.dotColor2); gl.uniform3fv(u('u_dotColor3'), s.dotColor3);
+          gl.uniform1f(u('u_dotBright'), s.dotBright); gl.uniform1f(u('u_dotSize'), s.dotSize); gl.uniform1f(u('u_spacing'), s.spacing);
+          gl.uniform1f(u('u_waveMod'), s.waveMod); gl.uniform1f(u('u_colorReact'), s.colorReact);
+          gl.uniform1i(u('u_kaleidoEnable'), s.kaleidoEnable ? 1 : 0); gl.uniform1f(u('u_segments'), s.segments); gl.uniform1f(u('u_twist'), s.twist);
+          gl.uniform1f(u('u_zoom'), s.zoom); gl.uniform1i(u('u_concentricEnable'), s.concentricEnable ? 1 : 0); gl.uniform1f(u('u_ringScale'), s.ringScale);
+        },
+        2: (u) => {
+          const s = state.s2;
+          gl.uniform1i(u('u_audioTex'), 2);
+          gl.uniform3fv(u('u_oscCol1'), s.col1); gl.uniform3fv(u('u_oscCol2'), s.col2);
+          gl.uniform1f(u('u_oscReact'), s.react); gl.uniform1f(u('u_oscAmp'), s.amp); gl.uniform1f(u('u_oscFreq'), s.freq);
+          gl.uniform1f(u('u_oscThick'), s.thickness); gl.uniform1f(u('u_oscGlow'), s.glow); gl.uniform1f(u('u_oscZoom'), s.zoom);
+          gl.uniform1i(u('u_oscPhosphorMode'), s.oscMode ? 1 : 0); gl.uniform1i(u('u_oscGridEnable'), s.gridEnable ? 1 : 0);
+          gl.uniform1f(u('u_oscLineCount'), s.lineCount);
+          gl.uniform1f(u('u_oscLineSpacing'), s.lineSpacing);
+          gl.uniform4fv(u('u_oscLineOffsets'), s.lineOffsets);
+        },
+        3: (u) => {
+          const s = state.s3;
+          gl.uniform3fv(u('u_neonCol1'), s.col1); gl.uniform3fv(u('u_neonCol2'), s.col2); gl.uniform3fv(u('u_neonCol3'), s.col3);
+          gl.uniform1f(u('u_neonReact'), s.react); gl.uniform1f(u('u_neonWarp'), s.warp);
+          gl.uniform1f(u('u_neonScale'), s.scale); gl.uniform1f(u('u_neonSpec'), s.spec);
+          gl.uniform1f(u('u_neonTouchRadius'), s.touchRadius);
+          gl.uniform2f(u('u_rippleCenter'), state.ripple.center[0], state.ripple.center[1]);
+          gl.uniform1f(u('u_rippleStrength'), state.ripple.strength);
+          gl.uniform1f(u('u_rippleTime'), state.ripple.time);
+        },
+        4: (u) => {
+          gl.uniform1i(u('u_kdMode'), state.kdMode); gl.uniform1i(u('u_kdPalette'), state.kdPalette);
+          gl.uniform3fv(u('u_kdCol1'), state.kdCol1); gl.uniform3fv(u('u_kdCol2'), state.kdCol2); gl.uniform3fv(u('u_kdCol3'), state.kdCol3);
+          gl.uniform1f(u('u_kdSymmetry'), state.symmetry); gl.uniform1f(u('u_kdZoom'), state.zoom); gl.uniform1f(u('u_kdDotSize'), state.dotSize);
+          gl.uniform1f(u('u_kdSpacing'), state.spacing); gl.uniform1f(u('u_kdDensity'), state.density); gl.uniform1f(u('u_kdTwist'), state.twist);
+          gl.uniform1f(u('u_kdGlow'), state.glow); gl.uniform1f(u('u_kdRot'), state.rot);
+        }
+      };
+      // Uniforms que o programa nao usa voltam como null e o WebGL os ignora.
+      const setCommonUniforms = (u) => {
+        gl.uniform2f(u('u_resolution'), cvs.width, cvs.height);
+        gl.uniform1i(u('u_isGrid'), state.isGrid ? 1 : 0);
+        gl.uniform1f(u('u_audio'), audio.energy.total);
+        gl.uniform1f(u('u_bass'), audio.energy.bass);
+        gl.uniform1f(u('u_mid'), audio.energy.mid);
+        gl.uniform1f(u('u_treb'), audio.energy.treble);
+        gl.uniform1f(u('u_fuzz'), audio.fuzzDrive);
+        gl.uniform1f(u('u_masterBright'), state.bright);
+        gl.uniform1f(u('u_fisheye'), state.fisheye);
+        gl.uniform1i(u('u_circleEnable'), state.circleEnable ? 1 : 0);
+        gl.uniform2f(u('u_circleCenter'), state.circleCenter.x, state.circleCenter.y);
+        gl.uniform1f(u('u_circleRadius'), state.circleRadius);
+        gl.uniform1f(u('u_circleFeather'), state.circleFeather);
+      };
+      const drawWithPhase = (u, ph, offset = null) => {
+        gl.uniform1f(u('u_t'), ph.t + (offset ? offset.t : 0));
+        gl.uniform1f(u('u_flow'), ph.flow + (offset ? offset.flow : 0));
+        gl.uniform1f(u('u_rot'), ph.rot);
+        gl.uniform1f(u('u_pulse'), ph.pulse);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      };
+      const bindTex = (unit, tex, loc) => {
+        gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(loc, unit);
+      };
+
+      const renderFrame = (dt) => {
+        const style = state.style;
+        if (!styleProgramsReady(style)) return;
+        const useTrail = (style === 2 && !state.isGrid && state.s2.decay > 0.01);
+        const useLens = (style === 4 && !state.isGrid);
+        const scene = (useTrail || useLens) ? getTarget('curr') : null;
+        if (useTrail) { getTarget('trailA'); getTarget('trailB'); }
+
+        gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, audioTex);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 128, 1, gl.RGBA, gl.UNSIGNED_BYTE, audioTexBytes);
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, scene ? scene.fb : null);
+        gl.viewport(0, 0, cvs.width, cvs.height);
+        const prog = programs[`style${style}`];
+        gl.useProgram(prog.p);
+        setCommonUniforms(prog.u);
+        setStyleUniforms[style](prog.u);
+        const ph = phases[style];
+        if (phaseFade && !state.isGrid) {
+          drawWithPhase(prog.u, ph, phaseFade);
+          const x = Math.min(1, phaseFade.time / PHASE_FADE_S);
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
+          gl.blendColor(0, 0, 0, x * x * (3 - 2 * x));
+          drawWithPhase(prog.u, ph);
+          gl.disable(gl.BLEND);
+        } else {
+          drawWithPhase(prog.u, ph);
+        }
+
+        if (useLens) {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.useProgram(programs.lens.p);
+          setCommonUniforms(programs.lens.u);
+          gl.uniform1f(programs.lens.u('u_kdZoom'), state.zoom);
+          bindTex(0, scene.tex, programs.lens.u('u_src'));
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+        }
+
+        if (useTrail) {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, targets.trailB.fb);
+          gl.useProgram(programs.compose.p);
+          bindTex(0, scene.tex, programs.compose.u('u_curr'));
+          bindTex(1, targets.trailA.tex, programs.compose.u('u_trail'));
+          // Pelo tempo do quadro (referencia: 144 Hz), para o rastro durar igual no monitor e no projetor
+          gl.uniform1f(programs.compose.u('u_mixTrail'), Math.pow(state.s2.decay, dt * 144));
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.useProgram(programs.fade.p);
+          bindTex(0, targets.trailB.tex, programs.fade.u('u_prev'));
+          gl.uniform1f(programs.fade.u('u_decay'), 1.0);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+          [targets.trailA, targets.trailB] = [targets.trailB, targets.trailA];
+        }
+        warmupNextProgram();
+      };
+
+      const specCanvas = document.getElementById('spectrum-canvas');
+      const specCtx = specCanvas.getContext('2d');
+      const specSection = specCanvas.closest('details');
+      const drawSpectrum = () => {
+        const panelVisible = pipWin || !(hudHidden || drawer.classList.contains('collapsed'));
+        if (!specCtx || !panelVisible || !specSection.open) return;
+        const w = specCanvas.width, h = specCanvas.height;
+        specCtx.clearRect(0, 0, w, h);
+        specCtx.fillStyle = 'rgba(0, 245, 212, 0.85)';
+        const bw = w / audio.freqData.length;
+        const live = audio.isReady && !audio.isMuted;
+        for (let i=0;i<audio.freqData.length;i++) {
+          const raw = live ? (audio.freqData[i]/255) : 0.04;
+          specCtx.fillRect(i*bw, h - raw*h, Math.max(1, bw-0.8), raw*h);
+        }
+      };
 
       let lastTime = performance.now();
       function loop() {
         const now = performance.now(), dt = Math.min((now - lastTime)/1000, 0.05); lastTime = now;
         audio.update(dt, state.style);
+        advancePhase(state.style);
+        updatePhaseFade(dt);
 
         if (audio.isReady && !audio.isMuted && audio.timeData) {
           audio.analyser?.getByteTimeDomainData(audio.timeData);
@@ -2991,107 +3614,19 @@
             audioTexBytes[i*4+1] = Math.round(smoothTimeWave[i]);
           }
         }
-        gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, audioTex);
-        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 128, 1, gl.RGBA, gl.UNSIGNED_BYTE, audioTexBytes);
 
-        const useTrail = (state.style === 2 && !state.isGrid && state.s2.decay > 0.01);
-
-        gl.bindFramebuffer(gl.FRAMEBUFFER, useTrail ? rtCurr.fb : null);
-        gl.viewport(0, 0, cvs.width, cvs.height);
-        gl.useProgram(prog);
-        const sIdx = state.style === 4 ? 3 : (state.style === 1 ? 0 : (state.style === 2 ? 1 : 2));
-        gl.uniform2f(u('u_resolution'), cvs.width, cvs.height);
-        gl.uniform1f(u('u_style'), sIdx);
-        gl.uniform1i(u('u_isGrid'), state.isGrid ? 1 : 0);
-        gl.uniform1i(u('u_audioTex'), 2);
-        gl.uniform1f(u('u_audio'), audio.energy.total);
-        gl.uniform1f(u('u_bass'), audio.energy.bass);
-        gl.uniform1f(u('u_mid'), audio.energy.mid);
-        gl.uniform1f(u('u_treb'), audio.energy.treble);
-        gl.uniform1f(u('u_fuzz'), audio.fuzzDrive);
-        gl.uniform1f(u('u_waveP'), audio.wavePhase);
-        gl.uniform1f(u('u_spinP'), audio.spinPhase);
-        gl.uniform1f(u('u_masterBright'), state.bright);
-
-        gl.uniform3fv(u('u_dotColor'), state.s1.dotColor); gl.uniform3fv(u('u_dotColor2'), state.s1.dotColor2); gl.uniform3fv(u('u_dotColor3'), state.s1.dotColor3);
-        gl.uniform1f(u('u_dotBright'), state.s1.dotBright); gl.uniform1f(u('u_dotSize'), state.s1.dotSize); gl.uniform1f(u('u_spacing'), state.s1.spacing);
-        gl.uniform1f(u('u_maxScale'), state.s1.maxScale); gl.uniform1f(u('u_waveMod'), state.s1.waveMod); gl.uniform1f(u('u_colorReact'), state.s1.colorReact);
-        gl.uniform1i(u('u_kaleidoEnable'), state.s1.kaleidoEnable ? 1 : 0); gl.uniform1f(u('u_segments'), state.s1.segments); gl.uniform1f(u('u_twist'), state.s1.twist);
-        gl.uniform1f(u('u_zoom'), state.s1.zoom); gl.uniform1i(u('u_concentricEnable'), state.s1.concentricEnable ? 1 : 0); gl.uniform1f(u('u_ringScale'), state.s1.ringScale);
-        gl.uniform1f(u('u_dotSpeed'), state.s1.speed); gl.uniform1f(u('u_dotRot'), state.s1.rot);
-
-        gl.uniform3fv(u('u_oscCol1'), state.s2.col1); gl.uniform3fv(u('u_oscCol2'), state.s2.col2);
-        gl.uniform1f(u('u_oscReact'), state.s2.react); gl.uniform1f(u('u_oscAmp'), state.s2.amp); gl.uniform1f(u('u_oscFreq'), state.s2.freq);
-        gl.uniform1f(u('u_oscThick'), state.s2.thickness); gl.uniform1f(u('u_oscGlow'), state.s2.glow); gl.uniform1f(u('u_oscZoom'), state.s2.zoom);
-        gl.uniform1i(u('u_oscPhosphorMode'), state.s2.oscMode ? 1 : 0); gl.uniform1i(u('u_oscGridEnable'), state.s2.gridEnable ? 1 : 0);
-        gl.uniform1f(u('u_oscSubMode'), state.s2.subMode === 'lines' ? 0.0 : 1.0);
-        gl.uniform1f(u('u_oscLineCount'), state.s2.lineCount);
-        gl.uniform1f(u('u_oscRingCount'), state.s2.ringCount);
-        gl.uniform1f(u('u_oscLineSpacing'), state.s2.lineSpacing);
-        gl.uniform4fv(u('u_oscLineOffsets'), state.s2.lineOffsets);
-        gl.uniform4fv(u('u_oscRingOffsets'), state.s2.ringOffsets);
-
-        gl.uniform3fv(u('u_neonCol1'), state.s3.col1); gl.uniform3fv(u('u_neonCol2'), state.s3.col2); gl.uniform3fv(u('u_neonCol3'), state.s3.col3);
-        gl.uniform1f(u('u_neonReact'), state.s3.react); gl.uniform1f(u('u_neonWarp'), state.s3.warp); gl.uniform1f(u('u_neonSpeed'), state.s3.speed);
         state.ripple.time += dt;
         if (!state.ripple.active) state.ripple.strength = Math.max(0, state.ripple.strength - dt * 1.45);
-        gl.uniform1f(u('u_neonScale'), state.s3.scale); gl.uniform1f(u('u_neonSpec'), state.s3.spec);
-        gl.uniform1f(u('u_neonTouchRadius'), state.s3.touchRadius);
-        gl.uniform2f(u('u_rippleCenter'), state.ripple.center[0], state.ripple.center[1]);
-        gl.uniform1f(u('u_rippleStrength'), state.ripple.strength);
-        gl.uniform1f(u('u_rippleTime'), state.ripple.time);
 
-        gl.uniform1i(u('u_kdMode'), state.kdMode); gl.uniform1i(u('u_kdPalette'), state.kdPalette);
-        gl.uniform3fv(u('u_kdCol1'), state.kdCol1); gl.uniform3fv(u('u_kdCol2'), state.kdCol2); gl.uniform3fv(u('u_kdCol3'), state.kdCol3);
-        gl.uniform1f(u('u_kdSymmetry'), state.symmetry); gl.uniform1f(u('u_kdZoom'), state.zoom); gl.uniform1f(u('u_kdDotSize'), state.dotSize);
-        gl.uniform1f(u('u_kdSpacing'), state.spacing); gl.uniform1f(u('u_kdDensity'), state.density); gl.uniform1f(u('u_kdTwist'), state.twist);
-        gl.uniform1f(u('u_kdSpeed'), state.speed); gl.uniform1f(u('u_kdGlow'), state.glow); gl.uniform1f(u('u_kdRot'), state.rot);
-        gl.uniform1f(u('u_fisheye'), state.fisheye);
-        gl.uniform1i(u('u_circleEnable'), state.circleEnable ? 1 : 0);
-        gl.uniform2f(u('u_circleCenter'), state.circleCenter.x, state.circleCenter.y);
-        gl.uniform1f(u('u_circleRadius'), state.circleRadius);
-        gl.uniform1f(u('u_circleFeather'), state.circleFeather);
-        gl.drawArrays(gl.TRIANGLES, 0, 6);
-
-        if (useTrail) {
-          gl.bindFramebuffer(gl.FRAMEBUFFER, rtTrailB.fb);
-          gl.useProgram(progCompose);
-          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, rtCurr.tex); gl.uniform1i(uCompCurr, 0);
-          gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, rtTrailA.tex); gl.uniform1i(uCompTrail, 1);
-          gl.uniform1f(uCompMix, state.s2.decay);
-          gl.drawArrays(gl.TRIANGLES, 0, 6);
-
-          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-          gl.useProgram(progFade);
-          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, rtTrailB.tex); gl.uniform1i(uFadePrev, 0);
-          gl.uniform1f(uFadeDecay, 1.0);
-          gl.drawArrays(gl.TRIANGLES, 0, 6);
-
-          const tmp = rtTrailA; rtTrailA = rtTrailB; rtTrailB = tmp;
-        }
-
-        for (const specCanvas of getByIdAllRoots('spectrum-canvas')) {
-          const specCtx = specCanvas.getContext('2d');
-          if (!specCtx) continue;
-          const w = specCanvas.width, h = specCanvas.height;
-          specCtx.clearRect(0, 0, w, h);
-          const bw = w / audio.freqData.length;
-          for (let i=0;i<audio.freqData.length;i++) {
-            const raw = (audio.isReady && !audio.isMuted) ? (audio.freqData[i]/255) : 0.04;
-            specCtx.fillStyle = 'rgba(0, 245, 212, 0.85)';
-            specCtx.fillRect(i*bw, h - raw*h, Math.max(1, bw-0.8), raw*h);
-          }
-        }
-
+        if (!contextLost) renderFrame(dt);
+        drawSpectrum();
         requestAnimationFrame(loop);
       }
-      requestAnimationFrame(loop);
       bindControlsForRoot(document);
-      updateSpecLabels();
-      syncOscSubmodeUI();
-      syncCircleUIEverywhere();
-      syncModeMarkersEverywhere(state.style);
-      applyTransform();
+      restoreSettings();
+      setInterval(saveSettings, 2000); // so grava quando algo mudou
+      window.addEventListener('pagehide', saveSettings);
+      requestAnimationFrame(loop);
     });
   </script>
 </body>
