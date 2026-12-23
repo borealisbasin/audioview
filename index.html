@@ -751,6 +751,11 @@
           <button id="btn-fullscreen" class="btn-sub" style="flex:1;">Tela Cheia (F)</button>
           <button id="btn-undo-global" class="btn-sub" style="flex:1;">Desfazer (Ctrl+Z)</button>
         </div>
+        <div style="display:flex; gap:6px;">
+          <button id="btn-export-presets" class="btn-sub" style="flex:1;" title="Baixa um arquivo com os ajustes dos 4 modos e o mapeamento">Baixar presets</button>
+          <button id="btn-import-presets" class="btn-sub" style="flex:1;" title="Abre um arquivo baixado aqui e substitui os ajustes atuais">Importar presets</button>
+          <input type="file" id="input-import-presets" accept=".json,application/json" hidden>
+        </div>
         <button id="btn-reset-all" class="btn-sub" title="Volta todos os modos e o mapeamento ao padrão">Restaurar padrões</button>
         <div style="font-size:9.5px; font-family:var(--font-mono); color:var(--text-muted);">Ajustes e mapeamento são salvos sozinhos neste navegador</div>
       </div>
@@ -3067,6 +3072,18 @@
         }
         const bUndo = root.getElementById('btn-undo-global');
         if (bUndo && !bUndo.dataset.bound) { bUndo.dataset.bound = '1'; bUndo.onclick = undoCorner; }
+        const bExport = root.getElementById('btn-export-presets');
+        if (bExport && !bExport.dataset.bound) { bExport.dataset.bound = '1'; bExport.onclick = exportPresets; }
+        const bImport = root.getElementById('btn-import-presets'), importFile = root.getElementById('input-import-presets');
+        if (bImport && !bImport.dataset.bound) {
+          bImport.dataset.bound = '1';
+          bImport.onclick = () => importFile.click();
+          importFile.onchange = () => {
+            const file = importFile.files[0];
+            if (file) importPresets(file);
+            importFile.value = ''; // permite escolher o mesmo arquivo de novo
+          };
+        }
         const bReset = root.getElementById('btn-reset-all');
         if (bReset && !bReset.dataset.bound) { bReset.dataset.bound = '1'; bReset.onclick = resetAllSettings; }
       };
@@ -3128,12 +3145,15 @@
       };
       const defaultProfiles = mergeSaved(perModeProfiles);
       let lastSaved = '';
-      const saveSettings = () => {
+      const currentSettings = () => {
         saveCurrentModeProfile(state.style);
-        const json = JSON.stringify({
+        return {
           style: state.style, resApplyAll: state.resApplyAll, source: audio.sourceMode,
           mobile: document.body.classList.contains('layout-mobile'), profiles: perModeProfiles
-        });
+        };
+      };
+      const saveSettings = () => {
+        const json = JSON.stringify(currentSettings());
         if (json === lastSaved) return;
         try { localStorage.setItem(SETTINGS_KEY, json); lastSaved = json; } catch (_) {}
       };
@@ -3150,15 +3170,53 @@
         state.resApplyAll = applyAll;
         setCheckedAll('p-res-apply-all', applyAll);
       };
+      const applySettings = (saved) => {
+        setLayoutMobile(saved?.mobile === true);
+        if (!audioOn()) { // com o audio ligado, a fonte em uso continua
+          const source = saved?.source === 'mic' || !AudioEngine.canCaptureSystem ? 'mic' : 'system';
+          audio.sourceMode = source;
+          setValAll('select-audio-source', source);
+        }
+        loadProfiles(saved?.profiles, perModeProfiles[saved?.style] ? saved.style : 4, saved?.resApplyAll === true);
+      };
       const restoreSettings = () => {
         let saved = null;
         try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY)); } catch (_) {}
-        setLayoutMobile(saved?.mobile === true);
-        const source = saved?.source === 'mic' || !AudioEngine.canCaptureSystem ? 'mic' : 'system';
-        audio.sourceMode = source;
-        setValAll('select-audio-source', source);
-        loadProfiles(saved?.profiles, perModeProfiles[saved?.style] ? saved.style : 4, saved?.resApplyAll === true);
+        applySettings(saved);
       };
+
+      // Presets em arquivo: copia de seguranca e troca de computador
+      const flashLabel = (id, text, label) => {
+        setTxtAll(id, text);
+        clearTimeout(flashLabel[id]);
+        flashLabel[id] = setTimeout(() => setTxtAll(id, label), 2500);
+      };
+      const exportPresets = () => {
+        commitWheel();
+        const now = new Date();
+        const stamp = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16).replace(/[T:]/g, '-');
+        const json = JSON.stringify({ app: 'AudioView', ...currentSettings() }, null, 2);
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+        link.download = `audioview-presets-${stamp}.json`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      };
+      const importPresets = async (file) => {
+        let saved = null;
+        try { if (file.size < 1e6) saved = JSON.parse(await file.text()); } catch (_) {}
+        const modes = Object.keys(perModeProfiles);
+        if (!modes.some(k => saved?.profiles?.[k] && typeof saved.profiles[k] === 'object')) {
+          flashLabel('btn-import-presets', 'Arquivo inválido', 'Importar presets'); // nada foi alterado
+          return;
+        }
+        commitWheel();
+        for (const k of Object.keys(undoStacks)) delete undoStacks[k];
+        applySettings(saved);
+        saveSettings();
+        flashLabel('btn-import-presets', 'Importado', 'Importar presets');
+      };
+
       // Dois cliques, para nao perder o mapeamento sem querer
       let resetArmed = 0;
       const resetAllSettings = () => {
