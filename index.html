@@ -181,7 +181,7 @@
     }
     .mode-selector-pills {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 4px;
     }
     .mode-selector-btn {
@@ -441,6 +441,7 @@
         <button class="btn-pill" id="btn-select-s1" title="Atalho: 2">2 · EvilEye</button>
         <button class="btn-pill" id="btn-select-s2" title="Atalho: 3">3 · Osciloscope</button>
         <button class="btn-pill" id="btn-select-s3" title="Atalho: 4">4 · Liquid</button>
+        <button class="btn-pill" id="btn-select-s5" title="Atalho: 5">5 · Reflex</button>
       </div>
     </div>
     <div class="top-right">
@@ -469,9 +470,9 @@
           <label style="color:#fff;">Qualidade</label>
           <select id="p-render-res" style="max-width:62%; padding:5px 8px; font-size:10.5px;">
             <option value="720">720p (Mínima / Leve)</option>
-            <option value="1080" selected>1080p (Padrão)</option>
+            <option value="1080">1080p (Padrão)</option>
             <option value="1440">1440p (Alta / 2K)</option>
-            <option value="2160">2160p (4K / Máxima)</option>
+            <option value="2160" selected>2160p (4K / Máxima)</option>
           </select>
         </div>
         <button type="button" id="btn-circle-mode-top" class="btn-circle-highlight" title="Atalho: C (alterna entre círculo e a área anterior)">
@@ -483,7 +484,7 @@
           <div class="ctrl-row"><label>Suavizar Borda</label><input type="range" id="p-circle-feather" min="0.00" max="0.20" step="0.005" value="0.08"><span class="ctrl-val" id="v-circle-feather">40%</span></div>
         </div>
         <label class="check-row" style="font-size:10px; color:var(--text-muted);">
-          <input type="checkbox" id="p-res-apply-all">
+          <input type="checkbox" id="p-res-apply-all" checked>
           <span>Aplicar para todos os modos e áreas</span>
         </label>
       </div>
@@ -497,6 +498,7 @@
         <button type="button" class="mode-selector-btn" data-mode-style="1" title="2 · EvilEye">EvilEye</button>
         <button type="button" class="mode-selector-btn" data-mode-style="2" title="3 · Osciloscope">Osciloscope</button>
         <button type="button" class="mode-selector-btn" data-mode-style="3" title="4 · Liquid">Liquid</button>
+        <button type="button" class="mode-selector-btn" data-mode-style="5" title="5 · Reflex">Reflex</button>
       </div>
     </div>
 
@@ -736,6 +738,38 @@
           </div>
         </details>
       </div>
+
+      <!-- REFLEX PRO -->
+      <div id="container-style-5" style="display:none;">
+        <details open>
+          <summary>Reflex Pro (Área Ativa)</summary>
+          <div class="section-body">
+            <div class="ctrl-row"><label>Paleta de Cores</label>
+              <div style="display:flex; align-items:center; gap:5px; max-width:60%; flex:1; justify-content:flex-end;">
+                <select id="p5-palette" style="max-width:106px; padding:5px 6px;">
+                  <option value="0" selected>Ciclo Vídeo</option>
+                  <option value="1">Ciano / Violeta</option>
+                  <option value="2">Neon Plasma</option>
+                  <option value="3">Solar / Fogo</option>
+                  <option value="4">Personalizar</option>
+                </select>
+                <button type="button" class="swatch-btn" id="p5-col1" data-palette-sel="p5-palette" style="background:#00e5ff;" title="Cor 1 (Ciano / Base)"></button>
+                <button type="button" class="swatch-btn" id="p5-col2" data-palette-sel="p5-palette" style="background:#4b3cff;" title="Cor 2 (Azul / Violeta)"></button>
+                <button type="button" class="swatch-btn" id="p5-col3" data-palette-sel="p5-palette" style="background:#ff2ad4;" title="Cor 3 (Magenta / Pico)"></button>
+              </div>
+            </div>
+            <div class="ctrl-row"><label>Zoom</label><input type="range" id="p5-zoom" min="0.35" max="2.50" step="0.02" value="1.00"><span class="ctrl-val" id="v5-zoom">1.00</span></div>
+            <div class="ctrl-row"><label>Simetria (Segmentos)</label><input type="range" id="p5-symmetry" min="3" max="24" step="1" value="8"><span class="ctrl-val" id="v5-symmetry">8</span></div>
+            <div class="ctrl-row"><label>Raio do Núcleo</label><input type="range" id="p5-core-radius" min="0.05" max="0.45" step="0.01" value="0.22"><span class="ctrl-val" id="v5-core-radius">0.22</span></div>
+            <div class="ctrl-row"><label>Reflexos Externos</label><input type="range" id="p5-outer-reach" min="0.20" max="2.20" step="0.05" value="1.25"><span class="ctrl-val" id="v5-outer-reach">1.25</span></div>
+            <div class="ctrl-row"><label>Torção Espiral</label><input type="range" id="p5-twist" min="-3.00" max="3.00" step="0.05" value="0.65"><span class="ctrl-val" id="v5-twist">0.65</span></div>
+            <div class="ctrl-row"><label>Velocidade</label><input type="range" id="p5-speed" min="0.00" max="1.50" step="0.02" value="0.55"><span class="ctrl-val" id="v5-speed">0.55</span></div>
+            <div class="ctrl-row"><label>Rotação</label><input type="range" id="p5-rot" min="-2.00" max="2.00" step="0.05" value="0.25"><span class="ctrl-val" id="v5-rot">0.25</span></div>
+            <div class="ctrl-row"><label>Brilho / Glow</label><input type="range" id="p5-glow" min="0.30" max="2.60" step="0.05" value="1.45"><span class="ctrl-val" id="v5-glow">1.45</span></div>
+            <div class="ctrl-row"><label>Dispersão Cromática</label><input type="range" id="p5-ca" min="0.00" max="2.50" step="0.05" value="0.85"><span class="ctrl-val" id="v5-ca">0.85</span></div>
+          </div>
+        </details>
+      </div>
     </div>
 
     <details>
@@ -842,6 +876,10 @@
     uniform int u_kdMode, u_kdPalette;
     uniform vec3 u_kdCol1, u_kdCol2, u_kdCol3;
     uniform float u_kdSymmetry, u_kdZoom, u_kdDotSize, u_kdSpacing, u_kdDensity, u_kdTwist, u_kdGlow, u_kdRot;
+
+    uniform int u_rfPalette;
+    uniform vec3 u_rfCol1, u_rfCol2, u_rfCol3;
+    uniform float u_rfZoom, u_rfSymmetry, u_rfCoreRadius, u_rfOuterReach, u_rfTwist, u_rfGlow, u_rfCA;
 
     uniform float u_fisheye;
     uniform bool u_circleEnable;
@@ -1304,6 +1342,113 @@
       return acesToneMap(col);
     }
 
+    vec3 rfVideoCycle(float phase) {
+      float p = fract(phase);
+      vec3 c0 = vec3(0.02, 0.90, 0.96);
+      vec3 c1 = vec3(0.10, 0.34, 0.98);
+      vec3 c2 = vec3(0.52, 0.14, 0.96);
+      vec3 c3 = vec3(0.96, 0.16, 0.78);
+      float x = p * 4.0;
+      if (x < 1.0) return mix(c0, c1, smoothstep(0.0, 1.0, x));
+      if (x < 2.0) return mix(c1, c2, smoothstep(0.0, 1.0, x - 1.0));
+      if (x < 3.0) return mix(c2, c3, smoothstep(0.0, 1.0, x - 2.0));
+      return mix(c3, c0, smoothstep(0.0, 1.0, x - 3.0));
+    }
+
+    vec3 rfPaletteColor(float phase) {
+      float p = fract(phase);
+      if (u_rfPalette == 0) {
+        return rfVideoCycle(p);
+      } else if (u_rfPalette == 1) {
+        return vec3(0.32, 0.42, 0.58) + vec3(0.45, 0.48, 0.42) * cos(TAU * (p + vec3(0.55, 0.68, 0.85)));
+      } else if (u_rfPalette == 2) {
+        return vec3(0.48, 0.35, 0.58) + vec3(0.52, 0.58, 0.45) * cos(TAU * (p + vec3(0.00, 0.32, 0.72)));
+      } else if (u_rfPalette == 3) {
+        return vec3(0.55, 0.32, 0.18) + vec3(0.45, 0.45, 0.35) * cos(TAU * (p + vec3(0.00, 0.12, 0.28)));
+      }
+      if (p < 0.333) return mix(u_rfCol1, u_rfCol2, p / 0.333);
+      if (p < 0.666) return mix(u_rfCol2, u_rfCol3, (p - 0.333) / 0.333);
+      return mix(u_rfCol3, u_rfCol1, (p - 0.666) / 0.334);
+    }
+
+    float rfField(vec2 p, float t, float flow, float nSeg, float coreR, float outerReach, float twist, float bass, float mid, float treb) {
+      float r = length(p);
+      float a = atan(p.y, p.x);
+
+      float seg = TAU / max(3.0, nSeg);
+      float aTwisted = a + twist * 0.65 * log(max(r, 0.04)) + 0.18 * sin(r * 6.0 - t * 1.4) * (0.4 + mid * 0.6);
+      float aFold = abs(mod(aTwisted + TAU * 4.0, seg) - seg * 0.5);
+
+      float logR = log(max(r, 0.02));
+      vec2 polarP = vec2(aFold * (nSeg * 1.15), logR * 2.2 - flow * 0.75);
+
+      float w1 = fbm(polarP * 1.35 + vec2(t * 0.22, -t * 0.18)) - 0.5;
+      float w2 = fbm(polarP * 2.15 + vec2(3.7, 8.2) + vec2(-t * 0.28, t * 0.24)) - 0.5;
+      vec2 vP = vec2(polarP.x * 1.25 + w1 * (1.2 + mid * 0.8), polarP.y * 1.05 + w2 * (0.9 + bass * 0.5));
+      vec2 vor = dgVoronoi(vP, t * 0.65 + mid * 0.5);
+      float caustics = smoothstep(0.18, 0.012, vor.y);
+      float filaments = pow(max(0.0, sin(aFold * (nSeg * 6.0) + w1 * 7.5 + sin(logR * 10.0 - t * 2.0) * 1.2)), 4.0);
+
+      float breathe = 1.0 + bass * 0.16 + 0.04 * sin(t * 2.2);
+      float rCore = coreR * breathe;
+      float teeth = 0.016 * sin(aFold * nSeg * 4.0 + t * 2.8) + 0.012 * w1;
+      float innerEdge = r - (rCore + teeth);
+      float innerRing = exp(-sq(innerEdge / (0.014 + treb * 0.008)));
+      float coreMask = smoothstep(-0.02, 0.025, innerEdge);
+
+      float midEnv = smoothstep(rCore * 0.85, rCore * 1.35, r) * smoothstep(1.35, rCore * 1.6, r);
+      float rings = pow(0.5 + 0.5 * sin(r * 22.0 - flow * 3.2 + w2 * 4.0), 5.0) * midEnv;
+
+      float rayWave = pow(max(0.0, cos(aFold * nSeg * 0.5 + w1 * 1.8)), 3.0);
+      float outerEnv = smoothstep(rCore * 1.4, rCore * 1.4 + 0.65 * outerReach, r) * exp(-max(0.0, r - rCore * 1.2) / max(0.25, 0.58 * outerReach));
+      float outerRays = (0.35 + 0.95 * rayWave) * (0.4 + caustics * 0.9 + filaments * 0.55) * outerEnv * (0.75 + bass * 0.45 + treb * 0.45);
+
+      float val = innerRing * (1.25 + bass * 0.65);
+      val += (caustics * 0.95 + rings * 0.55 + filaments * 0.42) * midEnv * coreMask * (0.72 + mid * 0.45 + treb * 0.35);
+      val += outerRays * coreMask;
+      return val;
+    }
+
+    vec3 renderStyle5(vec2 uv) {
+      float peak = clamp(u_audio, 0.0, 1.0);
+      float aDrive = mix(0.32, 1.0, smoothstep(0.001, 0.09, peak));
+
+      float bass = softSat(u_bass * 1.45, 1.55);
+      float mid  = softSat(u_mid  * 1.45, 1.55);
+      float treb = softSat((u_treb + u_fuzz) * 1.55, 1.65);
+
+      vec2 p = uv / max(0.25, u_rfZoom);
+      p = kdRot2(p, u_rot);
+      float r = length(p);
+      float nSeg = max(3.0, floor(u_rfSymmetry + 0.5));
+      float coreR = clamp(u_rfCoreRadius, 0.05, 0.48);
+      float outerReach = clamp(u_rfOuterReach, 0.2, 2.5);
+
+      vec2 dir = (r > 1e-4) ? (p / r) : vec2(0.0);
+      float caAmt = u_rfCA * (0.004 + treb * 0.006) * smoothstep(coreR * 0.6, 1.1, r);
+
+      float fR = rfField(p + dir * caAmt, u_t, u_flow, nSeg, coreR, outerReach, u_rfTwist, bass, mid, treb);
+      float fG = rfField(p,               u_t, u_flow, nSeg, coreR, outerReach, u_rfTwist, bass, mid, treb);
+      float fB = rfField(p - dir * caAmt, u_t, u_flow, nSeg, coreR, outerReach, u_rfTwist, bass, mid, treb);
+
+      float cycle = fract(u_t * 0.065 + r * 0.28 + mid * 0.08);
+      vec3 cBase = rfPaletteColor(cycle);
+      vec3 cShift = rfPaletteColor(cycle + 0.20 + treb * 0.08);
+      vec3 cSpec = vec3(0.92, 0.96, 1.00);
+
+      vec3 col = vec3(0.0);
+      col.r += mix(cBase.r, cShift.r, smoothstep(0.3, 1.2, fR)) * pow(max(0.0, fR), 1.15);
+      col.g += mix(cBase.g, cShift.g, smoothstep(0.3, 1.2, fG)) * pow(max(0.0, fG), 1.15);
+      col.b += mix(cBase.b, cShift.b, smoothstep(0.3, 1.2, fB)) * pow(max(0.0, fB), 1.15);
+
+      float specMask = smoothstep(0.95, 1.85, fG);
+      col += cSpec * specMask * (0.35 + treb * 0.45);
+
+      float vig = smoothstep(2.05, 0.28, r);
+      col *= vig * u_rfGlow * clamp(u_masterBright, 0.2, 2.5) * aDrive * 0.92;
+      return acesToneMap(col);
+    }
+
     float circleMask(float d) {
       float rMax = clamp(u_circleRadius, 0.05, 0.495);
       float f = clamp(u_circleFeather, 0.002, rMax * 0.45);
@@ -1380,6 +1525,8 @@
       vec3 outCol = renderStyle2(uv);
       #elif STYLE == 3
       vec3 outCol = renderStyle3(uv);
+      #elif STYLE == 5
+      vec3 outCol = renderStyle5(uv);
       #else
       vec3 outCol = renderStyle4(uv);
       #endif
@@ -1435,6 +1582,13 @@
       1: [[1.000, 0.165, 0.078], [1.000, 0.478, 0.094], [1.000, 0.820, 0.400]],
       2: [[0.000, 0.960, 0.830], [1.000, 0.120, 0.560], [0.550, 1.000, 0.250]],
       3: [[0.150, 0.650, 1.000], [0.650, 0.180, 1.000], [0.000, 1.000, 0.880]]
+    };
+
+    const RF_PALETTES = {
+      0: [[0.02, 0.90, 0.96], [0.29, 0.24, 0.98], [0.96, 0.16, 0.78]],
+      1: [[0.00, 0.90, 1.00], [0.29, 0.24, 1.00], [0.76, 0.18, 1.00]],
+      2: [[0.00, 0.98, 0.78], [1.00, 0.16, 0.83], [0.46, 0.16, 1.00]],
+      3: [[1.00, 0.72, 0.15], [1.00, 0.30, 0.08], [0.95, 0.12, 0.45]]
     };
 
     const LIQUID_PALETTES = {
@@ -1717,6 +1871,7 @@
         style2: () => fsForStyle(2),
         style3: () => fsForStyle(3),
         style4: () => fsForStyle(4),
+        style5: () => fsForStyle(5),
         lens: () => fsForStyle(4, '#define PASS_LENS\n'),
         compose: () => document.getElementById('fs-compose').text,
         fade: () => document.getElementById('fs-fade').text
@@ -1725,9 +1880,10 @@
         1: ['style1'],
         2: ['style2', 'compose', 'fade'],
         3: ['style3'],
-        4: ['style4', 'lens']
+        4: ['style4', 'lens'],
+        5: ['style5']
       };
-      const warmupOrder = [4, 1, 2, 3].flatMap(k => programsByStyle[k]);
+      const warmupOrder = [4, 1, 2, 3, 5].flatMap(k => programsByStyle[k]);
       let programs = {};
       let parallelExt = null;
       let audioTex = null;
@@ -1821,6 +1977,7 @@
           lineSpacing: 1.00, lineOffsets: [0.0, 0.0, 0.0, 0.0], ringOffsets: [0.0, 0.0, 0.0, 0.0]
         },
         s3: { palette: 4, col1: [0.0, 0.96, 0.83], col2: [1.0, 0.12, 0.56], col3: [0.48, 0.17, 1.0], react: 1.40, warp: 1.55, speed: 0.95, scale: 2.10, spec: 1.35, touchRadius: 1.00 },
+        s5: { palette: 0, col1: [0.00, 0.90, 1.00], col2: [0.29, 0.24, 1.00], col3: [1.00, 0.16, 0.83], zoom: 1.00, symmetry: 8, coreRadius: 0.22, outerReach: 1.25, twist: 0.65, speed: 0.55, rot: 0.25, glow: 1.45, ca: 0.85 },
         ripple: { center: [0.0, 0.0], strength: 0.0, time: 0.0, active: false }
       };
 
@@ -1860,65 +2017,503 @@
       let savedRectCorners = cloneCorners(defaultCorners);
 
       const perModeProfiles = {
-        4: {
-          audio: makeAudioProfile(),
-          hud: makeHudProfile(),
-          format: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08, fisheye: 0.0 },
-          corners: cloneCorners(defaultCorners),
-          savedRectCorners: cloneCorners(defaultCorners),
-          kd: {
-            modeKey: 'ourpick', kdMode: 2, palette: 4,
-            col1: [0.659, 0.333, 0.969], col2: [1.000, 0.302, 0.302], col3: [1.000, 0.102, 1.000],
-            zoom: 3.36, symmetry: 12, dotSize: 2.36, spacing: 1.00, density: 14.0,
-            twist: 1.15, speed: 0.34, rot: 0.0, glow: 1.67
-          }
-        },
-        1: {
-          audio: makeAudioProfile(),
-          hud: makeHudProfile(),
-          format: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08, fisheye: 0.0 },
-          corners: cloneCorners(defaultCorners),
-          savedRectCorners: cloneCorners(defaultCorners),
-          s1: {
-            palette: 4,
-            dotColor: [1.000, 0.165, 0.078], dotColor2: [1.000, 0.478, 0.094], dotColor3: [1.000, 0.820, 0.400],
-            dotBright: 0.60, dotSize: 0.012, spacing: 0.64, maxScale: 2.5, waveMod: 1.45,
-            colorReact: 1.15, kaleidoEnable: true, segments: 9, twist: 0.00, zoom: 0.58,
-            speed: 0.27, rot: 0.50, concentricEnable: true, ringScale: 2.96
-          }
-        },
-        2: {
-          audio: makeAudioProfile(),
-          hud: makeHudProfile(),
-          format: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08, fisheye: 0.0 },
-          corners: cloneCorners(defaultCorners),
-          savedRectCorners: cloneCorners(defaultCorners),
-          s2: {
-            col1: [0.05, 0.96, 0.45], col2: [0.75, 1.0, 0.86],
-            react: 1.45, amp: 1.25, freq: 1.80, thickness: 0.004,
-            glow: 1.15, zoom: 1.00, oscMode: true, gridEnable: false,
-            subMode: 'lines', lineCount: 4, ringCount: 2, decay: 0.72,
-            lineSpacing: 1.00, lineOffsets: [0.0, 0.0, 0.0, 0.0], ringOffsets: [0.0, 0.0, 0.0, 0.0]
-          }
-        },
-        3: {
-          audio: makeAudioProfile(),
-          hud: makeHudProfile(),
-          format: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08, fisheye: 0.0 },
-          corners: cloneCorners(defaultCorners),
-          savedRectCorners: cloneCorners(defaultCorners),
-          s3: {
-            palette: 4, col1: [0.0, 0.96, 0.83], col2: [1.0, 0.12, 0.56], col3: [0.48, 0.17, 1.0],
-            react: 1.40, warp: 1.55, speed: 0.95, scale: 2.10, spec: 1.35, touchRadius: 1.00
-          }
-        }
+            "1": {
+                  "audio": {
+                        "sens": 1,
+                        "gain": 1.6,
+                        "gate": 0.17,
+                        "smoothing": 0.2,
+                        "antiFlicker": 1,
+                        "bassAtt": 1.55,
+                        "specStart": 0,
+                        "specEnd": 1,
+                        "presetKey": "manual",
+                        "bandBass": 1.9,
+                        "bandMid": 2.1,
+                        "bandTreb": 1.9
+                  },
+                  "hud": {
+                        "hudOpacity": 0,
+                        "bright": 1.95,
+                        "sat": 100,
+                        "resHeight": 2160
+                  },
+                  "format": {
+                        "circleEnable": false,
+                        "circleCenter": {
+                              "x": 0.5,
+                              "y": 0.5
+                        },
+                        "circleRadius": 0.44,
+                        "circleFeather": 0.08,
+                        "fisheye": 0
+                  },
+                  "corners": [
+                        {
+                              "x": -0.03500000000000003,
+                              "y": -0.03500000000000003
+                        },
+                        {
+                              "x": 1.0350000000000006,
+                              "y": -0.03500000000000003
+                        },
+                        {
+                              "x": 1.0350000000000006,
+                              "y": 1.0350000000000006
+                        },
+                        {
+                              "x": -0.03500000000000003,
+                              "y": 1.0350000000000006
+                        }
+                  ],
+                  "savedRectCorners": [
+                        {
+                              "x": -0.26950503201666687,
+                              "y": -0.20347125503166869
+                        },
+                        {
+                              "x": 1.1330466986833339,
+                              "y": -0.20347125503166869
+                        },
+                        {
+                              "x": 1.1330466986833339,
+                              "y": 1.199080475668332
+                        },
+                        {
+                              "x": -0.26950503201666687,
+                              "y": 1.199080475668332
+                        }
+                  ],
+                  "s1": {
+                        "palette": 4,
+                        "dotColor": [
+                              0.15,
+                              0.65,
+                              1
+                        ],
+                        "dotColor2": [
+                              0.65,
+                              0.18,
+                              1
+                        ],
+                        "dotColor3": [
+                              0,
+                              0.5686274509803921,
+                              0.5019607843137255
+                        ],
+                        "dotBright": 0.64,
+                        "dotSize": 0.012,
+                        "spacing": 0.96,
+                        "maxScale": 2.5,
+                        "waveMod": 3.25,
+                        "colorReact": 1.85,
+                        "kaleidoEnable": true,
+                        "segments": 14,
+                        "twist": 0.05,
+                        "zoom": 0.4,
+                        "speed": 0.34,
+                        "rot": 1.3,
+                        "concentricEnable": true,
+                        "ringScale": 2.96
+                  }
+            },
+            "2": {
+                  "audio": {
+                        "sens": 1.1,
+                        "gain": 1.5,
+                        "gate": 0.09,
+                        "smoothing": 0.14,
+                        "antiFlicker": 1,
+                        "bassAtt": 1.45,
+                        "specStart": 0,
+                        "specEnd": 1,
+                        "presetKey": "default",
+                        "bandBass": 1.9,
+                        "bandMid": 1.4,
+                        "bandTreb": 1.9
+                  },
+                  "hud": {
+                        "hudOpacity": 0,
+                        "bright": 1.95,
+                        "sat": 100,
+                        "resHeight": 2160
+                  },
+                  "format": {
+                        "circleEnable": false,
+                        "circleCenter": {
+                              "x": 0.5,
+                              "y": 0.5
+                        },
+                        "circleRadius": 0.44,
+                        "circleFeather": 0.08,
+                        "fisheye": 0
+                  },
+                  "corners": [
+                        {
+                              "x": -0.03500000000000003,
+                              "y": -0.03500000000000003
+                        },
+                        {
+                              "x": 1.0350000000000006,
+                              "y": -0.03500000000000003
+                        },
+                        {
+                              "x": 1.0350000000000006,
+                              "y": 1.0350000000000006
+                        },
+                        {
+                              "x": -0.03500000000000003,
+                              "y": 1.0350000000000006
+                        }
+                  ],
+                  "savedRectCorners": [
+                        {
+                              "x": -0.26950503201666687,
+                              "y": -0.20347125503166869
+                        },
+                        {
+                              "x": 1.1330466986833339,
+                              "y": -0.20347125503166869
+                        },
+                        {
+                              "x": 1.1330466986833339,
+                              "y": 1.199080475668332
+                        },
+                        {
+                              "x": -0.26950503201666687,
+                              "y": 1.199080475668332
+                        }
+                  ],
+                  "s2": {
+                        "col1": [
+                              0.05,
+                              0.96,
+                              0.45
+                        ],
+                        "col2": [
+                              0.75,
+                              1,
+                              0.86
+                        ],
+                        "react": 2.1,
+                        "amp": 1.65,
+                        "freq": 1.8,
+                        "thickness": 0.004,
+                        "glow": 0.9,
+                        "zoom": 0.45,
+                        "oscMode": true,
+                        "gridEnable": false,
+                        "subMode": "lines",
+                        "lineCount": 4,
+                        "ringCount": 2,
+                        "decay": 0.28,
+                        "lineSpacing": 0.84,
+                        "lineOffsets": [
+                              0,
+                              0.030361772193287718,
+                              0,
+                              0
+                        ],
+                        "ringOffsets": [
+                              0,
+                              0,
+                              0,
+                              0
+                        ]
+                  }
+            },
+            "3": {
+                  "audio": {
+                        "sens": 1.8,
+                        "gain": 0.8,
+                        "gate": 0.17,
+                        "smoothing": 0.96,
+                        "antiFlicker": 1,
+                        "bassAtt": 1.6,
+                        "specStart": 0,
+                        "specEnd": 1,
+                        "presetKey": "manual",
+                        "bandBass": 2.2,
+                        "bandMid": 1.55,
+                        "bandTreb": 1.9
+                  },
+                  "hud": {
+                        "hudOpacity": 0,
+                        "bright": 1.95,
+                        "sat": 100,
+                        "resHeight": 2160
+                  },
+                  "format": {
+                        "circleEnable": false,
+                        "circleCenter": {
+                              "x": 0.5,
+                              "y": 0.5
+                        },
+                        "circleRadius": 0.44,
+                        "circleFeather": 0.08,
+                        "fisheye": 0
+                  },
+                  "corners": [
+                        {
+                              "x": -0.03500000000000003,
+                              "y": -0.03500000000000003
+                        },
+                        {
+                              "x": 1.0350000000000006,
+                              "y": -0.03500000000000003
+                        },
+                        {
+                              "x": 1.0350000000000006,
+                              "y": 1.0350000000000006
+                        },
+                        {
+                              "x": -0.03500000000000003,
+                              "y": 1.0350000000000006
+                        }
+                  ],
+                  "savedRectCorners": [
+                        {
+                              "x": -0.26950503201666687,
+                              "y": -0.20347125503166869
+                        },
+                        {
+                              "x": 1.1330466986833339,
+                              "y": -0.20347125503166869
+                        },
+                        {
+                              "x": 1.1330466986833339,
+                              "y": 1.199080475668332
+                        },
+                        {
+                              "x": -0.26950503201666687,
+                              "y": 1.199080475668332
+                        }
+                  ],
+                  "s3": {
+                        "palette": 4,
+                        "col1": [
+                              0.5215686274509804,
+                              1,
+                              0.7607843137254902
+                        ],
+                        "col2": [
+                              0.26666666666666666,
+                              0.6941176470588235,
+                              1
+                        ],
+                        "col3": [
+                              0,
+                              0.8705882352941177,
+                              0.7843137254901961
+                        ],
+                        "react": 2.5,
+                        "warp": 0.9,
+                        "speed": 0.65,
+                        "scale": 4,
+                        "spec": 2.5,
+                        "touchRadius": 0.22
+                  }
+            },
+            "4": {
+                  "audio": {
+                        "sens": 3.4,
+                        "gain": 1.5,
+                        "gate": 0.09,
+                        "smoothing": 0.58,
+                        "antiFlicker": 0.85,
+                        "bassAtt": 1.05,
+                        "specStart": 0,
+                        "specEnd": 1,
+                        "presetKey": "manual",
+                        "bandBass": 1.85,
+                        "bandMid": 1.4,
+                        "bandTreb": 1.9
+                  },
+                  "hud": {
+                        "hudOpacity": 0,
+                        "bright": 1.95,
+                        "sat": 100,
+                        "resHeight": 2160
+                  },
+                  "format": {
+                        "circleEnable": false,
+                        "circleCenter": {
+                              "x": 0.5,
+                              "y": 0.5
+                        },
+                        "circleRadius": 0.44,
+                        "circleFeather": 0.08,
+                        "fisheye": 0
+                  },
+                  "corners": [
+                        {
+                              "x": -0.03500000000000003,
+                              "y": -0.03500000000000003
+                        },
+                        {
+                              "x": 1.0350000000000006,
+                              "y": -0.03500000000000003
+                        },
+                        {
+                              "x": 1.0350000000000006,
+                              "y": 1.0350000000000006
+                        },
+                        {
+                              "x": -0.03500000000000003,
+                              "y": 1.0350000000000006
+                        }
+                  ],
+                  "savedRectCorners": [
+                        {
+                              "x": -0.26950503201666687,
+                              "y": -0.20347125503166869
+                        },
+                        {
+                              "x": 1.1330466986833339,
+                              "y": -0.20347125503166869
+                        },
+                        {
+                              "x": 1.1330466986833339,
+                              "y": 1.199080475668332
+                        },
+                        {
+                              "x": -0.26950503201666687,
+                              "y": 1.199080475668332
+                        }
+                  ],
+                  "kd": {
+                        "modeKey": "ourpick",
+                        "kdMode": 2,
+                        "palette": 4,
+                        "col1": [
+                              0.19607843137254902,
+                              1,
+                              0.0196078431372549
+                        ],
+                        "col2": [
+                              0.8627450980392157,
+                              0.0392156862745098,
+                              1
+                        ],
+                        "col3": [
+                              0,
+                              0.9607843137254902,
+                              0.8627450980392157
+                        ],
+                        "zoom": 3.14,
+                        "symmetry": 11,
+                        "dotSize": 1.82,
+                        "spacing": 1.16,
+                        "density": 14,
+                        "twist": 0.8,
+                        "speed": 0.47,
+                        "rot": 0.38,
+                        "glow": 1.66
+                  }
+            },
+            "5": {
+                  "audio": {
+                        "sens": 4.9,
+                        "gain": 1,
+                        "gate": 0.09,
+                        "smoothing": 0.12,
+                        "antiFlicker": 1,
+                        "bassAtt": 1.3,
+                        "specStart": 0,
+                        "specEnd": 1,
+                        "presetKey": "default",
+                        "bandBass": 1.9,
+                        "bandMid": 1.4,
+                        "bandTreb": 1.9
+                  },
+                  "hud": {
+                        "hudOpacity": 0,
+                        "bright": 1.35,
+                        "sat": 100,
+                        "resHeight": 2160
+                  },
+                  "format": {
+                        "circleEnable": false,
+                        "circleCenter": {
+                              "x": 0.5,
+                              "y": 0.5
+                        },
+                        "circleRadius": 0.44,
+                        "circleFeather": 0.08,
+                        "fisheye": 0
+                  },
+                  "corners": [
+                        {
+                              "x": 0,
+                              "y": 0
+                        },
+                        {
+                              "x": 1,
+                              "y": 0
+                        },
+                        {
+                              "x": 1,
+                              "y": 1
+                        },
+                        {
+                              "x": 0,
+                              "y": 1
+                        }
+                  ],
+                  "savedRectCorners": [
+                        {
+                              "x": -0.26950503201666687,
+                              "y": -0.20347125503166869
+                        },
+                        {
+                              "x": 1.1330466986833339,
+                              "y": -0.20347125503166869
+                        },
+                        {
+                              "x": 1.1330466986833339,
+                              "y": 1.199080475668332
+                        },
+                        {
+                              "x": -0.26950503201666687,
+                              "y": 1.199080475668332
+                        }
+                  ],
+                  "s5": {
+                        "palette": 4,
+                        "col1": [
+                              0.9803921568627451,
+                              0.4117647058823529,
+                              0.00784313725490196
+                        ],
+                        "col2": [
+                              1,
+                              0.13333333333333333,
+                              0.0784313725490196
+                        ],
+                        "col3": [
+                              0.9490196078431372,
+                              0.6,
+                              0.12156862745098039
+                        ],
+                        "zoom": 0.35,
+                        "symmetry": 8,
+                        "coreRadius": 0.05,
+                        "outerReach": 2.2,
+                        "twist": -0.1,
+                        "speed": 0.48,
+                        "rot": 0.15,
+                        "glow": 2.2,
+                        "ca": 0.95
+                  }
+            }
       };
 
       const perModeFormat = {
         4: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08, fisheye: 0.0 },
         1: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08, fisheye: 0.0 },
         2: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08, fisheye: 0.0 },
-        3: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08, fisheye: 0.0 }
+        3: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08, fisheye: 0.0 },
+        5: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08, fisheye: 0.0 }
       };
 
       const drawer = document.getElementById('sidebar-drawer');
@@ -1955,7 +2550,8 @@
           { id: 'btn-select-s4', style: 4 },
           { id: 'btn-select-s1', style: 1 },
           { id: 'btn-select-s2', style: 2 },
-          { id: 'btn-select-s3', style: 3 }
+          { id: 'btn-select-s3', style: 3 },
+          { id: 'btn-select-s5', style: 5 }
         ];
         for (const b of styleButtons) {
           for (const el of getByIdAllRoots(b.id)) {
@@ -1971,10 +2567,12 @@
           const c1 = r.getElementById('container-style-1');
           const c2 = r.getElementById('container-style-2');
           const c3 = r.getElementById('container-style-3');
+          const c5 = r.getElementById('container-style-5');
           if (c4) c4.style.display = style === 4 ? 'block' : 'none';
           if (c1) c1.style.display = style === 1 ? 'block' : 'none';
           if (c2) c2.style.display = style === 2 ? 'block' : 'none';
           if (c3) c3.style.display = style === 3 ? 'block' : 'none';
+          if (c5) c5.style.display = style === 5 ? 'block' : 'none';
           const activeContainer = r.getElementById(`container-style-${style}`);
           const det = activeContainer?.querySelector('details');
           if (det) det.open = true;
@@ -2077,6 +2675,10 @@
         } else if (styleKey === 3) {
           prof.s3 = Object.assign({}, state.s3, {
             col1: cloneVec3(state.s3.col1), col2: cloneVec3(state.s3.col2), col3: cloneVec3(state.s3.col3)
+          });
+        } else if (styleKey === 5) {
+          prof.s5 = Object.assign({}, state.s5, {
+            col1: cloneVec3(state.s5.col1), col2: cloneVec3(state.s5.col2), col3: cloneVec3(state.s5.col3)
           });
         }
       };
@@ -2193,6 +2795,20 @@
           setValAll('p3-scale', s3.scale); setTxtAll('v3-scale', s3.scale.toFixed(2));
           setValAll('p3-spec', s3.spec); setTxtAll('v3-spec', s3.spec.toFixed(2));
           setValAll('p3-touch-radius', s3.touchRadius); setTxtAll('v3-touch-radius', Math.round(s3.touchRadius*100)+'%');
+        } else if (styleKey === 5 && prof.s5) {
+          const s5 = prof.s5;
+          state.s5 = Object.assign({}, s5, { col1: cloneVec3(s5.col1), col2: cloneVec3(s5.col2), col3: cloneVec3(s5.col3) });
+          setValAll('p5-palette', s5.palette);
+          setPaletteSwatchesAll(['p5-col1', 'p5-col2', 'p5-col3'], [s5.col1, s5.col2, s5.col3]);
+          setValAll('p5-zoom', s5.zoom); setTxtAll('v5-zoom', s5.zoom.toFixed(2));
+          setValAll('p5-symmetry', s5.symmetry); setTxtAll('v5-symmetry', String(Math.round(s5.symmetry)));
+          setValAll('p5-core-radius', s5.coreRadius); setTxtAll('v5-core-radius', s5.coreRadius.toFixed(2));
+          setValAll('p5-outer-reach', s5.outerReach); setTxtAll('v5-outer-reach', s5.outerReach.toFixed(2));
+          setValAll('p5-twist', s5.twist); setTxtAll('v5-twist', s5.twist.toFixed(2));
+          setValAll('p5-speed', s5.speed); setTxtAll('v5-speed', s5.speed.toFixed(2));
+          setValAll('p5-rot', s5.rot); setTxtAll('v5-rot', s5.rot.toFixed(2));
+          setValAll('p5-glow', s5.glow); setTxtAll('v5-glow', s5.glow.toFixed(2));
+          setValAll('p5-ca', s5.ca); setTxtAll('v5-ca', s5.ca.toFixed(2));
         }
       };
 
@@ -2275,7 +2891,7 @@
           circleFeather: state.circleFeather,
           fisheye: state.fisheye
         };
-        [4, 1, 2, 3].forEach(k => {
+        [4, 1, 2, 3, 5].forEach(k => {
           perModeFormat[k] = {
             circleEnable: snap.circleEnable,
             circleCenter: { x: snap.circleCenter.x, y: snap.circleCenter.y },
@@ -2697,6 +3313,9 @@
         bindSwatch('p3-col1', () => state.s3.col1, v => state.s3.col1 = v, 'p3-palette', () => { state.s3.palette = 4; });
         bindSwatch('p3-col2', () => state.s3.col2, v => state.s3.col2 = v, 'p3-palette', () => { state.s3.palette = 4; });
         bindSwatch('p3-col3', () => state.s3.col3, v => state.s3.col3 = v, 'p3-palette', () => { state.s3.palette = 4; });
+        bindSwatch('p5-col1', () => state.s5.col1, v => state.s5.col1 = v, 'p5-palette', () => { state.s5.palette = 4; });
+        bindSwatch('p5-col2', () => state.s5.col2, v => state.s5.col2 = v, 'p5-palette', () => { state.s5.palette = 4; });
+        bindSwatch('p5-col3', () => state.s5.col3, v => state.s5.col3 = v, 'p5-palette', () => { state.s5.palette = 4; });
       };
       bindAllSwatches();
 
@@ -2937,6 +3556,17 @@
         bindRRoot('p3-spec', 'v3-spec', v => state.s3.spec = v);
         bindRRoot('p3-touch-radius', 'v3-touch-radius', v => state.s3.touchRadius = v, x => Math.round(x * 100) + '%');
 
+        // Reflex
+        bindRRoot('p5-zoom', 'v5-zoom', v => state.s5.zoom = v);
+        bindRRoot('p5-symmetry', 'v5-symmetry', v => state.s5.symmetry = v, x => String(Math.round(x)));
+        bindRRoot('p5-core-radius', 'v5-core-radius', v => state.s5.coreRadius = v);
+        bindRRoot('p5-outer-reach', 'v5-outer-reach', v => state.s5.outerReach = v);
+        bindRRoot('p5-twist', 'v5-twist', v => state.s5.twist = v);
+        bindRRoot('p5-speed', 'v5-speed', v => state.s5.speed = v);
+        bindRRoot('p5-rot', 'v5-rot', v => state.s5.rot = v);
+        bindRRoot('p5-glow', 'v5-glow', v => state.s5.glow = v);
+        bindRRoot('p5-ca', 'v5-ca', v => state.s5.ca = v);
+
         // Paletas
         const p4Pal = root.getElementById('p4-palette');
         if (p4Pal && !p4Pal.dataset.bound) {
@@ -2977,6 +3607,20 @@
             if (pal) {
               state.s3.col1 = pal[0].slice(); state.s3.col2 = pal[1].slice(); state.s3.col3 = pal[2].slice();
               setPaletteSwatchesAll(['p3-col1', 'p3-col2', 'p3-col3'], pal);
+            }
+          };
+        }
+        const p5Pal = root.getElementById('p5-palette');
+        if (p5Pal && !p5Pal.dataset.bound) {
+          p5Pal.dataset.bound = '1';
+          p5Pal.onchange = (e) => {
+            const val = parseInt(e.target.value, 10);
+            state.s5.palette = val;
+            setValAll('p5-palette', val);
+            const pal = RF_PALETTES[val];
+            if (pal) {
+              state.s5.col1 = pal[0].slice(); state.s5.col2 = pal[1].slice(); state.s5.col3 = pal[2].slice();
+              setPaletteSwatchesAll(['p5-col1', 'p5-col2', 'p5-col3'], pal);
             }
           };
         }
@@ -3133,7 +3777,7 @@
       };
 
       // Ajustes e mapeamento ficam salvos neste navegador
-      const SETTINGS_KEY = 'audioview-settings-v1';
+      const SETTINGS_KEY = 'audioview-settings-v2';
       // Copia 'def' trocando so o que veio salvo com o mesmo tipo: dado estragado ou antigo nao quebra a tela
       const mergeSaved = (def, val) => {
         if (Array.isArray(def)) return def.map((d, i) => mergeSaved(d, Array.isArray(val) ? val[i] : undefined));
@@ -3177,7 +3821,7 @@
           audio.sourceMode = source;
           setValAll('select-audio-source', source);
         }
-        loadProfiles(saved?.profiles, perModeProfiles[saved?.style] ? saved.style : 4, saved?.resApplyAll === true);
+        loadProfiles(saved?.profiles, perModeProfiles[saved?.style] ? saved.style : 4, typeof saved?.resApplyAll === 'boolean' ? saved.resApplyAll : true);
       };
       const restoreSettings = () => {
         let saved = null;
@@ -3230,7 +3874,7 @@
         setTxtAll('btn-reset-all', RESET_LABEL);
         commitWheel();
         for (const k of Object.keys(undoStacks)) delete undoStacks[k];
-        loadProfiles(null, state.style, false);
+        loadProfiles(null, 4, true);
         saveSettings();
       };
       const RESET_LABEL = 'Restaurar padrões';
@@ -3239,7 +3883,8 @@
         { id: 'btn-select-s4', style: 4 },
         { id: 'btn-select-s1', style: 1 },
         { id: 'btn-select-s2', style: 2 },
-        { id: 'btn-select-s3', style: 3 }
+        { id: 'btn-select-s3', style: 3 },
+        { id: 'btn-select-s5', style: 5 }
       ];
       styleButtons.forEach(({ id, style }) => {
         const el = document.getElementById(id); if (!el) return;
@@ -3446,6 +4091,7 @@
         else if (k==='2') selectStyleMode(1);
         else if (k==='3') selectStyleMode(2);
         else if (k==='4') selectStyleMode(3);
+        else if (k==='5') selectStyleMode(5);
         else if (k==='escape') {
           pop.classList.remove('open');
           if (document.fullscreenElement) document.exitFullscreen?.().catch(()=>{});
@@ -3462,7 +4108,7 @@
       // Cada modo acumula as proprias fases, ja multiplicadas pelo som e pelos sliders do momento.
       //   t: tempo do efeito   flow: avanco radial / giro das dobras   rot: rotacao   pulse: ciclo 0 a 1
       const newPhase = () => ({ t: 0, flow: 0, rot: 0, pulse: 0 });
-      const phases = { 1: newPhase(), 2: newPhase(), 3: newPhase(), 4: newPhase() };
+      const phases = { 1: newPhase(), 2: newPhase(), 3: newPhase(), 4: newPhase(), 5: newPhase() };
       const FULL_TURN = Math.PI * 2;
       const softSat = (v, cap) => cap * (1 - Math.exp(-Math.max(0, v) / cap)); // igual ao shader
       const advancePhase = (style) => {
@@ -3480,6 +4126,13 @@
           const speed = Math.max(0.1, Math.min(2.5, state.s3.speed));
           ph.t += (w * 0.38 + s * 0.18) * speed;
           ph.rot += s * 0.16 * speed;
+        } else if (style === 5) {
+          const speed = Math.max(0, state.s5.speed);
+          const bassMod = softSat(audio.energy.bass * 1.45, 1.55);
+          const dt = (w * 0.45 + s * 0.20) * speed;
+          ph.t += dt;
+          ph.flow += dt * (0.60 + bassMod * 0.40);
+          ph.rot += (w * 0.08 + s * 0.18) * speed * state.s5.rot;
         } else {
           const speed = Math.max(0.18, state.speed * 2);
           const mid = softSat(audio.energy.mid * 1.55, 1.55);
@@ -3549,6 +4202,14 @@
           gl.uniform1f(u('u_kdSymmetry'), state.symmetry); gl.uniform1f(u('u_kdZoom'), state.zoom); gl.uniform1f(u('u_kdDotSize'), state.dotSize);
           gl.uniform1f(u('u_kdSpacing'), state.spacing); gl.uniform1f(u('u_kdDensity'), state.density); gl.uniform1f(u('u_kdTwist'), state.twist);
           gl.uniform1f(u('u_kdGlow'), state.glow); gl.uniform1f(u('u_kdRot'), state.rot);
+        },
+        5: (u) => {
+          const s = state.s5;
+          gl.uniform1i(u('u_rfPalette'), s.palette);
+          gl.uniform3fv(u('u_rfCol1'), s.col1); gl.uniform3fv(u('u_rfCol2'), s.col2); gl.uniform3fv(u('u_rfCol3'), s.col3);
+          gl.uniform1f(u('u_rfZoom'), s.zoom); gl.uniform1f(u('u_rfSymmetry'), s.symmetry);
+          gl.uniform1f(u('u_rfCoreRadius'), s.coreRadius); gl.uniform1f(u('u_rfOuterReach'), s.outerReach);
+          gl.uniform1f(u('u_rfTwist'), s.twist); gl.uniform1f(u('u_rfGlow'), s.glow); gl.uniform1f(u('u_rfCA'), s.ca);
         }
       };
       // Uniforms que o programa nao usa voltam como null e o WebGL os ignora.
