@@ -6,8 +6,8 @@
   <title>AudioView - Multi-Surface Pro v5.3.7</title>
   <style>
     :root {
-      --hud-alpha: 0.0;
-      --hud-alpha-pill: 0.0;
+      --hud-alpha: 0.96;
+      --hud-alpha-pill: 0.96;
       --bg: #09090d;
       --panel: rgba(18, 18, 24, var(--hud-alpha));
       --panel-soft: rgba(22, 22, 28, var(--hud-alpha-pill));
@@ -86,7 +86,7 @@
     .warp-pin::after {
       content: attr(data-corner); position: absolute; top: -17px; left: 50%; transform: translateX(-50%);
       font-size: 9.5px; font-family: var(--font-mono); font-weight: 700; color: rgba(255,255,255,0.92);
-      text-shadow: 0 1px 4px #000; pointer-events: none;
+      pointer-events: none;
     }
     #pin-2::after, #pin-3::after {
       top: auto; bottom: -17px;
@@ -423,6 +423,644 @@
       color: #fff; padding: 8px 12px; border-radius: 10px; font-size: 10.5px;
       font-family: var(--font-mono); display: none; max-width: 360px;
     }
+  
+    
+    /* --- Transição de fonte clara/escura conforme transparência do HUD (50% -> 20%) --- */
+    :root {
+      --hud-light-mix: 0;
+    }
+    body.menu-light #sidebar-drawer,
+    body.menu-light #top-bar,
+    body.menu-light #btn-hud-float,
+    body.menu-light .style-group,
+    body.menu-light .device-toggle,
+    body.menu-light .btn-top,
+    body.menu-light .btn-pill,
+    body.menu-light .drawer-drag-bar,
+    body.menu-light summary,
+    body.menu-light .ctrl-row label,
+    body.menu-light .ctrl-row .ctrl-val,
+    body.menu-light .check-row,
+    body.menu-light .hud-glass-bar,
+    body.menu-light .av-select-trigger,
+    body.menu-light .av-select-menu,
+    body.menu-light .av-select-option {
+      transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, text-shadow 0.16s ease;
+    }
+    body.menu-light.hud-light-font #top-bar .btn-pill,
+    body.menu-light.hud-light-font #top-bar .btn-top,
+    body.menu-light.hud-light-font #btn-hud-float {
+      color: rgba(244, 248, 253, var(--hud-light-mix));
+      border-color: rgba(255, 255, 255, calc(0.35 + var(--hud-light-mix) * 0.40));
+      text-shadow: 0 1px 4px rgba(0, 0, 0, calc(0.55 * var(--hud-light-mix)));
+    }
+    body.menu-light.hud-light-font #top-bar .btn-pill.active,
+    body.menu-light.hud-light-font #top-bar .btn-top.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, calc(0.14 + var(--hud-light-mix) * 0.14));
+    }
+    body.menu-light.hud-light-font #sidebar-drawer,
+    body.menu-light.hud-light-font #sidebar-drawer .drawer-drag-bar,
+    body.menu-light.hud-light-font #sidebar-drawer summary,
+    body.menu-light.hud-light-font #sidebar-drawer .ctrl-row label,
+    body.menu-light.hud-light-font #sidebar-drawer .ctrl-row .ctrl-val,
+    body.menu-light.hud-light-font #sidebar-drawer .check-row,
+    body.menu-light.hud-light-font #sidebar-drawer .hud-glass-bar,
+    body.menu-light.hud-light-font #sidebar-drawer .drawer-mini-btn {
+      color: rgba(244, 248, 253, calc(0.15 + var(--hud-light-mix) * 0.85));
+      text-shadow: 0 1px 4px rgba(0, 0, 0, calc(0.60 * var(--hud-light-mix)));
+    }
+    body.menu-light.hud-light-font #sidebar-drawer summary::after {
+      color: rgba(244, 248, 253, calc(0.15 + var(--hud-light-mix) * 0.85));
+    }
+    body.menu-light.hud-light-font .av-select-trigger,
+    body.menu-light.hud-light-font .av-select-menu,
+    body.menu-light.hud-light-font .av-select-option {
+      color: rgba(244, 248, 253, calc(0.20 + var(--hud-light-mix) * 0.80));
+    }
+    body.menu-light.hud-light-font .av-select-menu {
+      background: rgba(18, 22, 32, calc(0.25 + var(--hud-light-mix) * 0.62));
+    }
+
+    /* --- Toggle de Tema Claro / Escuro (Sol / Lua) no topo do menu --- */
+    .theme-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 46px;
+      height: 22px;
+      padding: 2px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+      transition: background 0.22s ease, border-color 0.22s ease;
+      flex-shrink: 0;
+    }
+    .theme-switch:hover {
+      background: rgba(255, 255, 255, 0.20);
+    }
+    .theme-switch-thumb {
+      position: relative;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #1e2433;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateX(0);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, color 0.22s ease;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+    .theme-switch svg {
+      width: 11px;
+      height: 11px;
+      display: block;
+    }
+    .theme-switch .icon-sun { display: none; }
+    .theme-switch .icon-moon { display: block; }
+    body.menu-light .theme-switch {
+      background: rgba(15, 23, 42, 0.10);
+      border-color: rgba(15, 23, 42, 0.22);
+    }
+    body.menu-light .theme-switch:hover {
+      background: rgba(15, 23, 42, 0.16);
+    }
+    body.menu-light .theme-switch-thumb {
+      transform: translateX(24px);
+      background: #111827;
+      color: #fbbf24;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+    }
+    body.menu-light .theme-switch .icon-sun { display: block; }
+    body.menu-light .theme-switch .icon-moon { display: none; }
+
+    /* --- Melhoria visual dos seletores (<select>) --- */
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23d2d2e4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 9px center;
+      background-size: 12px 12px;
+      padding: 6px 28px 6px 10px !important;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background-color: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    select:hover {
+      background-color: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.36);
+    }
+    select:focus {
+      border-color: rgba(0, 245, 212, 0.72);
+      box-shadow: 0 0 0 2px rgba(0, 245, 212, 0.18);
+    }
+    select option {
+      background: #14161e;
+      color: #f2f2fa;
+      padding: 6px;
+    }
+
+    /* --- Blur leve nas bordas das bolinhas (sliders) --- */
+    input[type="range"]::-webkit-slider-thumb {
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18), 0 0 6px rgba(255, 255, 255, 0.32);
+      filter: blur(0.45px);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: var(--thumb-size);
+      height: var(--thumb-size);
+      border-radius: 50%;
+      background: #ffffff;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18), 0 0 6px rgba(255, 255, 255, 0.32);
+      filter: blur(0.45px);
+    }
+
+    /* --- Modo Claro do Menu (claro, transparente com blur e alto contraste tipográfico) --- */
+    body.menu-light {
+      --panel: rgba(244, 248, 253, var(--hud-alpha));
+      --panel-soft: rgba(240, 246, 252, var(--hud-alpha-pill));
+      --border: rgba(255, 255, 255, 0.72);
+      --accent-cyan: #00574b;
+      --text: #060b14;
+      --text-muted: rgba(9, 15, 28, 0.92);
+      --input-bg: rgba(255, 255, 255, 0.36);
+    }
+    body.menu-light #sidebar-drawer {
+      background: rgba(242, 247, 253, var(--hud-alpha)) !important;
+      backdrop-filter: blur(22px) saturate(160%) brightness(1.08);
+      -webkit-backdrop-filter: blur(22px) saturate(160%) brightness(1.08);
+      border-color: rgba(255, 255, 255, 0.76);
+      color: var(--hud-fg);
+      box-shadow: 0 18px 46px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      scrollbar-color: rgba(15, 23, 42, 0.35) transparent;
+      text-shadow: none;
+    }
+    body.menu-light .drawer-drag-bar {
+      background: rgba(240, 246, 252, calc(0.18 + var(--hud-alpha) * 0.72)) !important;
+      border-bottom-color: rgba(255, 255, 255, 0.65);
+      color: #060b14;
+      font-weight: 700;
+    }
+    body.menu-light details {
+      border-bottom-color: rgba(255, 255, 255, 0.58);
+    }
+    body.menu-light .drawer-mini-btn {
+      background: rgba(255, 255, 255, 0.42);
+      border-color: rgba(15, 23, 42, 0.28);
+      color: #060b14;
+      font-weight: 700;
+    }
+    body.menu-light .drawer-mini-btn:hover {
+      background: rgba(255, 255, 255, 0.66);
+    }
+    body.menu-light .drawer-mini-btn.is-docked {
+      background: rgba(0, 107, 93, 0.18);
+      border-color: rgba(0, 87, 75, 0.58);
+      color: #004239;
+    }
+    body.menu-light .hud-res-top-box {
+      background: linear-gradient(135deg, rgba(244, 249, 255, 0.26), rgba(0, 107, 93, 0.12));
+      border-bottom-color: rgba(0, 87, 75, 0.35);
+      box-shadow: none;
+    }
+    body.menu-light .hud-audio-top-box {
+      background: linear-gradient(135deg, rgba(244, 249, 255, 0.24), rgba(0, 107, 93, 0.10));
+      border-bottom-color: rgba(0, 87, 75, 0.32);
+      box-shadow: none;
+    }
+    body.menu-light .hud-res-top-box summary,
+    body.menu-light .hud-audio-top-box summary {
+      color: #004239 !important;
+      font-weight: 800;
+    }
+    body.menu-light summary {
+      color: #060b14;
+      font-weight: 700;
+    }
+    body.menu-light summary::after {
+      color: #060b14;
+      font-weight: 800;
+    }
+    body.menu-light summary:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    body.menu-light .hud-glass-bar {
+      background: rgba(255, 255, 255, 0.16) !important;
+      color: #090f1c;
+      font-weight: 600;
+      border-bottom-color: rgba(15, 23, 42, 0.18);
+    }
+    body.menu-light .hud-glass-bar span[id^="v-"],
+    body.menu-light .ctrl-row label[style*="color:#fff"],
+    body.menu-light .ctrl-row .ctrl-val {
+      color: #050911 !important;
+      font-weight: 700;
+    }
+    body.menu-light .ctrl-row label,
+    body.menu-light .check-row {
+      color: #090f1c;
+      font-weight: 600;
+    }
+    body.menu-light .check-row input {
+      accent-color: #0f172a;
+    }
+    body.menu-light input[type="range"] {
+      background: rgba(15, 23, 42, 0.18);
+    }
+    body.menu-light #sidebar-drawer input[type="range"]::-webkit-slider-thumb {
+      background: #0f172a;
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.14), 0 0 6px rgba(15, 23, 42, 0.28);
+      filter: blur(0.45px);
+    }
+    body.menu-light #sidebar-drawer input[type="range"]::-moz-range-thumb {
+      background: #0f172a;
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.14), 0 0 6px rgba(15, 23, 42, 0.28);
+      filter: blur(0.45px);
+    }
+    body.menu-light select {
+      background-color: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.20);
+      color: #0f172a;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+    body.menu-light select:hover {
+      background-color: rgba(15, 23, 42, 0.11);
+      border-color: rgba(15, 23, 42, 0.34);
+    }
+    body.menu-light select option {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    body.menu-light .btn-circle-highlight {
+      border-color: rgba(0, 107, 93, 0.48);
+      background: rgba(0, 107, 93, 0.10);
+      color: #00574b;
+    }
+    body.menu-light .btn-circle-highlight:hover {
+      background: rgba(0, 107, 93, 0.18);
+      color: #004239;
+    }
+    body.menu-light .btn-circle-highlight.active {
+      background: rgba(0, 107, 93, 0.24);
+      border-color: #006b5d;
+      color: #003830;
+      box-shadow: 0 0 12px rgba(0, 107, 93, 0.22);
+    }
+    body.menu-light .btn-sub {
+      background: rgba(15, 23, 42, 0.07);
+      border-color: rgba(15, 23, 42, 0.16);
+      color: #0f172a;
+    }
+    body.menu-light .btn-sub:hover {
+      background: rgba(15, 23, 42, 0.14);
+    }
+    body.menu-light .btn-sub.active {
+      background: rgba(0, 107, 93, 0.18);
+      border-color: rgba(0, 107, 93, 0.5);
+      color: #004239;
+    }
+    body.menu-light .preset-chip {
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.18);
+      color: #1e293b;
+    }
+    body.menu-light .preset-chip:hover,
+    body.menu-light .preset-chip.active {
+      background: rgba(0, 107, 93, 0.16);
+      border-color: rgba(0, 107, 93, 0.55);
+      color: #004239;
+    }
+    body.menu-light .spectrum-wrap {
+      background: rgba(15, 23, 42, 0.08);
+      border-color: rgba(15, 23, 42, 0.20);
+    }
+    body.menu-light .spec-band-overlay {
+      background: rgba(0, 107, 93, 0.12);
+      border-left-color: #006b5d;
+      border-right-color: #006b5d;
+    }
+    body.menu-light .spec-range-label,
+    body.menu-light .band-eq-title,
+    body.menu-light #p2-drag-hint,
+    body.menu-light [style*="color: var(--accent-cyan)"],
+    body.menu-light [style*="color:var(--accent-cyan)"],
+    body.menu-light [style*="color:#00f5d4"] {
+      color: #005c50 !important;
+    }
+    body.menu-light .band-eq-box {
+      background: rgba(15, 23, 42, 0.04);
+      border-color: rgba(15, 23, 42, 0.14);
+    }
+    body.menu-light .swatch-btn {
+      border-color: rgba(15, 23, 42, 0.35);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    }
+    body.menu-light .mode-selector-btn {
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.18);
+      color: #1e293b;
+    }
+    body.menu-light .mode-selector-btn.active {
+      background: rgba(0, 107, 93, 0.18);
+      border-color: rgba(0, 107, 93, 0.55);
+      color: #003830;
+    }
+
+
+    /* --- Caixa de Seleção Customizada (substitui o menu nativo estilo Windows 7) --- */
+    .av-select-host {
+      position: relative;
+      width: 100%;
+    }
+    .av-select-native-hidden {
+      position: absolute !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      width: 1px !important;
+      height: 1px !important;
+      clip-path: inset(50%) !important;
+    }
+    .av-select-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 500;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .av-select-trigger:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+    .av-select-trigger[aria-expanded="true"] {
+      border-color: rgba(0, 245, 212, 0.78);
+      box-shadow: 0 0 0 2px rgba(0, 245, 212, 0.20);
+    }
+    .av-select-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .av-select-chevron {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      opacity: 0.85;
+      transition: transform 0.16s ease;
+    }
+    .av-select-trigger[aria-expanded="true"] .av-select-chevron {
+      transform: rotate(180deg);
+    }
+
+    .av-select-menu {
+      position: fixed;
+      z-index: 9500;
+      min-width: 160px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      background: rgba(18, 20, 28, 0.90);
+      backdrop-filter: blur(26px) saturate(165%);
+      -webkit-backdrop-filter: blur(26px) saturate(165%);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .av-select-menu.open {
+      display: flex;
+    }
+    .av-select-option {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 500;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+    .av-select-option:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.13);
+      color: #fff;
+    }
+    .av-select-option.is-selected {
+      background: rgba(0, 245, 212, 0.20);
+      color: #cafff6;
+      font-weight: 600;
+    }
+    .av-select-option:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    body.menu-light .av-select-trigger {
+      background: rgba(255, 255, 255, 0.54);
+      border-color: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      color: #0f172a;
+    }
+    body.menu-light .av-select-trigger:hover {
+      background: rgba(255, 255, 255, 0.72);
+      border-color: rgba(255, 255, 255, 0.95);
+    }
+    body.menu-light .av-select-trigger[aria-expanded="true"] {
+      border-color: #006b5d;
+      box-shadow: 0 0 0 2px rgba(0, 107, 93, 0.18);
+    }
+    body.menu-light .av-select-menu {
+      background: rgba(246, 249, 253, 0.86);
+      backdrop-filter: blur(26px) saturate(160%) brightness(1.06);
+      -webkit-backdrop-filter: blur(26px) saturate(160%) brightness(1.06);
+      border-color: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    body.menu-light .av-select-option {
+      color: #0f172a;
+    }
+    body.menu-light .av-select-option:hover:not(:disabled) {
+      background: rgba(15, 23, 42, 0.08);
+      color: #0f172a;
+    }
+    body.menu-light .av-select-option.is-selected {
+      background: rgba(0, 107, 93, 0.16);
+      color: #004c42;
+      font-weight: 600;
+    }
+
+
+    /* --- Transição suave da fonte para claro quando transparência do HUD <= 50% (totalmente claro em <= 20%) --- */
+    :root {
+      --hud-light-mix: 0;
+      --hud-fg: #f2f2fa;
+      --hud-fg-muted: rgba(210, 210, 228, 0.78);
+      --hud-accent: #00f5d4;
+    }
+    body.menu-light {
+      --hud-fg: color-mix(in srgb, #060b14 calc((1 - var(--hud-light-mix)) * 100%), #f2f2fa calc(var(--hud-light-mix) * 100%));
+      --hud-fg-muted: color-mix(in srgb, rgba(9, 15, 28, 0.92) calc((1 - var(--hud-light-mix)) * 100%), rgba(235, 240, 255, 0.88) calc(var(--hud-light-mix) * 100%));
+      --hud-accent: color-mix(in srgb, #00574b calc((1 - var(--hud-light-mix)) * 100%), #00f5d4 calc(var(--hud-light-mix) * 100%));
+    }
+    #top-bar .btn-pill,
+    #top-bar .btn-top,
+    #btn-hud-float {
+      color: var(--hud-fg);
+      text-shadow: none;
+    }
+    #top-bar .btn-pill:not(.active),
+    #top-bar .btn-top:not(.active) {
+      color: var(--hud-fg-muted);
+    }
+    body.menu-light #sidebar-drawer,
+    body.menu-light #sidebar-drawer summary,
+    body.menu-light #sidebar-drawer summary::after,
+    body.menu-light #sidebar-drawer .drawer-drag-bar,
+    body.menu-light #sidebar-drawer .ctrl-row label,
+    body.menu-light #sidebar-drawer .ctrl-row .ctrl-val,
+    body.menu-light #sidebar-drawer .check-row,
+    body.menu-light #sidebar-drawer .hud-glass-bar,
+    body.menu-light #sidebar-drawer .mode-selector-label,
+    body.menu-light #sidebar-drawer .mode-selector-btn:not(.active),
+    body.menu-light #sidebar-drawer .btn-sub:not(.active),
+    body.menu-light #sidebar-drawer .preset-chip:not(.active) {
+      color: var(--hud-fg);
+      text-shadow: none;
+    }
+    body.menu-light #sidebar-drawer .hud-res-top-box summary,
+    body.menu-light #sidebar-drawer .hud-audio-top-box summary,
+    body.menu-light #sidebar-drawer .spec-range-label,
+    body.menu-light #sidebar-drawer .band-eq-title,
+    body.menu-light #sidebar-drawer #p2-drag-hint {
+      color: var(--hud-accent) !important;
+      text-shadow: none;
+    }
+    body.menu-light.hud-light-font #sidebar-drawer .btn-circle-highlight {
+      color: #f2f7fb !important;
+      border-color: rgba(0, 245, 212, 0.72) !important;
+      background: rgba(0, 107, 93, 0.28) !important;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+    }
+    body.menu-light.hud-light-font #sidebar-drawer .btn-circle-highlight:hover {
+      color: #ffffff !important;
+      background: rgba(0, 107, 93, 0.42) !important;
+    }
+    body.menu-light.hud-light-font #sidebar-drawer .btn-circle-highlight.active {
+      color: #ffffff !important;
+      border-color: #00f5d4 !important;
+      background: rgba(0, 245, 212, 0.34) !important;
+      box-shadow: 0 0 14px rgba(0, 245, 212, 0.35);
+    }
+    body.menu-light .layout-desktop .top-left .btn-pill,
+    body.menu-light .layout-mobile .top-left .btn-pill {
+      text-shadow: none;
+    }
+
+  
+    /* --- Ajuste v5.3.7_3_3: Contraste Modo Claro (baixa transparência) + Contorno Ciano nos sliders --- */
+    input[type="range"]::-webkit-slider-thumb {
+      border: 1.5px solid rgba(0, 245, 212, 0.78);
+      box-shadow: 0 0 0 1px rgba(0, 245, 212, 0.25), 0 0 6px rgba(0, 245, 212, 0.35);
+      transition: box-shadow 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+    }
+    input[type="range"]:active::-webkit-slider-thumb {
+      border-color: #00f5d4;
+      box-shadow: 0 0 0 3px rgba(0, 245, 212, 0.38), 0 0 12px rgba(0, 245, 212, 0.90);
+      transform: scale(1.08);
+    }
+    input[type="range"]::-moz-range-thumb {
+      border: 1.5px solid rgba(0, 245, 212, 0.78);
+      box-shadow: 0 0 0 1px rgba(0, 245, 212, 0.25), 0 0 6px rgba(0, 245, 212, 0.35);
+      transition: box-shadow 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+    }
+    input[type="range"]:active::-moz-range-thumb {
+      border-color: #00f5d4;
+      box-shadow: 0 0 0 3px rgba(0, 245, 212, 0.38), 0 0 12px rgba(0, 245, 212, 0.90);
+      transform: scale(1.08);
+    }
+    body.menu-light #sidebar-drawer input[type="range"]::-webkit-slider-thumb {
+      border: 1.5px solid rgba(0, 245, 212, 0.85);
+      box-shadow: 0 0 0 1px rgba(0, 245, 212, 0.28), 0 0 6px rgba(0, 245, 212, 0.40);
+    }
+    body.menu-light #sidebar-drawer input[type="range"]:active::-webkit-slider-thumb {
+      border-color: #00f5d4;
+      box-shadow: 0 0 0 3px rgba(0, 245, 212, 0.42), 0 0 13px rgba(0, 245, 212, 0.95);
+    }
+    body.menu-light #sidebar-drawer input[type="range"]::-moz-range-thumb {
+      border: 1.5px solid rgba(0, 245, 212, 0.85);
+      box-shadow: 0 0 0 1px rgba(0, 245, 212, 0.28), 0 0 6px rgba(0, 245, 212, 0.40);
+    }
+    body.menu-light #sidebar-drawer input[type="range"]:active::-moz-range-thumb {
+      border-color: #00f5d4;
+      box-shadow: 0 0 0 3px rgba(0, 245, 212, 0.42), 0 0 13px rgba(0, 245, 212, 0.95);
+    }
+
+    /* Correção de contraste de fontes e caixas de seleção no Modo Claro com transparência baixa */
+    body.menu-light.hud-light-font #sidebar-drawer .hud-glass-bar span[id^="v-"],
+    body.menu-light.hud-light-font #sidebar-drawer .ctrl-row label,
+    body.menu-light.hud-light-font #sidebar-drawer .ctrl-row label[style*="color:#fff"],
+    body.menu-light.hud-light-font #sidebar-drawer .ctrl-row .ctrl-val,
+    body.menu-light.hud-light-font #sidebar-drawer .check-row,
+    body.menu-light.hud-light-font #sidebar-drawer .check-row span,
+    body.menu-light.hud-light-font #sidebar-drawer #audio-system-hint,
+    body.menu-light.hud-light-font #sidebar-drawer .hud-glass-bar,
+    body.menu-light.hud-light-font #sidebar-drawer .drawer-mini-btn {
+      color: var(--hud-fg) !important;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, calc(0.72 * var(--hud-light-mix))) !important;
+    }
+
+    body.menu-light.hud-light-font .av-select-trigger {
+      color: var(--hud-fg) !important;
+      background: rgba(15, 23, 42, calc(0.22 + var(--hud-light-mix) * 0.35)) !important;
+      border-color: rgba(255, 255, 255, calc(0.32 + var(--hud-light-mix) * 0.35)) !important;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, calc(0.60 * var(--hud-light-mix)));
+    }
+    body.menu-light.hud-light-font .av-select-menu {
+      background: rgba(14, 18, 28, 0.92) !important;
+      border-color: rgba(0, 245, 212, 0.36) !important;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    }
+    body.menu-light.hud-light-font .av-select-option {
+      color: #eef4fc !important;
+      text-shadow: none !important;
+    }
+    body.menu-light.hud-light-font .av-select-option:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.14) !important;
+      color: #ffffff !important;
+    }
+    body.menu-light.hud-light-font .av-select-option.is-selected {
+      background: rgba(0, 245, 212, 0.22) !important;
+      color: #b8fff2 !important;
+    }
+
   </style>
 </head>
 <body class="layout-desktop">
@@ -471,6 +1109,12 @@
       <span id="drawer-title-text">AJUSTES</span>
       <div class="drawer-drag-actions">
         <button type="button" class="drawer-mini-btn is-docked" id="btn-drawer-pip" title="Abrir em Picture-in-Picture / janela flutuante ou acoplar">PIP / DESACOPLAR</button>
+                <button type="button" class="theme-switch" id="btn-theme-toggle" title="Alternar modo claro/escuro do menu" aria-label="Alternar modo claro/escuro do menu">
+          <span class="theme-switch-thumb">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </span>
+        </button>
         <button type="button" class="drawer-mini-btn" id="btn-drawer-reset-pos" title="Resetar posição">↺</button>
       </div>
     </div>
@@ -519,6 +1163,40 @@
       </div>
     </div>
 
+    <details>
+      <summary>HUD</summary>
+      <div class="section-body" style="padding: 0; gap: 0;">
+        <div class="hud-glass-bar">
+          <span>Transparência HUD</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="range" id="p-hud-opacity" min="0" max="100" step="1" value="100">
+            <span id="v-hud-opacity" style="min-width:34px; text-align:right; color:#fff;">100%</span>
+          </div>
+        </div>
+        <div class="hud-glass-bar" style="background: rgba(255, 255, 255, 0.05);">
+          <span>Brilho Master</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="range" id="p-master-brightness" min="0.20" max="2.50" step="0.05" value="1.95">
+            <span id="v-master-brightness" style="min-width:38px; text-align:right; color:#fff;">1.95</span>
+          </div>
+        </div>
+        <div class="hud-glass-bar" style="background: rgba(255, 255, 255, 0.04);">
+          <span>Saturação</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="range" id="p-master-saturation" min="0" max="100" step="1" value="100">
+            <span id="v-master-saturation" style="min-width:38px; text-align:right; color:#fff;">100%</span>
+          </div>
+        </div>
+        <div class="hud-glass-bar" style="background: rgba(255, 255, 255, 0.04);">
+          <span>Persistência</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="range" id="p-persistence" min="0.00" max="0.92" step="0.01" value="0.00">
+            <span id="v-persistence" style="min-width:38px; text-align:right; color:#fff;">0%</span>
+          </div>
+        </div>
+      </div>
+    </details>
+
     <details open class="hud-audio-top-box">
       <summary>Fonte e Processamento de Áudio</summary>
       <div class="section-body">
@@ -562,40 +1240,6 @@
           <div class="ctrl-row"><label>Graves (Bass)</label><input type="range" id="p-band-bass" min="0" max="2.5" step="0.05" value="1.90"><span class="ctrl-val" id="v-band-bass">1.90</span></div>
           <div class="ctrl-row"><label>Médios (Mid)</label><input type="range" id="p-band-mid" min="0" max="2.5" step="0.05" value="1.40"><span class="ctrl-val" id="v-band-mid">1.40</span></div>
           <div class="ctrl-row"><label>Agudos (Treble)</label><input type="range" id="p-band-treb" min="0" max="2.5" step="0.05" value="1.90"><span class="ctrl-val" id="v-band-treb">1.90</span></div>
-        </div>
-      </div>
-    </details>
-
-    <details>
-      <summary>HUD</summary>
-      <div class="section-body" style="padding: 0; gap: 0;">
-        <div class="hud-glass-bar">
-          <span>Transparência HUD</span>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <input type="range" id="p-hud-opacity" min="0.0" max="0.92" step="0.02" value="0.0">
-            <span id="v-hud-opacity" style="min-width:34px; text-align:right; color:#fff;">0%</span>
-          </div>
-        </div>
-        <div class="hud-glass-bar" style="background: rgba(255, 255, 255, 0.05);">
-          <span>Brilho Master</span>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <input type="range" id="p-master-brightness" min="0.20" max="2.50" step="0.05" value="1.95">
-            <span id="v-master-brightness" style="min-width:38px; text-align:right; color:#fff;">1.95</span>
-          </div>
-        </div>
-        <div class="hud-glass-bar" style="background: rgba(255, 255, 255, 0.04);">
-          <span>Saturação</span>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <input type="range" id="p-master-saturation" min="0" max="100" step="1" value="100">
-            <span id="v-master-saturation" style="min-width:38px; text-align:right; color:#fff;">100%</span>
-          </div>
-        </div>
-        <div class="hud-glass-bar" style="background: rgba(255, 255, 255, 0.04);">
-          <span>Persistência</span>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <input type="range" id="p-persistence" min="0.00" max="0.92" step="0.01" value="0.00">
-            <span id="v-persistence" style="min-width:38px; text-align:right; color:#fff;">0%</span>
-          </div>
         </div>
       </div>
     </details>
@@ -678,7 +1322,7 @@
             <div class="ctrl-row"><label>Paleta de Cores</label>
               <div style="display:flex; align-items:center; gap:5px; max-width:60%; flex:1; justify-content:flex-end;">
                 <select id="p4-palette" style="max-width:106px; padding:5px 6px;">
-                  <option value="4" selected>Personalizar</option>
+                  <option value="4" selected>Seu</option>
                   <option value="0">Espectro</option>
                   <option value="1">Neon</option>
                   <option value="2">Acid</option>
@@ -713,7 +1357,7 @@
             <div class="ctrl-row"><label>Paleta de Cores</label>
               <div style="display:flex; align-items:center; gap:5px; max-width:60%; flex:1; justify-content:flex-end;">
                 <select id="p1-palette" style="max-width:106px; padding:5px 6px;">
-                  <option value="4" selected>Personalizar</option>
+                  <option value="4" selected>Seu</option>
                   <option value="0">Brilho Solar</option>
                   <option value="1">Fogo Vulcão</option>
                   <option value="2">Neon</option>
@@ -745,7 +1389,7 @@
             <div class="ctrl-row"><label>Paleta de Cores</label>
               <div style="display:flex; align-items:center; gap:5px; max-width:60%; flex:1; justify-content:flex-end;">
                 <select id="p3-palette" style="max-width:106px; padding:5px 6px;">
-                  <option value="4" selected>Personalizar</option>
+                  <option value="4" selected>Seu</option>
                   <option value="0">Neon</option>
                   <option value="1">Cyber</option>
                   <option value="2">Fogo Vulcão</option>
@@ -762,6 +1406,10 @@
             <div class="ctrl-row"><label>Escala</label><input type="range" id="p3-scale" min="0.8" max="4.0" step="0.05" value="2.10"><span class="ctrl-val" id="v3-scale">2.10</span></div>
             <div class="ctrl-row"><label>Reflexo Specular</label><input type="range" id="p3-spec" min="0.2" max="2.5" step="0.05" value="1.35"><span class="ctrl-val" id="v3-spec">1.35</span></div>
             <div class="ctrl-row"><label>Raio Toque (Ctrl)</label><input type="range" id="p3-touch-radius" min="0.08" max="1.00" step="0.02" value="1.00"><span class="ctrl-val" id="v3-touch-radius">100%</span></div>
+            <label class="check-row">
+              <input type="checkbox" id="p3-pin-mode">
+              <span>Fixar</span>
+            </label>
           </div>
         </details>
       </div>
@@ -778,7 +1426,7 @@
                   <option value="1">Ciano / Violeta</option>
                   <option value="2">Neon Plasma</option>
                   <option value="3">Solar / Fogo</option>
-                  <option value="4">Personalizar</option>
+                  <option value="4">Seu</option>
                 </select>
                 <button type="button" class="swatch-btn" id="p5-col1" data-palette-sel="p5-palette" style="background:#00e5ff;" title="Cor 1 (Ciano / Base)"></button>
                 <button type="button" class="swatch-btn" id="p5-col2" data-palette-sel="p5-palette" style="background:#4b3cff;" title="Cor 2 (Azul / Violeta)"></button>
@@ -899,6 +1547,9 @@
     uniform float u_neonTouchRadius;
     uniform vec2 u_rippleCenter;
     uniform float u_rippleStrength, u_rippleTime;
+    uniform vec4 u_trail0, u_trail1, u_trail2, u_trail3;
+    uniform vec4 u_trail4, u_trail5, u_trail6, u_trail7;
+    uniform vec4 u_pin0, u_pin1, u_pin2, u_pin3;
 
     uniform int u_kdMode, u_kdPalette;
     uniform vec3 u_kdCol1, u_kdCol2, u_kdCol3;
@@ -1151,10 +1802,18 @@
       float bassW = softSat(u_bass * react * 1.45, 1.50);
       float midW = softSat(u_mid * react * 1.55, 1.55);
       float trebW = softSat((u_treb + u_fuzz) * react * 1.65, 1.65);
-      float swell = sin(p.x * 0.9 + t * 0.55) * cos(p.y * 0.85 - t * 0.42) * (0.28 + bassW * 0.45);
-      vec2 q = vec2(fbm(p * 0.85 + vec2(t * 0.24, -t * 0.20) + swell * 0.45), fbm(p * 0.85 + vec2(5.2, 1.3) + vec2(-t * 0.21, t * 0.26) - swell * 0.35));
-      vec2 r = vec2(fbm(p * 1.15 + warpAmt * (0.95 + bassW * 0.75) * q + vec2(1.7, 9.2) + vec2(t * 0.30, t * 0.16)), fbm(p * 1.15 + warpAmt * (0.95 + midW * 0.85) * q + vec2(8.3, 2.8) + vec2(-t * 0.28, t * 0.22)));
-      return fbm(p * 1.05 + warpAmt * (0.85 + midW * 0.55) * r + swell * 0.22) * 0.84 + fbm(p * 2.8 + r * 1.6 + vec2(-t * 0.48, t * 0.42)) * (0.12 + trebW * 0.24);
+      float swell = sin(p.x * 0.9 + t * 0.55) * cos(p.y * 0.85 - t * 0.42) * (0.34 + bassW * 0.65);
+      float radialPulse = sin(length(p) * 3.4 - t * 1.35 - bassW * 2.4) * (0.14 + bassW * 0.28);
+      vec2 advectGlobal = vec2(cos(t * 0.31 + p.y * 0.8), sin(t * 0.27 - p.x * 0.8)) * (0.18 + midW * 0.32);
+      vec2 q = vec2(
+        fbm(p * 0.85 + advectGlobal + vec2(t * 0.24, -t * 0.20) + swell * 0.52),
+        fbm(p * 0.85 - advectGlobal + vec2(5.2, 1.3) + vec2(-t * 0.21, t * 0.26) - swell * 0.42)
+      );
+      vec2 r = vec2(
+        fbm(p * 1.15 + warpAmt * (1.05 + bassW * 0.85) * q + vec2(1.7, 9.2) + vec2(t * 0.30, t * 0.16) + radialPulse),
+        fbm(p * 1.15 + warpAmt * (1.05 + midW * 0.92) * q + vec2(8.3, 2.8) + vec2(-t * 0.28, t * 0.22) - radialPulse)
+      );
+      return fbm(p * 1.05 + warpAmt * (0.95 + midW * 0.65) * r + swell * 0.28 + radialPulse * 0.35) * 0.84 + fbm(p * 2.8 + r * 1.85 + vec2(-t * 0.48, t * 0.42)) * (0.14 + trebW * 0.30);
     }
 
     vec3 renderStyle3(vec2 uv) {
@@ -1162,15 +1821,78 @@
       float react = clamp(u_neonReact, 0.2, 2.5), warpAmt = clamp(u_neonWarp, 0.4, 3.0);
       float t = u_t;
       vec2 p = uv * clamp(u_neonScale, 0.8, 4.0);
+      float rScale = clamp(u_neonTouchRadius, 0.08, 1.0);
+      float radBase = mix(0.14, 0.56, rScale);
+      vec4 trArr[8];
+      trArr[0] = u_trail0; trArr[1] = u_trail1; trArr[2] = u_trail2; trArr[3] = u_trail3;
+      trArr[4] = u_trail4; trArr[5] = u_trail5; trArr[6] = u_trail6; trArr[7] = u_trail7;
+      vec2 dispFluid = vec2(0.0);
+      float fluidGlow = 0.0;
+      for (int i = 0; i < 8; i++) {
+        vec4 tr = trArr[i];
+        if (tr.z > 0.002) {
+          vec2 dT = uv - tr.xy;
+          float distT = length(dT);
+          float rEff = max(0.055, radBase * (0.68 + 0.32 * tr.z));
+          float envT = exp(-sq(distT / rEff));
+          vec2 vel = vec2(0.0);
+          if (i < 7 && trArr[i + 1].z > 0.002) {
+            vel = tr.xy - trArr[i + 1].xy;
+          } else if (i > 0 && trArr[i - 1].z > 0.002) {
+            vel = trArr[i - 1].xy - tr.xy;
+          }
+          float speed = length(vel);
+          vec2 flowDir = speed > 0.0005 ? (vel / speed) : vec2(0.0);
+          vec2 flowPerp = vec2(-flowDir.y, flowDir.x);
+          float dragAmt = clamp(speed * 10.0, 0.0, 1.35);
+          float sideSign = dot(dT, flowPerp);
+          float wakePull = dot(dT, flowDir);
+          // Puxa o liquido na direcao do dedo e abre um rastro fluido com redemoinho lateral
+          vec2 advect = -flowDir * envT * (0.28 + 0.55 * dragAmt) * tr.z;
+          vec2 curl = flowPerp * sign(sideSign) * smoothstep(0.0, rEff * 0.7, abs(sideSign)) * envT * (0.22 + 0.35 * dragAmt) * tr.z;
+          float rippleWave = sin(distT * 14.0 - u_rippleTime * 4.5 + tr.w * 2.0) * smoothstep(rEff * 1.4, 0.0, distT);
+          vec2 radialDir = dT / (distT + 0.04);
+          dispFluid += advect + curl + radialDir * rippleWave * envT * tr.z * 0.08 * (1.0 - smoothstep(0.0, 0.5, dragAmt));
+          fluidGlow += envT * tr.z * (0.16 + 0.14 * dragAmt + 0.05 * clamp(-wakePull * 4.0, 0.0, 1.0));
+        }
+      }
       if (u_rippleStrength > 0.001) {
-        float rScale = clamp(u_neonTouchRadius, 0.08, 1.0);
         vec2 dRip = uv - u_rippleCenter;
         float distRip = length(dRip);
-        float freqRip = 28.0 / max(0.28, sqrt(rScale));
-        float falloffRip = 3.8 / max(0.08, rScale);
-        float waveRip = sin(distRip * freqRip - u_rippleTime * 9.0) * exp(-distRip * falloffRip);
-        p += normalize(dRip + vec2(1e-5)) * waveRip * u_rippleStrength * (0.35 * mix(0.45, 1.0, rScale));
+        float envRip = exp(-sq(distRip / max(0.05, radBase)));
+        vec2 dirRip = dRip / (distRip + 0.035);
+        vec2 tangRip = vec2(-dirRip.y, dirRip.x);
+        float waveRip = sin(distRip * 22.0 - u_rippleTime * 6.8);
+        dispFluid += (dirRip * waveRip * 0.48 + tangRip * 0.62) * envRip * u_rippleStrength * 0.36;
+        fluidGlow += envRip * u_rippleStrength * 0.18;
       }
+      vec4 pinArr[4];
+      pinArr[0] = u_pin0; pinArr[1] = u_pin1; pinArr[2] = u_pin2; pinArr[3] = u_pin3;
+      for (int j = 0; j < 4; j++) {
+        vec4 pn = pinArr[j];
+        if (pn.z > 0.002) {
+          vec2 dP = uv - pn.xy;
+          float distP = length(dP);
+          float envP = exp(-sq(distP / max(0.05, radBase * 0.92)));
+          vec2 dirP = dP / (distP + 0.035);
+          vec2 tangP = vec2(-dirP.y, dirP.x);
+          float pulseP = 0.72 + 0.28 * sin(u_rippleTime * 3.6 - distP * 16.0 + pn.w);
+          dispFluid += (tangP * 0.85 + dirP * sin(distP * 20.0 - u_rippleTime * 6.0) * 0.38) * envP * pn.z * pulseP * 0.46;
+          fluidGlow += envP * pn.z * pulseP * 0.24;
+        }
+      }
+      // Reatividade global do campo líquido: corrente de advecção + ondas de propagação em toda a tela
+      float bassL = softSat(u_bass * react * 1.45, 1.55);
+      float midL  = softSat(u_mid  * react * 1.50, 1.55);
+      float trebL = softSat((u_treb + u_fuzz) * react * 1.60, 1.65);
+      float rUv = length(uv);
+      vec2 radialUv = uv / (rUv + 0.08);
+      vec2 tangUv = vec2(-radialUv.y, radialUv.x);
+      float fieldWave = sin(rUv * 7.5 - t * 2.1 + midL * 2.2) * (0.045 + bassL * 0.09);
+      float fieldCurl = cos(uv.x * 3.1 + t * 0.85) * sin(uv.y * 2.9 - t * 0.72) * (0.05 + midL * 0.11);
+      vec2 globalAdvect = tangUv * (0.06 + midL * 0.14) + radialUv * fieldWave + vec2(fieldCurl, -fieldCurl * 0.85);
+      float farWake = exp(-rUv * 0.65) * (0.22 + 0.35 * bassL);
+      p += (dispFluid * (1.0 + farWake) + globalAdvect * (0.55 + 0.65 * warpAmt)) * clamp(u_neonWarp, 0.4, 3.0) * 1.15;
       float ang = 0.20 * sin(t * 0.32) + u_rot;
       p = mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * p;
       float h = neonHeight(p, t, react, warpAmt);
@@ -1182,7 +1904,8 @@
       float diff1 = max(dot(N, L1), 0.0);
       float spec1 = pow(max(dot(N, normalize(L1 + V)), 0.0), 64.0);
       float depth = smoothstep(0.12, 0.88, h);
-      vec3 col = mix(u_neonCol3 * 0.08, mix(u_neonCol1, u_neonCol2, depth), depth) * (0.24 + 0.65 * diff1) + u_neonCol1 * spec1 * u_neonSpec;
+      float caustic = pow(max(0.0, sin(h * 14.0 + length(N.xy) * 6.0 - t * 1.8)), 3.0) * (0.14 + trebL * 0.22);
+      vec3 col = mix(u_neonCol3 * 0.08, mix(u_neonCol1, u_neonCol2, depth), depth) * (0.26 + 0.72 * diff1) + u_neonCol1 * spec1 * u_neonSpec + mix(u_neonCol1, u_neonCol2, 0.5) * clamp(fluidGlow + caustic * 0.35, 0.0, 0.72);
       return acesToneMap(col * smoothstep(2.0, 0.22, length(uv)) * (0.26 + 0.74 * aDrive) * clamp(u_masterBright, 0.2, 2.5) * 0.82);
     }
 
@@ -2140,7 +2863,10 @@
         },
         s3: { palette: 4, col1: [0.0, 0.96, 0.83], col2: [1.0, 0.12, 0.56], col3: [0.48, 0.17, 1.0], react: 1.40, warp: 1.55, speed: 0.95, scale: 2.10, spec: 1.35, touchRadius: 1.00 },
         s5: { palette: 0, col1: [0.00, 0.90, 1.00], col2: [0.29, 0.24, 1.00], col3: [1.00, 0.16, 0.83], zoom: 1.00, symmetry: 8, coreRadius: 0.22, outerReach: 1.25, twist: 0.65, speed: 0.55, rot: 0.25, glow: 1.45, ca: 0.85 },
-        ripple: { center: [0.0, 0.0], strength: 0.0, time: 0.0, active: false }
+        ripple: {
+          center: [0.0, 0.0], strength: 0.0, time: 0.0, active: false,
+          trail: [], pinned: [], lastPinToggleAt: 0, pinMode: false
+        }
       };
 
       const cloneVec3 = (v) => Array.isArray(v) ? v.slice(0, 3) : [1, 1, 1];
@@ -2790,7 +3516,10 @@
       };
 
       const setValAll = (id, v) => {
-        for (const el of getByIdAllRoots(id)) el.value = String(v);
+        for (const el of getByIdAllRoots(id)) {
+          el.value = String(v);
+          selectAdapters.get(el)?.sync();
+        }
       };
       const setTxtAll = (id, t) => {
         for (const el of getByIdAllRoots(id)) el.textContent = t;
@@ -2865,6 +3594,56 @@
         }
       };
 
+      
+      const applyHudOpacity = (pct) => {
+        const clamped = Math.max(0, Math.min(100, Number.isFinite(pct) ? pct : 100));
+        const alpha = 0.05 + (clamped / 100) * 0.91;
+        const alphaPill = Math.min(0.96, alpha + 0.07);
+        const lightMix = clamped >= 50 ? 0 : (clamped <= 20 ? 1 : (50 - clamped) / 30);
+        const useLightFont = clamped < 40 && lightMix > 0.01;
+        document.documentElement.style.setProperty('--hud-alpha', alpha.toFixed(3));
+        document.documentElement.style.setProperty('--hud-alpha-pill', alphaPill.toFixed(3));
+        document.documentElement.style.setProperty('--hud-light-mix', lightMix.toFixed(3));
+        document.body.classList.toggle('hud-light-font', useLightFont);
+        if (pipWin && !pipWin.closed && pipWin.document) {
+          pipWin.document.documentElement.style.setProperty('--hud-alpha', alpha.toFixed(3));
+          pipWin.document.documentElement.style.setProperty('--hud-alpha-pill', alphaPill.toFixed(3));
+          pipWin.document.documentElement.style.setProperty('--hud-light-mix', lightMix.toFixed(3));
+          pipWin.document.body?.classList.toggle('hud-light-font', useLightFont);
+        }
+        setValAll('p-hud-opacity', Math.round(clamped));
+        setTxtAll('v-hud-opacity', Math.round(clamped) + '%');
+        try { localStorage.setItem('audioview-hud-opacity', String(Math.round(clamped))); } catch (_) {}
+        for (const prof of Object.values(perModeProfiles)) {
+          if (prof && prof.hud) prof.hud.hudOpacity = Math.round(clamped);
+        }
+      };
+
+      const setMenuLight = (light) => {
+        const on = Boolean(light);
+        document.body.classList.toggle('menu-light', on);
+        if (pipWin && !pipWin.closed && pipWin.document?.body) {
+          pipWin.document.body.classList.toggle('menu-light', on);
+        }
+        try { localStorage.setItem('audioview-menu-light', on ? '1' : '0'); } catch (_) {}
+      };
+      const initMenuTheme = () => {
+        let savedLight = false;
+        try { savedLight = localStorage.getItem('audioview-menu-light') === '1'; } catch (_) {}
+        setMenuLight(savedLight);
+        let savedHudOp = null;
+        try {
+          const raw = localStorage.getItem('audioview-hud-opacity');
+          if (raw !== null && raw !== '') savedHudOp = parseFloat(raw);
+        } catch (_) {}
+        if (savedHudOp !== null && Number.isFinite(savedHudOp)) {
+          applyHudOpacity(savedHudOp);
+        } else {
+          const curVal = parseFloat(document.getElementById('p-hud-opacity')?.value || '100');
+          applyHudOpacity(Number.isFinite(curVal) ? curVal : 100);
+        }
+      };
+
       const applyModeProfileToUI = (styleKey) => {
         const prof = perModeProfiles[styleKey];
         if (!prof) return;
@@ -2892,14 +3671,7 @@
 
         const h = prof.hud;
         state.bright = h.bright; state.sat = h.sat;
-        setValAll('p-hud-opacity', h.hudOpacity.toFixed(2));
-        document.documentElement.style.setProperty('--hud-alpha', String(h.hudOpacity));
-        document.documentElement.style.setProperty('--hud-alpha-pill', String(Math.min(0.92, h.hudOpacity+0.14)));
-        if (pipWin && !pipWin.closed && pipWin.document) {
-          pipWin.document.documentElement.style.setProperty('--hud-alpha', String(h.hudOpacity));
-          pipWin.document.documentElement.style.setProperty('--hud-alpha-pill', String(Math.min(0.92, h.hudOpacity+0.14)));
-        }
-        setTxtAll('v-hud-opacity', Math.round(h.hudOpacity*100)+'%');
+        // Transparência do HUD é global para o menu: não sobrescrever ao trocar de modo
         setValAll('p-master-brightness', h.bright.toFixed(2)); setTxtAll('v-master-brightness', h.bright.toFixed(2));
         setValAll('p-master-saturation', h.sat); setTxtAll('v-master-saturation', Math.round(h.sat)+'%');
         if (!state.resApplyAll && h.resHeight && h.resHeight !== state.resHeight) {
@@ -3277,15 +4049,28 @@
       projStage.addEventListener('pointerdown', (e) => {
         commitWheel();
         if (e.target.closest('.warp-pin, .warp-edge-hit')) return;
-        if (e.ctrlKey && state.style === 3) {
+        if (state.style === 3 && (e.ctrlKey || state.ripple.pinMode)) {
           const vw = window.innerWidth || 1, vh = window.innerHeight || 1;
           const minRes = Math.min(vw, vh);
           const centerPxX = state.circleEnable ? state.circleCenter.x * vw : vw * 0.5;
           const centerPxY = state.circleEnable ? (1.0 - state.circleCenter.y) * vh : vh * 0.5;
           const p = screenToCanvas(e);
-          state.ripple.center = [(p.x - centerPxX) / minRes, (centerPxY - p.y) / minRes];
+          const pt = [(p.x - centerPxX) / minRes, (centerPxY - p.y) / minRes];
+          state.ripple.center = pt;
           state.ripple.strength = 1.0;
           state.ripple.active = true;
+          if (state.ripple.pinMode) {
+            const pins = state.ripple.pinned;
+            const existingIdx = pins.findIndex(item => Math.hypot(item.x - pt[0], item.y - pt[1]) < 0.14);
+            if (existingIdx >= 0) {
+              pins.splice(existingIdx, 1);
+            } else {
+              pins.push({ x: pt[0], y: pt[1], strength: 1.0, phase: state.ripple.time });
+              if (pins.length > 4) pins.shift();
+            }
+          }
+          state.ripple.trail.unshift({ x: pt[0], y: pt[1], strength: 1.0, phase: state.ripple.time });
+          if (state.ripple.trail.length > 8) state.ripple.trail.pop();
           projStage.setPointerCapture(e.pointerId);
           return;
         }
@@ -3335,8 +4120,16 @@
           const centerPxX = state.circleEnable ? state.circleCenter.x * vw : vw * 0.5;
           const centerPxY = state.circleEnable ? (1.0 - state.circleCenter.y) * vh : vh * 0.5;
           const p = screenToCanvas(e);
-          state.ripple.center = [(p.x - centerPxX) / minRes, (centerPxY - p.y) / minRes];
+          const pt = [(p.x - centerPxX) / minRes, (centerPxY - p.y) / minRes];
+          state.ripple.center = pt;
           state.ripple.strength = 1.0;
+          const head = state.ripple.trail[0];
+          if (!head || Math.hypot(pt[0] - head.x, pt[1] - head.y) > 0.028) {
+            state.ripple.trail.unshift({ x: pt[0], y: pt[1], strength: 1.0, phase: state.ripple.time });
+            if (state.ripple.trail.length > 8) state.ripple.trail.pop();
+          } else {
+            head.x = pt[0]; head.y = pt[1]; head.strength = 1.0;
+          }
           return;
         }
         if (draggingOscRing !== -1) {
@@ -3514,6 +4307,46 @@
       };
       bindAllSwatches();
 
+      // Memória da paleta "Seu" (4) por seletor para não perder edições manuais ao trocar de preset
+      const customPaletteMemory = {};
+      const paletteGetters = {
+        'p4-palette': () => [state.kdCol1.slice(), state.kdCol2.slice(), state.kdCol3.slice()],
+        'p1-palette': () => [state.s1.dotColor.slice(), state.s1.dotColor2.slice(), state.s1.dotColor3.slice()],
+        'p3-palette': () => [state.s3.col1.slice(), state.s3.col2.slice(), state.s3.col3.slice()],
+        'p5-palette': () => [state.s5.col1.slice(), state.s5.col2.slice(), state.s5.col3.slice()]
+      };
+      const paletteSetters = {
+        'p4-palette': (pal) => { state.kdPalette = 4; state.kdCol1 = pal[0].slice(); state.kdCol2 = pal[1].slice(); state.kdCol3 = pal[2].slice(); setPaletteSwatchesAll(['p4-col1','p4-col2','p4-col3'], pal); },
+        'p1-palette': (pal) => { state.s1.palette = 4; state.s1.dotColor = pal[0].slice(); state.s1.dotColor2 = pal[1].slice(); state.s1.dotColor3 = pal[2].slice(); setPaletteSwatchesAll(['p1-col1','p1-col2','p1-col3'], pal); },
+        'p3-palette': (pal) => { state.s3.palette = 4; state.s3.col1 = pal[0].slice(); state.s3.col2 = pal[1].slice(); state.s3.col3 = pal[2].slice(); setPaletteSwatchesAll(['p3-col1','p3-col2','p3-col3'], pal); },
+        'p5-palette': (pal) => { state.s5.palette = 4; state.s5.col1 = pal[0].slice(); state.s5.col2 = pal[1].slice(); state.s5.col3 = pal[2].slice(); setPaletteSwatchesAll(['p5-col1','p5-col2','p5-col3'], pal); }
+      };
+      ['p4-palette','p1-palette','p3-palette','p5-palette'].forEach((selId) => {
+        for (const sel of getByIdAllRoots(selId)) {
+          if (sel.dataset.memBound) continue;
+          sel.dataset.memBound = '1';
+          sel.addEventListener('focus', () => {
+            if (String(sel.value) === '4' && paletteGetters[selId]) {
+              customPaletteMemory[selId] = paletteGetters[selId]();
+            }
+          });
+          const origChange = sel.onchange;
+          sel.addEventListener('change', (e) => {
+            const val = parseInt(e.target.value, 10);
+            if (val === 4 && customPaletteMemory[selId] && paletteSetters[selId]) {
+              const saved = customPaletteMemory[selId];
+              paletteSetters[selId](saved);
+              setValAll(selId, '4');
+              e.stopImmediatePropagation();
+            } else if (val !== 4 && paletteGetters[selId]) {
+              if (!customPaletteMemory[selId]) customPaletteMemory[selId] = paletteGetters[selId]();
+              if (origChange) origChange.call(sel, e);
+            }
+          }, true);
+        }
+      });
+
+
       let dragSV=false, dragHue=false;
       const updSV = (e) => { const r = svArea.getBoundingClientRect(); cpS=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)); cpV=1-Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)); syncCP(true); };
       const updHue = (e) => { const r = hueWrap.getBoundingClientRect(); cpH=Math.max(0,Math.min(360,((e.clientX-r.left)/r.width)*360)); syncCP(true); };
@@ -3559,7 +4392,162 @@
         setTxtAll('v-spec-preset', 'Destaque em: Manual');
       };
 
+
+      // --- Seletor customizado sincronizado com todos os <select> (inclui PiP) ---
+      const selectMenusByDoc = new WeakMap();
+      const selectAdapters = new WeakMap();
+      let openSelectAdapter = null;
+
+      const closeAllSelectMenus = () => {
+        if (openSelectAdapter) {
+          openSelectAdapter.close();
+          openSelectAdapter = null;
+        }
+      };
+
+      const getSelectMenuForDoc = (doc) => {
+        let menu = selectMenusByDoc.get(doc);
+        if (!menu) {
+          menu = doc.createElement('div');
+          menu.className = 'av-select-menu';
+          menu.setAttribute('role', 'listbox');
+          doc.body.appendChild(menu);
+          selectMenusByDoc.set(doc, menu);
+          doc.addEventListener('pointerdown', (e) => {
+            if (!openSelectAdapter) return;
+            if (e.target.closest('.av-select-menu, .av-select-trigger')) return;
+            closeAllSelectMenus();
+          });
+          doc.addEventListener('scroll', () => closeAllSelectMenus(), true);
+        }
+        return menu;
+      };
+
+      const enhanceSelectsInRoot = (root) => {
+        const doc = root === document ? document : (root.ownerDocument || root);
+        root.querySelectorAll('select').forEach((sel) => {
+          if (sel.dataset.avEnhanced === '1') {
+            selectAdapters.get(sel)?.sync();
+            return;
+          }
+          sel.dataset.avEnhanced = '1';
+
+          const host = doc.createElement('div');
+          host.className = 'av-select-host';
+          if (sel.style.maxWidth) {
+            host.style.maxWidth = sel.style.maxWidth;
+            sel.style.maxWidth = '';
+          }
+          sel.parentNode.insertBefore(host, sel);
+          sel.classList.add('av-select-native-hidden');
+          host.appendChild(sel);
+
+          const trigger = doc.createElement('button');
+          trigger.type = 'button';
+          trigger.className = 'av-select-trigger';
+          trigger.setAttribute('aria-haspopup', 'listbox');
+          trigger.setAttribute('aria-expanded', 'false');
+
+          const labelSpan = doc.createElement('span');
+          labelSpan.className = 'av-select-label';
+          const chevron = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          chevron.setAttribute('class', 'av-select-chevron');
+          chevron.setAttribute('viewBox', '0 0 24 24');
+          chevron.setAttribute('fill', 'none');
+          chevron.setAttribute('stroke', 'currentColor');
+          chevron.setAttribute('stroke-width', '2.4');
+          chevron.setAttribute('stroke-linecap', 'round');
+          chevron.setAttribute('stroke-linejoin', 'round');
+          chevron.innerHTML = '<path d="m6 9 6 6 6-6"/>';
+
+          trigger.appendChild(labelSpan);
+          trigger.appendChild(chevron);
+          host.appendChild(trigger);
+
+          const adapter = {
+            sel,
+            trigger,
+            sync() {
+              const opt = sel.options[sel.selectedIndex] || sel.options[0];
+              labelSpan.textContent = opt ? opt.textContent : '';
+              trigger.disabled = !!sel.disabled;
+            },
+            close() {
+              trigger.setAttribute('aria-expanded', 'false');
+              const menu = getSelectMenuForDoc(doc);
+              menu.classList.remove('open');
+            },
+            open() {
+              if (sel.disabled) return;
+              if (openSelectAdapter && openSelectAdapter !== adapter) {
+                openSelectAdapter.close();
+              }
+              const menu = getSelectMenuForDoc(doc);
+              menu.innerHTML = '';
+              Array.from(sel.options).forEach((opt, idx) => {
+                const item = doc.createElement('button');
+                item.type = 'button';
+                item.className = 'av-select-option' + (idx === sel.selectedIndex ? ' is-selected' : '');
+                item.textContent = opt.textContent;
+                item.disabled = !!opt.disabled;
+                item.setAttribute('role', 'option');
+                item.setAttribute('aria-selected', idx === sel.selectedIndex ? 'true' : 'false');
+                item.addEventListener('click', (e) => {
+                  e.stopPropagation();
+                  if (opt.disabled) return;
+                  sel.selectedIndex = idx;
+                  adapter.sync();
+                  sel.dispatchEvent(new Event('change', { bubbles: true }));
+                  adapter.close();
+                  openSelectAdapter = null;
+                });
+                menu.appendChild(item);
+              });
+
+              const rect = trigger.getBoundingClientRect();
+              const win = doc.defaultView || window;
+              const vw = win.innerWidth || window.innerWidth;
+              const vh = win.innerHeight || window.innerHeight;
+              const width = Math.max(rect.width, 160);
+              menu.style.width = `${width}px`;
+              menu.classList.add('open');
+
+              const menuRect = menu.getBoundingClientRect();
+              let left = rect.left;
+              if (left + width > vw - 8) left = vw - width - 8;
+              if (left < 8) left = 8;
+
+              let top = rect.bottom + 6;
+              if (top + menuRect.height > vh - 8 && rect.top - menuRect.height - 6 > 8) {
+                top = rect.top - menuRect.height - 6;
+              }
+              menu.style.left = `${left}px`;
+              menu.style.top = `${top}px`;
+
+              trigger.setAttribute('aria-expanded', 'true');
+              openSelectAdapter = adapter;
+            }
+          };
+
+          selectAdapters.set(sel, adapter);
+          adapter.sync();
+
+          trigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (trigger.getAttribute('aria-expanded') === 'true') {
+              adapter.close();
+              openSelectAdapter = null;
+            } else {
+              adapter.open();
+            }
+          });
+
+          sel.addEventListener('change', () => adapter.sync());
+        });
+      };
+
       const bindControlsForRoot = (root) => {
+        enhanceSelectsInRoot(root);
         // Spectrum drag dentro deste root
         const specWrap = root.getElementById('spectrum-wrap');
         if (specWrap && !specWrap.dataset.bound) {
@@ -3753,6 +4741,15 @@
         bindRRoot('p3-scale', 'v3-scale', v => state.s3.scale = v);
         bindRRoot('p3-spec', 'v3-spec', v => state.s3.spec = v);
         bindRRoot('p3-touch-radius', 'v3-touch-radius', v => state.s3.touchRadius = v, x => Math.round(x * 100) + '%');
+        const p3Pin = root.getElementById('p3-pin-mode');
+        if (p3Pin && !p3Pin.dataset.bound) {
+          p3Pin.dataset.bound = '1';
+          p3Pin.checked = Boolean(state.ripple.pinMode);
+          p3Pin.onchange = (e) => {
+            state.ripple.pinMode = e.target.checked;
+            setCheckedAll('p3-pin-mode', e.target.checked);
+          };
+        }
 
         // Solar
         bindRRoot('p5-zoom', 'v5-zoom', v => state.s5.zoom = v);
@@ -3827,17 +4824,12 @@
         const pHudOp = root.getElementById('p-hud-opacity');
         if (pHudOp && !pHudOp.dataset.bound) {
           pHudOp.dataset.bound = '1';
-          pHudOp.oninput = (e) => {
-            const v = parseFloat(e.target.value);
-            document.documentElement.style.setProperty('--hud-alpha', String(v));
-            document.documentElement.style.setProperty('--hud-alpha-pill', String(Math.min(0.92, v+0.14)));
-            if (pipWin && !pipWin.closed && pipWin.document) {
-              pipWin.document.documentElement.style.setProperty('--hud-alpha', String(v));
-              pipWin.document.documentElement.style.setProperty('--hud-alpha-pill', String(Math.min(0.92, v+0.14)));
-            }
-            setValAll('p-hud-opacity', e.target.value);
-            setTxtAll('v-hud-opacity', Math.round(v*100)+'%');
-          };
+          pHudOp.oninput = (e) => applyHudOpacity(parseFloat(e.target.value));
+        }
+        const bTheme = root.getElementById('btn-theme-toggle');
+        if (bTheme && !bTheme.dataset.bound) {
+          bTheme.dataset.bound = '1';
+          bTheme.onclick = () => setMenuLight(!document.body.classList.contains('menu-light'));
         }
         bindRRoot('p-master-brightness', 'v-master-brightness', v => state.bright = v);
         bindRRoot('p-master-saturation', 'v-master-saturation', v => { state.sat = v; applyTransform(); }, x => Math.round(x)+'%');
@@ -4170,6 +5162,7 @@
 
       // PiP / Desacoplar & Arrastar painel
       const dockBack = () => {
+        closeAllSelectMenus();
         document.body.classList.remove('is-pip-mode');
         if (drawer.parentElement !== drawerHome) drawerHome.appendChild(drawer);
         movePickerTo(document);
@@ -4305,6 +5298,7 @@
         else if (k==='4') selectStyleMode(3);
         else if (k==='5') selectStyleMode(5);
         else if (k==='escape') {
+          closeAllSelectMenus();
           pop.classList.remove('open');
           if (document.fullscreenElement) document.exitFullscreen?.().catch(()=>{});
           if (!pipWin) { drawer.classList.add('collapsed'); btnDrawer.classList.remove('active'); }
@@ -4407,6 +5401,16 @@
           gl.uniform2f(u('u_rippleCenter'), state.ripple.center[0], state.ripple.center[1]);
           gl.uniform1f(u('u_rippleStrength'), state.ripple.strength);
           gl.uniform1f(u('u_rippleTime'), state.ripple.time);
+          for (let i = 0; i < 8; i++) {
+            const tPt = state.ripple.trail[i];
+            if (tPt) gl.uniform4f(u(`u_trail${i}`), tPt.x, tPt.y, tPt.strength, tPt.phase);
+            else gl.uniform4f(u(`u_trail${i}`), 0, 0, 0, 0);
+          }
+          for (let j = 0; j < 4; j++) {
+            const pPt = state.ripple.pinned[j];
+            if (pPt) gl.uniform4f(u(`u_pin${j}`), pPt.x, pPt.y, pPt.strength, pPt.phase);
+            else gl.uniform4f(u(`u_pin${j}`), 0, 0, 0, 0);
+          }
         },
         4: (u) => {
           gl.uniform1i(u('u_kdMode'), state.kdMode); gl.uniform1i(u('u_kdPalette'), state.kdPalette);
@@ -4551,7 +5555,13 @@
         }
 
         state.ripple.time += dt;
-        if (!state.ripple.active) state.ripple.strength = Math.max(0, state.ripple.strength - dt * 1.45);
+        if (!state.ripple.active) state.ripple.strength = Math.max(0, state.ripple.strength - dt * 0.65);
+        for (let i = state.ripple.trail.length - 1; i >= 0; i--) {
+          const item = state.ripple.trail[i];
+          const rate = (state.ripple.active && i === 0) ? 0.0 : (0.28 + i * 0.06);
+          item.strength = Math.max(0, item.strength - dt * rate);
+          if (item.strength <= 0.005) state.ripple.trail.splice(i, 1);
+        }
 
         if (!contextLost) renderFrame(dt);
         drawSpectrum();
@@ -4559,6 +5569,7 @@
       }
       bindControlsForRoot(document);
       restoreSettings();
+      initMenuTheme();
       setInterval(saveSettings, 2000); // so grava quando algo mudou
       window.addEventListener('pagehide', saveSettings);
       requestAnimationFrame(loop);
