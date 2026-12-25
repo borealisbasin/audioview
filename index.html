@@ -199,7 +199,7 @@
     }
     .mode-selector-pills {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 4px;
     }
     .mode-selector-btn {
@@ -427,6 +427,30 @@
       font-family: var(--font-mono);
     }
     .cp-rgb-cell span { font-size: 11px; color: #374151; font-weight: 600; }
+
+    /* O seletor de cores segue o tema do menu: escuro por padrao, claro no modo claro */
+    body:not(.menu-light) .color-picker-popover { background: rgba(17, 19, 25, 0.97); color: #f1f5f9; border-color: rgba(255, 255, 255, 0.16); }
+    body:not(.menu-light) .cp-eyedropper { color: #f1f5f9; }
+    body:not(.menu-light) .cp-eyedropper:hover { background: rgba(255, 255, 255, 0.10); }
+    body:not(.menu-light) .cp-preview-circle { border-color: rgba(255, 255, 255, 0.25); }
+    body:not(.menu-light) .cp-rgb-cell input { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.18); color: #f8fafc; }
+    body:not(.menu-light) .cp-rgb-cell span { color: #94a3b8; }
+
+    /* Linha de diagnostico */
+    #diag-line {
+      position: fixed; bottom: 16px; left: 170px; right: 16px; height: 32px; z-index: 1400; display: none; align-items: center;
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.72);
+      text-shadow: 0 0 3px #000, 0 1px 2px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+    }
+    #diag-line.on { display: flex; }
+    #diag-line b { font-weight: 700; color: #7ff5e1; margin-left: 4px; }
+    #diag-line b.warn { color: #ffd166; } #diag-line b.bad { color: #ff7b7b; }
+    #diag-line span + span::before { content: '·'; margin: 0 8px; opacity: 0.5; }
+    body.hud-is-hidden #diag-line { display: none; }
+    body.layout-mobile #diag-line { bottom: 1px; left: 8px; right: 8px; height: 14px; font-size: 8px; }
+    #btn-diag { padding: 3px 5px; display: inline-grid; place-items: center; }
+    #btn-diag svg { width: 13px; height: 13px; display: block; }
+    #btn-diag.active { background: rgba(0, 245, 212, 0.16); border-color: rgba(0, 245, 212, 0.45); color: var(--accent-cyan); }
 
     .osc-line-chips { display: flex; gap: 4px; flex-wrap: nowrap; }
     .osc-line-chip, .osc-ring-chip {
@@ -1100,16 +1124,18 @@
 
   <div id="webgl-diag-banner"></div>
   <button id="btn-hud-float">OCULTAR HUD (H)</button>
+  <div id="diag-line" aria-hidden="true"></div>
   <button id="btn-grid-save-exit">SALVAR E SAIR DA GRADE</button>
 
   <header id="top-bar">
     <div class="top-left">
       <div class="style-group">
         <button class="btn-pill active" id="btn-select-s4" title="Atalho: 1">1 · Reflex</button>
-        <button class="btn-pill" id="btn-select-s1" title="Atalho: 2">2 · Ethereal</button>
-        <button class="btn-pill" id="btn-select-s2" title="Atalho: 3">3 · Osciloscope</button>
+        <button class="btn-pill" id="btn-select-s1" title="Atalho: 2">2 · Pulse</button>
+        <button class="btn-pill" id="btn-select-s2" title="Atalho: 3">3 · Oscilloscope</button>
         <button class="btn-pill" id="btn-select-s3" title="Atalho: 4">4 · Liquid</button>
         <button class="btn-pill" id="btn-select-s5" title="Atalho: 5">5 · Solar</button>
+        <button class="btn-pill" id="btn-select-s6" title="Atalho: 6">6 · Vortex</button>
       </div>
     </div>
     <div class="top-right">
@@ -1132,6 +1158,9 @@
             <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
             <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
           </span>
+        </button>
+        <button type="button" class="drawer-mini-btn" id="btn-diag" title="Atalho: D. Diagnóstico: FPS, placa de vídeo, processador e latência em uma linha embaixo da tela" aria-label="Diagnóstico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg>
         </button>
         <button type="button" class="drawer-mini-btn" id="btn-drawer-reset-pos" title="Resetar posição">↺</button>
       </div>
@@ -1177,10 +1206,11 @@
       <span class="mode-selector-label">Modo Visual</span>
       <div class="mode-selector-pills">
         <button type="button" class="mode-selector-btn active" data-mode-style="4" title="1 · Reflex">Reflex</button>
-        <button type="button" class="mode-selector-btn" data-mode-style="1" title="2 · Ethereal">Ethereal</button>
-        <button type="button" class="mode-selector-btn" data-mode-style="2" title="3 · Osciloscope">Osciloscope</button>
+        <button type="button" class="mode-selector-btn" data-mode-style="1" title="2 · Pulse">Pulse</button>
+        <button type="button" class="mode-selector-btn" data-mode-style="2" title="3 · Oscilloscope">Oscilloscope</button>
         <button type="button" class="mode-selector-btn" data-mode-style="3" title="4 · Liquid">Liquid</button>
         <button type="button" class="mode-selector-btn" data-mode-style="5" title="5 · Solar">Solar</button>
+        <button type="button" class="mode-selector-btn" data-mode-style="6" title="6 · Vortex">Vortex</button>
       </div>
     </div>
 
@@ -1366,6 +1396,7 @@
             <div class="ctrl-row"><label>Wavy (Amplitude)</label><input type="range" id="p4-wavy" min="0.0" max="2.50" step="0.02" value="0.55"><span class="ctrl-val" id="v4-wavy">0.55</span></div>
             <div class="ctrl-row"><label>Wavy Boost (Ondas)</label><input type="range" id="p4-wavyBoost" min="0.0" max="2.50" step="0.02" value="0.00"><span class="ctrl-val" id="v4-wavyBoost">0.00</span></div>
             <div class="ctrl-row"><label>Preenchimento</label><input type="range" id="p4-fill" min="0" max="100" step="1" value="0"><span class="ctrl-val" id="v4-fill">0%</span></div>
+            <div class="ctrl-row"><label>Raios do Centro</label><input type="range" id="p4-core" min="0" max="200" step="5" value="100"><span class="ctrl-val" id="v4-core">100%</span></div>
             <div class="ctrl-row"><label>Velocidade (100%=0.5)</label><input type="range" id="p4-speed" min="0.0" max="0.50" step="0.01" value="0.34"><span class="ctrl-val" id="v4-speed">0.34</span></div>
             <div class="ctrl-row"><label>Rotação (0 = Pulso)</label><input type="range" id="p4-rot" min="0.0" max="2.0" step="0.01" value="0.00"><span class="ctrl-val" id="v4-rot">0.00</span></div>
             <div class="ctrl-row"><label>Brilho / Glow</label><input type="range" id="p4-glow" min="0.4" max="2.8" step="0.01" value="1.67"><span class="ctrl-val" id="v4-glow">1.67</span></div>
@@ -1376,7 +1407,7 @@
       <!-- ETHEREAL PRO -->
       <div id="container-style-1" style="display:none;">
         <details open>
-          <summary>Ethereal Pro (Área Ativa)</summary>
+          <summary>Pulse Pro (Área Ativa)</summary>
           <div class="section-body">
             <div class="ctrl-row"><label>Paleta de Cores</label>
               <div style="display:flex; align-items:center; gap:5px; max-width:60%; flex:1; justify-content:flex-end;">
@@ -1414,6 +1445,7 @@
               <div style="display:flex; align-items:center; gap:5px; max-width:72%; flex:1; justify-content:flex-end;">
                 <select id="p3-palette" style="max-width:138px; padding:5px 6px;">
                   <option value="5" selected>Caribbean</option>
+                  <option value="6">Planeta</option>
                   <option value="4">Personalizado</option>
                 </select>
                 <button type="button" class="swatch-btn" id="p3-col1" data-palette-sel="p3-palette" style="background:#00c7ff;" title="Cor 1"></button>
@@ -1438,7 +1470,7 @@
             <div class="ctrl-row"><label title="Esquerda: luz quente. Direita: luz fria">Temperatura da Luz</label><input type="range" id="p3-sun-temp" min="2500" max="11000" step="100" value="6000"><span class="ctrl-val" id="v3-sun-temp">6000K</span></div>
             <div class="ctrl-row"><label>Reflexos da Luz</label><input type="range" id="p3-glint" min="0" max="3" step="0.05" value="3.0"><span class="ctrl-val" id="v3-glint">300%</span></div>
             <div class="ctrl-row"><label title="0% deixa a água limpa">Espuma</label><input type="range" id="p3-foam" min="0" max="1" step="0.01" value="0.16"><span class="ctrl-val" id="v3-foam">16%</span></div>
-            <div class="ctrl-row"><label title="Quanta espuma a música solta sozinha. A do toque não muda">Espuma com o Som</label><input type="range" id="p3-foam-sound" min="0" max="1" step="0.01" value="0.68"><span class="ctrl-val" id="v3-foam-sound">68%</span></div>
+            <div class="ctrl-row"><label title="Vale com o Olho de Peixe ligado. Esquerda e direita mudam o lado do giro, 0% deixa parado">Rotação do Planeta</label><input type="range" id="p3-planet-spin" min="-1" max="1" step="0.01" value="0.15"><span class="ctrl-val" id="v3-planet-spin">15%</span></div>
             <button type="button" id="btn-p3-perf" class="btn-sub" title="Calcula ondas e luz em mapas menores. A resolução da tela não muda">DESEMPENHO: OFF</button>
           </div>
         </details>
@@ -1472,6 +1504,37 @@
             <div class="ctrl-row"><label>Rotação</label><input type="range" id="p5-rot" min="-2.00" max="2.00" step="0.05" value="0.25"><span class="ctrl-val" id="v5-rot">0.25</span></div>
             <div class="ctrl-row"><label>Brilho / Glow</label><input type="range" id="p5-glow" min="0.30" max="2.60" step="0.05" value="1.45"><span class="ctrl-val" id="v5-glow">1.45</span></div>
             <div class="ctrl-row"><label>Dispersão Cromática</label><input type="range" id="p5-ca" min="0.00" max="2.50" step="0.05" value="0.85"><span class="ctrl-val" id="v5-ca">0.85</span></div>
+          </div>
+        </details>
+      </div>
+
+      <!-- VORTEX PRO -->
+      <div id="container-style-6" style="display:none;">
+        <details open>
+          <summary>Vortex Pro (Área Ativa)</summary>
+          <div class="section-body">
+            <div class="ctrl-row"><label>Paleta de Cores</label>
+              <div style="display:flex; align-items:center; gap:5px; max-width:72%; flex:1; justify-content:flex-end;">
+                <select id="p6-palette" style="max-width:138px; padding:5px 6px;">
+                  <option value="0" selected>Original</option>
+                  <option value="4">Personalizado</option>
+                </select>
+                <button type="button" class="swatch-btn" id="p6-col1" data-palette-sel="p6-palette" style="background:#17d9cc;" title="Cor 1 (Ciano)"></button>
+                <button type="button" class="swatch-btn" id="p6-col2" data-palette-sel="p6-palette" style="background:#c70847;" title="Cor 2 (Vermelho)"></button>
+                <button type="button" class="swatch-btn" id="p6-col3" data-palette-sel="p6-palette" style="background:#f2d940;" title="Cor 3 (Amarelo)"></button>
+              </div>
+            </div>
+            <div class="ctrl-row"><label title="Quanto a música empurra o fluxo e acende as ondas">Reatividade</label><input type="range" id="p6-react" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v6-react">1.00</span></div>
+            <div class="ctrl-row"><label>Velocidade do Fluxo</label><input type="range" id="p6-speed" min="0" max="3" step="0.05" value="1"><span class="ctrl-val" id="v6-speed">1.00</span></div>
+            <div class="ctrl-row"><label>Zoom</label><input type="range" id="p6-zoom" min="0.5" max="4" step="0.02" value="1"><span class="ctrl-val" id="v6-zoom">1.00</span></div>
+            <div class="ctrl-row"><label title="Quantas voltas cada vórtice dá">Espiral</label><input type="range" id="p6-spiral" min="0" max="1" step="0.01" value="0.5"><span class="ctrl-val" id="v6-spiral">0.50</span></div>
+            <div class="ctrl-row"><label>Largura das Cores</label><input type="range" id="p6-bands" min="2" max="20" step="0.25" value="6"><span class="ctrl-val" id="v6-bands">6.00</span></div>
+            <div class="ctrl-row"><label title="Quantos galhos nascem com a música. Em 0 eles ficam todos à mostra e parados">Ramificações</label><input type="range" id="p6-grow" min="0" max="2" step="0.05" value="1"><span class="ctrl-val" id="v6-grow">1.00</span></div>
+            <div class="ctrl-row"><label title="Até onde cada galho cresce a partir de onde nasceu">Alcance dos Galhos</label><input type="range" id="p6-dist" min="0.05" max="1.5" step="0.05" value="0.6"><span class="ctrl-val" id="v6-dist">60%</span></div>
+            <div class="ctrl-row"><label title="Quanto tempo o galho fica antes de afinar e sumir">Duração dos Galhos</label><input type="range" id="p6-last" min="2" max="30" step="0.5" value="8"><span class="ctrl-val" id="v6-last">8.0 s</span></div>
+            <div class="ctrl-row"><label title="As linhas claras dentro das cores">Raios</label><input type="range" id="p6-rays" min="0" max="2" step="0.05" value="1"><span class="ctrl-val" id="v6-rays">1.00</span></div>
+            <div class="ctrl-row"><label>Brilho / Glow</label><input type="range" id="p6-glow" min="0.3" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v6-glow">1.00</span></div>
+            <button type="button" id="btn-p6-side" class="btn-sub" title="Espelha a imagem: o fluxo e o giro dos dois vórtices trocam de sentido">FLUXO: ←</button>
           </div>
         </details>
       </div>
@@ -1535,6 +1598,64 @@
     void main() { vUv = position * 0.5 + 0.5; gl_Position = vec4(position, 0.0, 1.0); }
   </script>
 
+  <!-- Galhos do Vortex: o crescimento passa de vizinho em vizinho, so por onde o fractal tem galho.
+       R = idade (1 = acabou de chegar, cai ate 0), G = folego que resta para avancar, B = quanto o galho ja engordou -->
+  <script id="fs-spread" type="x-shader/x-fragment">
+    precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D u_state, u_vxMap;
+    uniform vec2 u_px;
+    uniform float u_fall, u_turn, u_go, u_fresh, u_cost, u_swell, u_aspect;
+    uniform vec4 u_seeds[6];
+    float branch(vec2 o) { return texture2D(u_vxMap, vUv + o * u_px * 0.33).b; }
+    void main() {
+      vec4 me = texture2D(u_state, vUv);
+      float age = max(0.0, me.r - u_fall), breath = me.g, wide = 0.0, best = 0.0;
+      for (int i = 0; i < 8; i++) {
+        float a = float(i) * 0.7853982;
+        vec2 o = floor(vec2(cos(a), sin(a)) * 1.2 + 0.5);
+        vec4 n = texture2D(u_state, vUv + o * u_px);
+        wide = max(wide, n.b * (abs(o.x) + abs(o.y) > 1.5 ? 0.862 : 0.900));
+        if (n.r >= u_fresh) best = max(best, n.g);
+      }
+      if (me.r < 0.10 && u_go > 0.5) { // livre, ou ja afinando: pode ser tomado de novo
+        float b = min(branch(vec2(0.0)), min(min(branch(vec2(1.0, 1.0)), branch(vec2(-1.0, 1.0))), min(branch(vec2(1.0, -1.0)), branch(vec2(-1.0, -1.0)))));
+        float way = exp(-exp2(b * 14.0 - 6.0) * 1.0); // 1 em cima do galho, 0 no espaco aberto
+        vec2 at = floor(vUv / u_px);
+        float luck = fract(sin(dot(at, vec2(12.9898, 78.233)) + u_turn) * 43758.5453), coin = fract(luck * 57.31 + u_turn);
+        if (best > 0.004 && luck < way * 0.80) { age = 1.0; breath = max(0.0, floor(best * 255.0 + 0.01 - u_cost + coin)) / 255.0; }
+        for (int i = 0; i < 6; i++) {
+          vec2 d = (vUv - u_seeds[i].xy) * vec2(u_aspect, 1.0);
+          if (length(d) < u_seeds[i].z && way > 0.10) { age = 1.0; breath = 1.0; }
+        }
+      }
+      float goal = max(age, wide);
+      gl_FragColor = vec4(age, breath, goal > me.b ? min(goal, me.b + u_swell) : goal, 1.0);
+    }
+  </script>
+  <!-- Terreno do Vortex sem os galhos: a fileira do ponto mais aberto em volta e quanto espaco ha, depois suavizado -->
+  <script id="fs-terrain" type="x-shader/x-fragment">
+    precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D u_from;
+    uniform vec2 u_step;
+    uniform float u_soft;
+    void main() {
+      float low = 0.0, room = 0.0, sumLow = 0.0, sumRoom = 0.0, sum = 0.0;
+      for (int i = -9; i <= 9; i++) {
+        float k = float(i);
+        vec3 t = texture2D(u_from, vUv + u_step * k).rgb;
+        float row = (t.r * 65280.0 + t.g * 255.0) / 65535.0 * 256.0, w = exp(-k * k / 12.0);
+        room = max(room, t.b);
+        if (u_soft < 0.5) w = exp(-k * k / 40.0) * exp2(t.b * 34.0); // vale a cor de onde ha mais espaco em volta
+        sumLow += row * w; sumRoom += t.b * w; sum += w;
+      }
+      low = sumLow / sum;
+      if (u_soft > 0.5) room = sumRoom / sum;
+      float v = floor(clamp(low / 256.0, 0.0, 0.99999) * 65535.0 + 0.5), hi = floor(v / 256.0);
+      gl_FragColor = vec4(hi / 255.0, (v - hi * 256.0) / 255.0, room, 1.0);
+    }
+  </script>
   <script id="fs-fade" type="x-shader/x-fragment">
     precision highp float;
     varying vec2 vUv;
@@ -1556,7 +1677,7 @@
     uniform float u_audio, u_bass, u_mid, u_treb, u_fuzz;
     // Fases acumuladas no JS quadro a quadro. Multiplicar o tempo total pelo som ou por um slider
     // faria a imagem saltar cada vez mais conforme a sessao avanca.
-    uniform float u_t, u_flow, u_rot, u_pulse;
+    uniform float u_t, u_flow, u_rot, u_pulse, u_life;
     uniform float u_masterBright;
     uniform sampler2D u_audioTex;
 
@@ -1579,6 +1700,7 @@
     uniform float u_neonTouchRadius;
     uniform vec3 u_sunCol;
     uniform vec3 u_sunDir;
+    uniform float u_planetTurn;
     uniform float u_sunPower, u_glint, u_fineWaves, u_waveSpace, u_waterGrav, u_foamAmt, u_waveLive;
     uniform vec3 u_waveSound; // grave, medio e agudo ja amaciados: o som muda o mar aos poucos, sem tremer
     uniform vec2 u_rippleCenter;
@@ -1603,7 +1725,7 @@
 
     uniform int u_kdMode, u_kdPalette;
     uniform vec3 u_kdCol1, u_kdCol2, u_kdCol3;
-    uniform float u_kdSymmetry, u_kdZoom, u_kdDotSize, u_kdSpacing, u_kdDensity, u_kdTwist, u_kdWavy, u_kdWavyBoost, u_kdFill, u_kdGlow, u_kdRot;
+    uniform float u_kdSymmetry, u_kdZoom, u_kdDotSize, u_kdSpacing, u_kdDensity, u_kdTwist, u_kdWavy, u_kdWavyBoost, u_kdFill, u_kdGlow, u_kdRot, u_kdCore;
 
     uniform int u_rfPalette;
     uniform vec3 u_rfCol1, u_rfCol2, u_rfCol3;
@@ -1767,7 +1889,7 @@
           if (i >= count) break;
           float tLine = (count == 1) ? 0.5 : float(i) / float(count - 1);
           float yBase = mix(spanY * 0.5, -spanY * 0.5, tLine) + getOscOffset(i);
-          float yWave = oscLineY(xNorm, ph, react, amp, freq, i, count);
+          float yWave = oscLineY(xNorm, ph, react, amp, freq, i, count) * u_life;
           float d = abs(pView.y - (yBase + yWave));
           col += drawOscTrace(d, thick, glowAmt, baseCol, coreCol);
         }
@@ -2330,7 +2452,6 @@
     }
     vec3 renderStyle4(vec2 uv) {
       float peak = clamp(u_audio, 0.0, 1.0);
-      if (peak <= 0.001) return vec3(0.0);
       float aDrive = smoothstep(0.001, 0.09, peak);
 
       float bass = softSat(u_bass * 1.55, 1.55);
@@ -2351,7 +2472,7 @@
       float coreLamp = exp(-r * (10.5 - bass * 2.0)) * (0.28 + bass * 0.40);
       col += kdVideoSpectrum(t * 0.14 + mid * 0.18) * coreLamp;
       // Os raios cedem lugar onde o desenho principal ja ilumina
-      if (r < 1.0) col += kdCore(p, r, t, n, bass, mid, treb) * (1.0 - smoothstep(0.25, 1.1, max(col.r, max(col.g, col.b)))) * smoothstep(1.0, 0.70, r);
+      if (r < 1.0 && u_kdCore > 0.0) col += kdCore(p, r, t, n, bass, mid, treb) * u_kdCore * (1.0 - smoothstep(0.25, 1.1, max(col.r, max(col.g, col.b)))) * smoothstep(1.0, 0.70, r);
 
       float pulseAmt = clamp(1.0 - u_kdRot, 0.0, 1.0);
       if (pulseAmt > 0.01 && mid > 0.02) {
@@ -2368,9 +2489,8 @@
         col += kdVideoSpectrum(t * 0.18 + r * 0.35) * rayPulse;
       }
 
-      col *= u_kdGlow * clamp(u_masterBright, 0.2, 2.5) * aDrive * 1.15;
-
-      return acesToneMap(col);
+      col *= u_kdGlow * clamp(u_masterBright, 0.2, 2.5) * 1.15;
+      return max(acesToneMap(col * aDrive), acesToneMap(col) * 0.035 * (1.0 - aDrive)); // sem som sobra um brilho distante, parado
     }
 
     vec3 rfVideoCycle(float phase) {
@@ -2440,6 +2560,76 @@
       return val;
     }
 
+    #if STYLE == 6
+    // VORTEX. A geometria (um conjunto de Julia z*z + c, com c junto a ponta de um mini Mandelbrot) e calculada
+    // uma vez, na resolucao da tela, e guardada num mapa. A cada quadro so as cores correm por ela.
+    // Mapa: RG = fileira (0 a 256), B = distancia ate a borda (log), A = distancia ate o raio mais proximo.
+    uniform sampler2D u_vxMap, u_vxPal, u_vxSpread, u_vxTerrain;
+    uniform vec2 u_vxTerrainPx;
+    uniform float u_vxLive, u_vxSway, u_vxBend;
+    uniform vec2 u_vxMapPx;
+    uniform float u_vxFlow, u_vxBands, u_vxRays, u_vxGlow, u_vxBeat, u_vxSpark, u_vxHigh;
+    uniform vec3 u_vxWavePos, u_vxWavePow;
+    float vxGrown;  // 0 = galho ainda nao nasceu, 1 = cheio
+    float vxHead;   // 1 na ponta que esta avancando agora
+    float vxBare;   // a fileira que haveria aqui se nao existisse galho
+    float vxOpen;   // 1 nos vaos abertos, 0 no miolo fechado dos vortices
+    vec3 vortexCell(vec2 cell) {
+      vec4 m = texture2D(u_vxMap, (cell + 0.5) * u_vxMapPx);
+      float row = (m.r * 65280.0 + m.g * 255.0) / 65535.0 * 256.0;
+      float room = m.b <= 0.0 ? 0.0 : exp2(m.b * 14.0 - 6.0), ray = m.a * m.a / 0.055;
+      // Cada batida corre pelo fluxo como uma onda: empurra as cores, acende e faz brotar os raios atras dela
+      vec3 gone = u_vxWavePos - row, front = gone / 4.5;
+      float wave = dot(u_vxWavePow, exp(-front * front));
+      float sprout = dot(u_vxWavePow, smoothstep(0.0, 5.0, gone) * exp(-max(gone, 0.0) / 20.0));
+      // Galho que ainda nao nasceu some: a cor em volta continua por cima dele. Quando o crescimento chega ele
+      // aparece como um fio no meio, engorda de dentro para fora e, no fim, afina de volta ate sumir
+      float hide = vxOpen * u_vxLive, width = 17.0 * vxGrown * vxGrown;
+      float seen = vxGrown <= 0.003 ? 0.0 : 1.0 - smoothstep(0.30 * width, width + 0.001, room);
+      float show = mix(1.0, max(seen, smoothstep(10.0, 22.0, room)), hide);
+      row = mix(vxBare, row, show);
+      vec3 tone = texture2D(u_vxPal, vec2(u_vxFlow + 0.10 * wave - row / u_vxBands, 0.5)).rgb;
+      float body = mix(2.2, mix(4.5, 1.05, vxGrown) * (1.0 - 0.45 * vxHead), u_vxLive); // a ponta e mais gorda, como um broto
+      vec3 col = tone * mix(1.0, 1.0 - exp(-pow(room * body, 0.8)), show);
+      float line = exp(-ray * ray) * smoothstep(0.4, 5.0, room) * mix(1.0, smoothstep(5.0, 14.0, room), hide * (1.0 - seen)) * u_vxRays * (0.10 + 1.15 * sprout);
+      float rim = smoothstep(0.02, 0.22, room) * exp(-room * 0.9) * show * 0.45 * u_vxHigh; // agudos: o contorno dos galhos faisca
+      rim += smoothstep(0.10, 0.9, room) * exp(-room * 0.55) * 0.55 * vxHead * u_vxLive; // e a ponta que avanca vem levemente acesa
+      col *= 1.0 + 0.5 * line + 0.8 * wave + 0.10 * u_vxBeat;
+      return col + vec3(0.90, 0.95, 1.0) * line * (0.30 + 0.5 * wave + 0.45 * u_vxSpark) + (tone * 0.9 + vec3(0.32, 0.27, 0.20)) * rim;
+    }
+    // Terreno: RG = fileira sem os galhos, B = quanto espaco ha em volta. Interpolado a mao porque RG e um numero so
+    vec2 vortexGround(vec2 at) {
+      vec2 g = at / u_vxTerrainPx - 0.5, i = floor(g), f = g - i, sum = vec2(0.0);
+      for (int k = 0; k < 4; k++) {
+        vec2 o = vec2(k == 1 || k == 3 ? 1.0 : 0.0, k > 1 ? 1.0 : 0.0);
+        vec3 t = texture2D(u_vxTerrain, (i + o + 0.5) * u_vxTerrainPx).rgb;
+        sum += vec2((t.r * 65280.0 + t.g * 255.0) / 65535.0 * 256.0, t.b) * abs((1.0 - o.x - f.x) * (1.0 - o.y - f.y));
+      }
+      return sum;
+    }
+    vec3 renderStyle6(vec2 shift) {
+      vec2 c = u_circleEnable ? u_circleCenter : vec2(0.5);
+      vec2 at = ((gl_FragCoord.xy + shift * min(u_resolution.x, u_resolution.y)) / u_resolution - c) + c;
+      // Os galhos ondulam devagar, mais nos vaos do que no miolo; o grave da um empurrao
+      vec2 ground = vortexGround(at);
+      vec2 hop = u_vxTerrainPx * 2.5;
+      float rough = length(vec2(vortexGround(at + vec2(hop.x, 0.0)).x - vortexGround(at - vec2(hop.x, 0.0)).x, vortexGround(at + vec2(0.0, hop.y)).x - vortexGround(at - vec2(0.0, hop.y)).x));
+      vxOpen = smoothstep(0.500, 0.585, ground.y) * (1.0 - smoothstep(1.6, 3.4, rough)); // terreno que varia demais fica como e
+      vec2 q = at * vec2(u_resolution.x / u_resolution.y, 1.0);
+      vec2 sway = vec2(sin(q.y * 9.0 + u_vxSway * 1.1) + 0.6 * sin(q.y * 21.0 - q.x * 8.0 + u_vxSway * 1.7), sin(q.x * 8.0 - u_vxSway * 0.9) + 0.6 * sin(q.x * 19.0 + q.y * 10.0 - u_vxSway * 1.5));
+      at += sway * vec2(u_resolution.y / u_resolution.x, 1.0) * u_vxBend * (0.10 + 0.90 * vxOpen) * u_vxLive;
+      vxBare = vortexGround(at).x;
+      vec2 g = at / u_vxMapPx - 0.5, i = floor(g), f = g - i;
+      vec3 life = texture2D(u_vxSpread, at).rgb;
+      vxGrown = smoothstep(0.02, 0.46, life.b);
+      vxHead = smoothstep(0.90, 0.99, life.r);
+      vec3 col = mix(mix(vortexCell(i), vortexCell(i + vec2(1.0, 0.0)), f.x),
+                     mix(vortexCell(i + vec2(0.0, 1.0)), vortexCell(i + vec2(1.0, 1.0)), f.x), f.y);
+      col *= u_vxGlow * clamp(u_masterBright, 0.2, 2.5) / 1.35;
+      float top = max(col.r, max(col.g, col.b)); // acima do maximo clareia sem trocar a cor
+      return top > 1.0 ? col / top + (1.0 - exp(1.0 - top)) * 0.35 * (1.0 - col / top) : col;
+    }
+    #endif
     vec3 renderStyle5(vec2 uv) {
       float peak = clamp(u_audio, 0.0, 1.0);
       float aDrive = mix(0.32, 1.0, smoothstep(0.001, 0.09, peak));
@@ -2506,9 +2696,10 @@
     float circleMask(float d) {
       float rMax = clamp(u_circleRadius, 0.05, 0.495);
       float f = clamp(u_circleFeather, 0.002, rMax * 0.45);
-      float outerEdge = rMax + f * 0.35;
-      if (d >= outerEdge) return 0.0;
-      return pow(1.0 - smoothstep(max(0.0, rMax - f), outerEdge, d), 1.35);
+      if (d >= rMax) return 0.0;
+      // O centro fica intacto; a queda se concentra perto da borda e chega a zero exatamente nela
+      float x = pow(clamp((d - rMax + f) / f, 0.0, 1.0), 1.7);
+      return 1.0 - x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
     }
     float fisheyeMaxR() { return u_circleEnable ? max(u_circleRadius, 0.15) : 0.72; }
 
@@ -2565,6 +2756,44 @@
       }
       gl_FragColor = vec4(col * mask, 1.0);
     }
+    #elif defined(PASS_VORTEX)
+    #define VX_P 14
+    uniform vec2 u_vxOrbit[VX_P];
+    uniform vec2 u_vxAxis, u_vxOff;
+    uniform float u_vxZoom, u_vxSide;
+    vec2 cmul(vec2 a, vec2 b) { return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
+    void main() {
+      float minRes = min(u_resolution.x, u_resolution.y);
+      vec2 uv = (vUv - (u_circleEnable ? u_circleCenter : vec2(0.5))) * u_resolution / minRes;
+      gl_FragColor = vec4(1.0, 1.0, 0.0, 1.0);
+      if (u_circleEnable && length(uv) > u_circleRadius + 0.06) return;
+      if (u_fisheye > 0.001) {
+        float k = u_fisheye * 1.65, maxR = fisheyeMaxR();
+        uv *= (1.0 + k * dot(uv, uv) / (maxR * maxR)) / (1.0 + k * 0.42);
+      }
+      uv /= u_vxZoom;
+      // d = distancia ate a orbita do centro do vortice de cima: assim 32 bits bastam para a area minuscula
+      vec2 d = cmul(u_vxAxis, vec2(uv.x * u_vxSide, -uv.y)) + u_vxOff, slope = vec2(1.0, 0.0), z = vec2(0.0);
+      float n = 0.0, size = 0.0;
+      bool gone = false;
+      for (int j = 0; j < 330; j++) {
+        for (int i = 0; i < VX_P; i++) {
+          z = u_vxOrbit[i] + d;
+          size = dot(z, z);
+          if (size > 1e8) { gone = true; break; }
+          slope = 2.0 * cmul(z, slope);
+          d = cmul(d, z + u_vxOrbit[i]);
+          n += 1.0;
+        }
+        if (gone) break;
+      }
+      if (!gone) return;
+      float ln = 0.5 * log(size), row = (n + 1.0 - log2(ln / 0.6931472)) / float(VX_P);
+      float room = exp(0.5 * log(size)) * ln / length(slope) / length(u_vxAxis) * u_vxZoom * 424.0;
+      float v = floor(clamp(row / 256.0, 0.0, 0.99999) * 65535.0 + 0.5), hi = floor(v / 256.0);
+      gl_FragColor = vec4(hi / 255.0, (v - hi * 256.0) / 255.0, clamp((log2(max(room, 1e-9)) + 6.0) / 14.0, 0.0, 1.0),
+                          sqrt(clamp(abs(atan(z.y, z.x)) / 3.14159265 * 9.2103404 / ln, 0.0, 1.0)));
+    }
     #elif defined(PASS_SWELL)
     void main() { vec3 c = renderStyle3((vUv - 0.5) * u_swellSpan); gl_FragColor = vec4(c.rg, wSlope); }
     #else
@@ -2597,6 +2826,8 @@
       vec3 globe = vec3(0.0, 0.0, 1.0);
       float globeEdge = 1.0;
       if (u_fisheye > 0.001) {
+        // O planeta gira: a agua vai junto e o sol fica parado (u_sunDir ja vem no referencial da agua)
+        uv = mat2(cos(u_planetTurn), -sin(u_planetTurn), sin(u_planetTurn), cos(u_planetTurn)) * uv;
         float R = u_circleEnable ? clamp(u_circleRadius, 0.15, 0.495) : 0.47;
         float len = length(uv), rr = len / R;
         if (rr >= 1.0) {
@@ -2647,6 +2878,8 @@
       }
       #elif STYLE == 5
       vec3 outCol = renderStyle5(uv);
+      #elif STYLE == 6
+      vec3 outCol = renderStyle6(vec2(0.0));
       #else
       vec3 outCol = renderStyle4(uv);
       #endif
@@ -2674,12 +2907,21 @@
           acc += renderStyle5(uv + vec2(-rad, 0.0)) * 0.16;
           acc += renderStyle5(uv + vec2(0.0,  rad)) * 0.16;
           acc += renderStyle5(uv + vec2(0.0, -rad)) * 0.16;
+          #elif STYLE == 6
+          acc = outCol / 13.0; // detalhe fino demais para poucas amostras: treze, em espiral
+          for (int i = 1; i < 13; i++) {
+            float a = float(i) * 2.39996;
+            acc += renderStyle6(vec2(cos(a), sin(a)) * rad * 1.35 * sqrt(float(i) / 12.0)) / 13.0;
+          }
           #endif
           outCol = acc;
         }
       }
       #endif
 
+      #if STYLE != 3 && STYLE != 4
+      outCol *= mix(0.03, 1.0, u_life); // sem som sobra um brilho distante, parado
+      #endif
       gl_FragColor = vec4(outCol * mask, 1.0);
     }
     #endif
@@ -2712,7 +2954,7 @@
     uniform float u_touchOn, u_tap, u_rad, u_force;
     uniform vec4 u_drops[6];   // gotas do som: lugar, impulso, raio
     uniform vec4 u_sweep;      // onda que cruza a tela: direcao, posicao, forca
-    uniform float u_live, u_seed, u_foamSound;
+    uniform float u_live, u_seed;
     uniform sampler2D u_who;
     float wHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     float wNoise(vec2 p) {
@@ -2745,7 +2987,7 @@
       float f = texture2D(u_state, back).r;
       // Nada de nitidez artificial aqui: era ela que criava as listras
       float patchy = smoothstep(0.30, 0.75, wNoise(x * 7.0 + u_time * 0.03));
-      f += u_dt * smoothstep(0.01, 0.30, w0.a) * mix(u_foamSound, 1.0, smoothstep(0.04, 0.45, texture2D(u_who, vUv).b)) * (0.35 + patchy) * 2.6 * (1.0 - f);
+      f += u_dt * smoothstep(0.01, 0.30, w0.a) * (0.35 + patchy) * 2.6 * (1.0 - f);
       f *= exp(-u_dt * mix(0.24, 0.12, u_visc));
       f = max(0.0, f - u_dt * 0.012);
       gl_FragColor = vec4(clamp(f, 0.0, 1.0), 0.0, 0.0, 1.0);
@@ -2948,13 +3190,18 @@
       3: [[1.00, 0.72, 0.15], [1.00, 0.30, 0.08], [0.95, 0.12, 0.45]]
     };
 
+    // Uma volta de cores do Vortex: 128 tons RGB em hexadecimal
+    const VORTEX_TONES = '0000000000000100001416092e38193b481b5b742481a62e99b857a7d733b6e83ac1f149c7f060c7e77cd1dc95cebc7daa7436934f126c1b004d02004700003f01022800001900001500001000001000000d00000a000008000008000004000103000403000a01001c06062e0f18402d4a4559653a9d7020ca8319d48d1bdea21cefcc1debd724f2ee24edf92ec6ff566affa23afdd210f4da08e7d506d5cb08d3ca08d2ca08d2ca08cfc809ccc506c3bf05b6b4029a9500827600766600664d004624003011002208000d0200080600070800060904010e0a00130f001619001727001a30001c3f002153002769002a750029990026b30d22c82d21db4c23e47122f0ae2df5c531f8f237f3fd39e9f432d3d01cb19405864f005421001f02000e0001070002080002070002030000141713495b3981a13cacc444e0e752ebee55f0f258f1f45aeeed54e1d340d4b429ca991ebb8515a46b0f93560a794704693903582e083819000c0000080000060000050000060000050000050000050000';
+    const VORTEX_COLORS = [[0.09, 0.85, 0.80], [0.78, 0.03, 0.28], [0.95, 0.85, 0.25]];
     // Preset de fabrica do Liquid: cores e todos os controles. "Personalizado" comeca igual a ele.
     const CARIBBEAN = {
       col1: [0.0000, 0.7804, 1.0000], col2: [0.0039, 0.2667, 0.3255], col3: [0.0510, 0.1216, 0.3490],
       react: 1.45, warp: 0.33, speed: 0.45, scale: 4.0, spec: 2.5, touchRadius: 0.1, touchForce: 2.25, gravity: 2.7,
       viscosity: 0.09, fineWaves: 0.32, waveSpace: 1.5, sun: 0.4, sunAngle: 194, sunHeight: 47,
-      sunTemp: 6000, glint: 3.0, foam: 0.16, foamSound: 0.68
+      sunTemp: 6000, glint: 3.0, foam: 0.16, planetSpin: 0.15
     };
+    // Visual que entra junto com o Circulo / Olho de Peixe no Liquid
+    const PLANET = { ...CARIBBEAN, react: 2.20, warp: 0.33, speed: 0.10, scale: 1.80, spec: 2.50, touchRadius: 0.68, touchForce: 1.85, gravity: 3.00, viscosity: 0.04, fineWaves: 0.51, waveSpace: 1.5, sun: 0.60, sunAngle: 0, sunHeight: 66, sunTemp: 6500, glint: 1.70, foam: 0.26 };
 
     const diagBanner = document.getElementById('webgl-diag-banner');
     const showDiag = (msg) => {
@@ -3019,7 +3266,7 @@
       buildGraph() {
         this.gainNode = this.ctx.createGain();
         this.gainNode.gain.value = this.gain;
-        this.analyser = this.ctx.createAnalyser();      // forma de onda do Osciloscope
+        this.analyser = this.ctx.createAnalyser();      // forma de onda do Oscilloscope
         this.analyser.fftSize = 256;
         this.specAnalyser = this.ctx.createAnalyser();  // espectro: 2048 pontos separam os graves
         this.specAnalyser.fftSize = 2048;
@@ -3053,6 +3300,20 @@
             this.freqData[i] = fft[k] * (1 - t) + fft[k + 1] * t;
           }
         }
+      }
+      // life: 1 com som, 0 em silencio (sobe rapido, espera meio segundo e apaga). E o que liga e desliga os modos.
+      feelSound(dt) {
+        let on = false;
+        if (this.isReady && !this.isMuted && this.freqData) {
+          let top = 0, sum = 0;
+          for (let i = 0; i < SPEC_BINS; i++) { const v = this.freqData[i] / 255; if (v > top) top = v; sum += v * v; }
+          // Microfone: respeita o Noise Gate. Audio do sistema: silencio e silencio mesmo, basta haver sinal
+          on = Math.sqrt(sum / SPEC_BINS) * LEVEL_TRIM.rms > this.gate || (this.sourceMode !== 'mic' && top > 0.10);
+        }
+        this.soundHold = on ? 0.5 : Math.max(0, (this.soundHold || 0) - dt);
+        const goal = this.soundHold > 0 ? 1 : 0;
+        this.life = (this.life || 0) + (goal - (this.life || 0)) * (1 - Math.exp(-dt / (goal ? 0.12 : 0.35)));
+        if (!goal && this.life < 0.004) this.life = 0;
       }
       // Batidas por faixa. Compara cada instante com a media recente em dB, entao funciona igual com
       // qualquer Ganho, Sensibilidade ou Suavizacao. drive (0 a 1) = quao cheia a musica esta agora.
@@ -3095,7 +3356,7 @@
       getEffectiveAntiFlicker(style) {
         const base = Math.max(0, Math.min(1, this.antiFlicker));
         if (style === 2) {
-          return 1.65; // no Osciloscope vale sempre o maximo; o "Boost" do modo puxa alem disso
+          return 1.65; // no Oscilloscope vale sempre o maximo; o "Boost" do modo puxa alem disso
         }
         return base;
       }
@@ -3111,6 +3372,8 @@
         const safeDt = Math.min(dt, 0.05);
         this.waveStep = safeDt * 0.9;
         this.spinStep = safeDt * 0.35;
+        this.feelSound(safeDt);
+        if (activeStyle !== 3) { this.waveStep *= this.life; this.spinStep *= this.life; } // o Liquid segue calmo; os outros param
         if (!this.isReady || this.isMuted || !this.specAnalyser) { this.zeroAll(); return; }
         this.readSpectrum(safeDt);
         const len = SPEC_BINS;
@@ -3264,6 +3527,10 @@
         style3: () => fsForStyle(3, waterFormat ? '#define FLUID\n' : ''),
         style4: () => fsForStyle(4),
         style5: () => fsForStyle(5),
+        style6: () => fsForStyle(6),
+        vortexMap: () => fsForStyle(6, '#define PASS_VORTEX\n'),
+        terrain: () => document.getElementById('fs-terrain').text,
+        spread: () => document.getElementById('fs-spread').text,
         lens: () => fsForStyle(4, '#define PASS_LENS\n'),
         compose: () => document.getElementById('fs-compose').text,
         fade: () => document.getElementById('fs-fade').text,
@@ -3281,9 +3548,10 @@
         2: ['style2', 'compose', 'fade'],
         3: ['style3', 'waterCarry', 'waterForce', 'waterMass', 'waterDrift', 'waterFoam', 'waterSwell', 'waterLight', 'waterLightSoft'],
         4: ['style4', 'lens'],
-        5: ['style5']
+        5: ['style5'],
+        6: ['style6', 'vortexMap', 'terrain', 'spread', 'fade']
       };
-      const warmupOrder = [4, 1, 2, 3, 5].flatMap(k => programsByStyle[k]);
+      const warmupOrder = [4, 1, 2, 3, 5, 6].flatMap(k => programsByStyle[k]);
       let programs = {};
       let parallelExt = null;
       let audioTex = null;
@@ -3378,9 +3646,11 @@
       };
 
       // Cria (ou recria, se o contexto WebGL for restaurado) tudo que vive na placa de video.
+      let onContextLost = null, onContextReady = null; // o que mais guarda textura na placa se registra aqui
       const initGL = () => {
         programs = {};
         water = null;
+        onContextReady?.();
         waterFormat = findWaterFormat();
         targets.curr = targets.trailA = targets.trailB = null;
         parallelExt = gl.getExtension('KHR_parallel_shader_compile');
@@ -3405,6 +3675,7 @@
       cvs.addEventListener('webglcontextlost', (e) => {
         e.preventDefault(); // sem isto o navegador nunca devolve o contexto
         contextLost = true;
+        onContextLost?.();
         if (state.style === 3 && !state.s3.perf) { state.s3.perf = true; syncWaterPerf(); } // a placa nao aguentou: volta mais leve
         showDiag('A placa de vídeo reiniciou. Recuperando a imagem...');
       });
@@ -3426,7 +3697,7 @@
         kdMode: 2, kdPalette: 4,
         kdCol1: [0.659, 0.333, 0.969], kdCol2: [1.000, 0.302, 0.302], kdCol3: [1.000, 0.102, 1.000],
         zoom: 3.36, symmetry: 12, dotSize: 2.36, spacing: 1.00, density: 14.0,
-        twist: 1.15, kdWavy: 0.55, kdWavyBoost: 0.0, kdFill: 0.0, persistence: 0.0, speed: 0.34, rot: 0.0, glow: 1.67,
+        twist: 1.15, kdWavy: 0.55, kdWavyBoost: 0.0, kdFill: 0.0, kdCore: 1.0, persistence: 0.0, speed: 0.34, rot: 0.0, glow: 1.67,
         bright: 1.95, sat: 100, isGrid: false,
         showPins: false, moveArea: false, resHeight: 1080,
         s1: {
@@ -3443,8 +3714,9 @@
           subMode: 'lines', lineCount: 4, ringCount: 2, decay: 0.72,
           lineSpacing: 1.00, lineOffsets: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], ringOffsets: [0.0, 0.0, 0.0, 0.0], afBoost: 0.50
         },
-        s3: { palette: 5, perf: false, ...CARIBBEAN, custom: { ...CARIBBEAN } },
+        s3: { palette: 5, back: 5, ring: [0.50, 0.04, 1], ringOwn: false, perf: false, ...CARIBBEAN, custom: { ...CARIBBEAN } },
         s5: { palette: 0, col1: [0.00, 0.90, 1.00], col2: [0.29, 0.24, 1.00], col3: [1.00, 0.16, 0.83], zoom: 1.00, symmetry: 8, coreRadius: 0.22, outerReach: 1.25, twist: 0.65, speed: 0.55, rot: 0.25, glow: 1.45, ca: 0.85 },
+        s6: { palette: 0, col1: VORTEX_COLORS[0].slice(), col2: VORTEX_COLORS[1].slice(), col3: VORTEX_COLORS[2].slice(), react: 1, speed: 1, zoom: 1, spiral: 0.5, bands: 6, grow: 1, dist: 0.6, last: 8, rays: 1, glow: 1, flip: false },
         ripple: {
           center: [0.0, 0.0], strength: 0.0, time: 0.0, active: false,
           trail: [], tap: 0
@@ -3452,7 +3724,8 @@
       };
 
       const LIQUID_WARP = 1.2; // 1.00 no controle vale o 1.20 da escala antiga: acima disso nada mudava
-      const LIQUID_CARIBBEAN = 5, LIQUID_CUSTOM = 4;
+      const LIQUID_CARIBBEAN = 5, LIQUID_CUSTOM = 4, LIQUID_PLANET = 6;
+      const LIQUID_PRESETS = { [LIQUID_CARIBBEAN]: CARIBBEAN, [LIQUID_PLANET]: PLANET };
       // So o que faz parte do visual (Desempenho fica de fora: e escolha da maquina, nao do preset)
       const liquidLook = (from) => Object.fromEntries(Object.keys(CARIBBEAN).map(k => [k, Array.isArray(from[k]) ? from[k].slice(0, 3) : from[k]]));
 
@@ -3773,6 +4046,9 @@
                   ],
                   "s3": {
                         "palette": 5,
+                        "back": 5,
+                        "ring": [0.5, 0.04, 1],
+                        "ringOwn": false,
                         "perf": false,
                         ...CARIBBEAN,
                         "custom": { ...CARIBBEAN }
@@ -3875,6 +4151,7 @@
                         "wavy": 0.55,
                         "wavyBoost": 0,
                         "fill": 0,
+                        "core": 1,
                         "speed": 0.47,
                         "rot": 0.38,
                         "glow": 1.66
@@ -3979,6 +4256,9 @@
             }
       };
 
+      // Vortex: mesma area e mesmos ajustes de som de fabrica do Solar
+      perModeProfiles["6"] = JSON.parse(JSON.stringify({ ...perModeProfiles["5"], s5: undefined }));
+      perModeProfiles["6"].s6 = { palette: 0, col1: VORTEX_COLORS[0].slice(), col2: VORTEX_COLORS[1].slice(), col3: VORTEX_COLORS[2].slice(), react: 1, speed: 1, zoom: 1, spiral: 0.5, bands: 6, grow: 1, dist: 0.6, last: 8, rays: 1, glow: 1, flip: false, own: VORTEX_COLORS.map(c => c.slice()) };
       const perModeFormat = {
         4: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08,
         circleBlur: 0.0, fisheye: 0.0 },
@@ -3989,6 +4269,8 @@
         3: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08,
         circleBlur: 0.0, fisheye: 0.0 },
         5: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08,
+        circleBlur: 0.0, fisheye: 0.0 },
+        6: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08,
         circleBlur: 0.0, fisheye: 0.0 }
       };
 
@@ -4038,7 +4320,8 @@
           { id: 'btn-select-s1', style: 1 },
           { id: 'btn-select-s2', style: 2 },
           { id: 'btn-select-s3', style: 3 },
-          { id: 'btn-select-s5', style: 5 }
+          { id: 'btn-select-s5', style: 5 },
+          { id: 'btn-select-s6', style: 6 }
         ];
         for (const b of styleButtons) {
           for (const el of getByIdAllRoots(b.id)) {
@@ -4055,11 +4338,13 @@
           const c2 = r.getElementById('container-style-2');
           const c3 = r.getElementById('container-style-3');
           const c5 = r.getElementById('container-style-5');
+          const c6 = r.getElementById('container-style-6');
           if (c4) c4.style.display = style === 4 ? 'block' : 'none';
           if (c1) c1.style.display = style === 1 ? 'block' : 'none';
           if (c2) c2.style.display = style === 2 ? 'block' : 'none';
           if (c3) c3.style.display = style === 3 ? 'block' : 'none';
           if (c5) c5.style.display = style === 5 ? 'block' : 'none';
+          if (c6) c6.style.display = style === 6 ? 'block' : 'none';
           const activeContainer = r.getElementById(`container-style-${style}`);
           const det = activeContainer?.querySelector('details');
           if (det) det.open = true;
@@ -4122,8 +4407,11 @@
         });
       };
 
-      const ownPaletteOf = (prof, styleKey) => ({ 1: prof.s1, 4: prof.kd, 5: prof.s5 })[styleKey];
+      const ownPaletteOf = (prof, styleKey) => ({ 1: prof.s1, 4: prof.kd, 5: prof.s5, 6: prof.s6 })[styleKey];
       const sunAngleText = (a) => '→↗↑↖←↙↓↘'[Math.round(a / 45) % 8] + ' ' + Math.round(a) + '°'; // seta aponta para onde o sol esta
+      const VORTEX_SLIDERS = ['react', 'speed', 'zoom', 'spiral', 'bands', 'grow', 'dist', 'last', 'rays', 'glow'];
+      const vortexText = (k) => k === 'dist' ? (x => Math.round(x * 100) + '%') : k === 'last' ? (x => x.toFixed(1) + ' s') : (x => x.toFixed(2));
+      const syncVortexSide = () => setTxtAll('btn-p6-side', `FLUXO: ${state.s6.flip ? '→' : '←'}`);
       const showLiquid = (s3) => {
         state.s3 = Object.assign({}, s3, liquidLook(s3), { custom: liquidLook(s3.custom) });
         setValAll('p3-palette', s3.palette);
@@ -4144,13 +4432,14 @@
         setValAll('p3-sun', s3.sun); setTxtAll('v3-sun', Math.round(s3.sun*100)+'%');
         setValAll('p3-sun-temp', s3.sunTemp); setTxtAll('v3-sun-temp', Math.round(s3.sunTemp)+'K');
         setValAll('p3-glint', s3.glint); setTxtAll('v3-glint', Math.round(s3.glint*100)+'%');
-        setValAll('p3-foam-sound', s3.foamSound); setTxtAll('v3-foam-sound', Math.round(s3.foamSound*100)+'%');
+        setValAll('p3-planet-spin', s3.planetSpin); setTxtAll('v3-planet-spin', Math.round(s3.planetSpin*100)+'%');
         setValAll('p3-foam', s3.foam); setTxtAll('v3-foam', Math.round(s3.foam*100)+'%');
         syncWaterPerf();
       };
       const chooseLiquid = (preset) => {
         const custom = liquidLook(state.s3.palette === LIQUID_CUSTOM ? state.s3 : state.s3.custom);
-        showLiquid({ palette: preset, perf: state.s3.perf, ...(preset === LIQUID_CARIBBEAN ? CARIBBEAN : custom), custom });
+        const { perf, back, ring, ringOwn } = state.s3;
+        showLiquid({ palette: preset, perf, back, ring, ringOwn, ...(LIQUID_PRESETS[preset] || custom), custom });
       };
       // Mexeu em qualquer controle com o Caribbean ligado: passa a ser o Personalizado, a partir do que esta na tela
       const liquidEdited = () => {
@@ -4196,7 +4485,7 @@
             kdMode: state.kdMode, palette: state.kdPalette,
             col1: cloneVec3(state.kdCol1), col2: cloneVec3(state.kdCol2), col3: cloneVec3(state.kdCol3),
             zoom: state.zoom, symmetry: state.symmetry, dotSize: state.dotSize, spacing: state.spacing,
-            density: state.density, twist: state.twist, wavy: state.kdWavy, wavyBoost: state.kdWavyBoost, fill: state.kdFill, speed: state.speed, rot: state.rot, glow: state.glow, own
+            density: state.density, twist: state.twist, wavy: state.kdWavy, wavyBoost: state.kdWavyBoost, fill: state.kdFill, core: state.kdCore, speed: state.speed, rot: state.rot, glow: state.glow, own
           };
         } else if (styleKey === 1) {
           prof.s1 = Object.assign({}, state.s1, {
@@ -4216,6 +4505,10 @@
         } else if (styleKey === 5) {
           prof.s5 = Object.assign({}, state.s5, {
             col1: cloneVec3(state.s5.col1), col2: cloneVec3(state.s5.col2), col3: cloneVec3(state.s5.col3), own
+          });
+        } else if (styleKey === 6) {
+          prof.s6 = Object.assign({}, state.s6, {
+            col1: cloneVec3(state.s6.col1), col2: cloneVec3(state.s6.col2), col3: cloneVec3(state.s6.col3), own
           });
         }
       };
@@ -4274,8 +4567,8 @@
         const prof = perModeProfiles[styleKey];
         if (!prof) return;
         const a = prof.audio;
-        if (styleKey === 2) a.antiFlicker = 1; // Osciloscope: sempre 100%
-        for (const el of getByIdAllRoots('p-anti-flicker')) { el.disabled = styleKey === 2; el.title = styleKey === 2 ? 'No Osciloscope fica sempre em 100%. Use o Boost Anti-Flicker do modo' : ''; }
+        if (styleKey === 2) a.antiFlicker = 1; // Oscilloscope: sempre 100%
+        for (const el of getByIdAllRoots('p-anti-flicker')) { el.disabled = styleKey === 2; el.title = styleKey === 2 ? 'No Oscilloscope fica sempre em 100%. Use o Boost Anti-Flicker do modo' : ''; }
         audio.sens = a.sens; audio.setGain(a.gain); audio.gate = a.gate;
         audio.setSmoothing(a.smoothing); audio.antiFlicker = a.antiFlicker; audio.bassAtt = a.bassAtt;
         audio.specStart = a.specStart; audio.specEnd = a.specEnd;
@@ -4346,6 +4639,8 @@
           const fillVal = Number.isFinite(kd.fill) ? kd.fill : 0.0;
           state.kdFill = fillVal;
           setValAll('p4-fill', Math.round(fillVal * 100)); setTxtAll('v4-fill', Math.round(fillVal * 100) + '%');
+          state.kdCore = kd.core;
+          setValAll('p4-core', Math.round(kd.core * 100)); setTxtAll('v4-core', Math.round(kd.core * 100) + '%');
           setValAll('p4-speed', kd.speed); setTxtAll('v4-speed', kd.speed.toFixed(2));
           setValAll('p4-rot', kd.rot); setTxtAll('v4-rot', kd.rot.toFixed(2));
           setValAll('p4-glow', kd.glow); setTxtAll('v4-glow', kd.glow.toFixed(2));
@@ -4397,6 +4692,13 @@
           setValAll('p5-rot', s5.rot); setTxtAll('v5-rot', s5.rot.toFixed(2));
           setValAll('p5-glow', s5.glow); setTxtAll('v5-glow', s5.glow.toFixed(2));
           setValAll('p5-ca', s5.ca); setTxtAll('v5-ca', s5.ca.toFixed(2));
+        } else if (styleKey === 6 && prof.s6) {
+          const s6 = prof.s6;
+          state.s6 = Object.assign({}, s6, { col1: cloneVec3(s6.col1), col2: cloneVec3(s6.col2), col3: cloneVec3(s6.col3) });
+          setValAll('p6-palette', s6.palette);
+          setPaletteSwatchesAll(['p6-col1', 'p6-col2', 'p6-col3'], [s6.col1, s6.col2, s6.col3]);
+          for (const k of VORTEX_SLIDERS) { setValAll(`p6-${k}`, s6[k]); setTxtAll(`v6-${k}`, vortexText(k)(s6[k])); }
+          syncVortexSide();
         }
       };
 
@@ -4480,7 +4782,7 @@
           circleBlur: state.circleBlur,
           fisheye: state.fisheye
         };
-        [4, 1, 2, 3, 5].forEach(k => {
+        [4, 1, 2, 3, 5, 6].forEach(k => {
           perModeFormat[k] = {
             circleEnable: snap.circleEnable,
             circleCenter: { x: snap.circleCenter.x, y: snap.circleCenter.y },
@@ -4670,6 +4972,14 @@
       let stageStart = { x: 0, y: 0 };
       let cornersStart = [];
 
+      let planting = null;
+      const plantAt = (e) => {
+        const vw = window.innerWidth || 1, vh = window.innerHeight || 1, minRes = Math.min(vw, vh), p = screenToCanvas(e);
+        const at = [(p.x - vw * 0.5) / minRes, (vh * 0.5 - p.y) / minRes];
+        if (Math.hypot(at[0] - planting[0], at[1] - planting[1]) < 0.035) return;
+        planting = at;
+        plantVortex(at[0], at[1]);
+      };
       projStage.addEventListener('pointerdown', (e) => {
         commitWheel();
         if (e.target.closest('.warp-pin, .warp-edge-hit')) return;
@@ -4686,6 +4996,12 @@
           state.ripple.tap = 1; state.ripple.prev = null;
           state.ripple.trail.unshift({ x: pt[0], y: pt[1], strength: 1.0, phase: state.ripple.time });
           if (state.ripple.trail.length > 8) state.ripple.trail.pop();
+          projStage.setPointerCapture(e.pointerId);
+          return;
+        }
+        if (state.style === 6 && (e.ctrlKey || (!state.moveArea && !state.isGrid))) { // planta galhos onde tocar
+          planting = [1e3, 1e3];
+          plantAt(e);
           projStage.setPointerCapture(e.pointerId);
           return;
         }
@@ -4723,6 +5039,7 @@
       });
 
       projStage.addEventListener('pointermove', (e) => {
+        if (planting) { plantAt(e); return; }
         if (draggingOscLine !== -1) {
           const minRes = Math.min(window.innerWidth || 1, window.innerHeight || 1);
           const zoomScale = Math.max(0.4, Math.min(2.4, state.s2.zoom));
@@ -4775,6 +5092,7 @@
       });
 
       const stopStageDrag = (e) => {
+        if (planting) { planting = null; try { projStage.releasePointerCapture(e.pointerId); } catch (_) {} }
         if (state.ripple.active) { state.ripple.active = false; try { projStage.releasePointerCapture(e.pointerId); } catch (_) {} }
         if (draggingOscLine !== -1) { draggingOscLine = -1; try { projStage.releasePointerCapture(e.pointerId); } catch (_) {} }
         if (draggingOscRing !== -1) { draggingOscRing = -1; try { projStage.releasePointerCapture(e.pointerId); } catch (_) {} }
@@ -4814,6 +5132,7 @@
       };
       const freeUnusedTargets = (style) => {
         if (style !== 3) freeWater();
+        if (style !== 6) freeVortex();
         if (style !== 2 && !(state.persistence > 0.01)) { freeTarget('trailA'); freeTarget('trailB'); }
         if (style !== 2 && style !== 4 && !(state.persistence > 0.01)) freeTarget('curr');
       };
@@ -4921,6 +5240,9 @@
         bindSwatch('p5-col1', () => state.s5.col1, v => state.s5.col1 = v, 'p5-palette', () => { state.s5.palette = 4; });
         bindSwatch('p5-col2', () => state.s5.col2, v => state.s5.col2 = v, 'p5-palette', () => { state.s5.palette = 4; });
         bindSwatch('p5-col3', () => state.s5.col3, v => state.s5.col3 = v, 'p5-palette', () => { state.s5.palette = 4; });
+        bindSwatch('p6-col1', () => state.s6.col1, v => state.s6.col1 = v, 'p6-palette', () => { state.s6.palette = 4; });
+        bindSwatch('p6-col2', () => state.s6.col2, v => state.s6.col2 = v, 'p6-palette', () => { state.s6.palette = 4; });
+        bindSwatch('p6-col3', () => state.s6.col3, v => state.s6.col3 = v, 'p6-palette', () => { state.s6.palette = 4; });
       };
       bindAllSwatches();
 
@@ -4929,18 +5251,20 @@
       const paletteGetters = {
         'p4-palette': () => [state.kdCol1.slice(), state.kdCol2.slice(), state.kdCol3.slice()],
         'p1-palette': () => [state.s1.dotColor.slice(), state.s1.dotColor2.slice(), state.s1.dotColor3.slice()],
-        'p5-palette': () => [state.s5.col1.slice(), state.s5.col2.slice(), state.s5.col3.slice()]
+        'p5-palette': () => [state.s5.col1.slice(), state.s5.col2.slice(), state.s5.col3.slice()],
+        'p6-palette': () => [state.s6.col1.slice(), state.s6.col2.slice(), state.s6.col3.slice()]
       };
       const paletteInUse = {
         'p4-palette': () => state.kdPalette, 'p1-palette': () => state.s1.palette,
-        'p5-palette': () => state.s5.palette
+        'p5-palette': () => state.s5.palette, 'p6-palette': () => state.s6.palette
       };
       const paletteSetters = {
         'p4-palette': (pal) => { state.kdPalette = 4; state.kdCol1 = pal[0].slice(); state.kdCol2 = pal[1].slice(); state.kdCol3 = pal[2].slice(); setPaletteSwatchesAll(['p4-col1','p4-col2','p4-col3'], pal); },
         'p1-palette': (pal) => { state.s1.palette = 4; state.s1.dotColor = pal[0].slice(); state.s1.dotColor2 = pal[1].slice(); state.s1.dotColor3 = pal[2].slice(); setPaletteSwatchesAll(['p1-col1','p1-col2','p1-col3'], pal); },
-        'p5-palette': (pal) => { state.s5.palette = 4; state.s5.col1 = pal[0].slice(); state.s5.col2 = pal[1].slice(); state.s5.col3 = pal[2].slice(); setPaletteSwatchesAll(['p5-col1','p5-col2','p5-col3'], pal); }
+        'p5-palette': (pal) => { state.s5.palette = 4; state.s5.col1 = pal[0].slice(); state.s5.col2 = pal[1].slice(); state.s5.col3 = pal[2].slice(); setPaletteSwatchesAll(['p5-col1','p5-col2','p5-col3'], pal); },
+        'p6-palette': (pal) => { state.s6.palette = 4; state.s6.col1 = pal[0].slice(); state.s6.col2 = pal[1].slice(); state.s6.col3 = pal[2].slice(); setPaletteSwatchesAll(['p6-col1','p6-col2','p6-col3'], pal); }
       };
-      ['p4-palette','p1-palette','p5-palette'].forEach((selId) => {
+      ['p4-palette','p1-palette','p5-palette','p6-palette'].forEach((selId) => {
         for (const sel of getByIdAllRoots(selId)) {
           if (sel.dataset.memBound) continue;
           sel.dataset.memBound = '1';
@@ -5327,7 +5651,7 @@
         bindRRoot('p2-glow', 'v2-glow', v => state.s2.glow = v);
         bindRRoot('p2-zoom', 'v2-zoom', v => state.s2.zoom = v);
 
-        // Ethereal
+        // Pulse
         bindRRoot('p1-bright', 'v1-bright', v => state.s1.dotBright = v);
         bindRRoot('p1-zoom', 'v1-zoom', v => state.s1.zoom = v);
         bindRRoot('p1-spacing', 'v1-spacing', v => state.s1.spacing = v);
@@ -5358,6 +5682,7 @@
         bindRRoot('p4-wavy', 'v4-wavy', v => state.kdWavy = v);
         bindRRoot('p4-wavyBoost', 'v4-wavyBoost', v => state.kdWavyBoost = v);
         bindRRoot('p4-fill', 'v4-fill', v => state.kdFill = v / 100, x => Math.round(x) + '%');
+        bindRRoot('p4-core', 'v4-core', v => state.kdCore = v / 100, x => Math.round(x) + '%');
         bindRRoot('p4-speed', 'v4-speed', v => state.speed = v);
         bindRRoot('p4-rot', 'v4-rot', v => state.rot = v);
         bindRRoot('p4-glow', 'v4-glow', v => state.glow = v);
@@ -5380,7 +5705,7 @@
         bindLook('p3-sun', 'v3-sun', v => state.s3.sun = v, x => Math.round(x * 100) + '%');
         bindLook('p3-sun-temp', 'v3-sun-temp', v => state.s3.sunTemp = v, x => Math.round(x) + 'K');
         bindLook('p3-glint', 'v3-glint', v => state.s3.glint = v, x => Math.round(x * 100) + '%');
-        bindLook('p3-foam-sound', 'v3-foam-sound', v => state.s3.foamSound = v, x => Math.round(x * 100) + '%');
+        bindLook('p3-planet-spin', 'v3-planet-spin', v => state.s3.planetSpin = v, x => Math.round(x * 100) + '%');
         bindLook('p3-foam', 'v3-foam', v => state.s3.foam = v, x => Math.round(x * 100) + '%');
         const bPerf = root.getElementById('btn-p3-perf');
         if (bPerf && !bPerf.dataset.bound) {
@@ -5398,6 +5723,14 @@
         bindRRoot('p5-rot', 'v5-rot', v => state.s5.rot = v);
         bindRRoot('p5-glow', 'v5-glow', v => state.s5.glow = v);
         bindRRoot('p5-ca', 'v5-ca', v => state.s5.ca = v);
+
+        // Vortex
+        for (const k of VORTEX_SLIDERS) bindRRoot(`p6-${k}`, `v6-${k}`, v => state.s6[k] = v, vortexText(k));
+        const bSide = root.getElementById('btn-p6-side');
+        if (bSide && !bSide.dataset.bound) {
+          bSide.dataset.bound = '1';
+          bSide.onclick = () => { state.s6.flip = !state.s6.flip; syncVortexSide(); };
+        }
 
         // Paletas
         const p4Pal = root.getElementById('p4-palette');
@@ -5431,7 +5764,7 @@
         const p3Pal = root.getElementById('p3-palette');
         if (p3Pal && !p3Pal.dataset.bound) {
           p3Pal.dataset.bound = '1';
-          p3Pal.onchange = (e) => chooseLiquid(parseInt(e.target.value, 10) === LIQUID_CARIBBEAN ? LIQUID_CARIBBEAN : LIQUID_CUSTOM);
+          p3Pal.onchange = (e) => chooseLiquid(parseInt(e.target.value, 10));
         }
         const p5Pal = root.getElementById('p5-palette');
         if (p5Pal && !p5Pal.dataset.bound) {
@@ -5445,6 +5778,18 @@
               state.s5.col1 = pal[0].slice(); state.s5.col2 = pal[1].slice(); state.s5.col3 = pal[2].slice();
               setPaletteSwatchesAll(['p5-col1', 'p5-col2', 'p5-col3'], pal);
             }
+          };
+        }
+
+        const p6Pal = root.getElementById('p6-palette');
+        if (p6Pal && !p6Pal.dataset.bound) {
+          p6Pal.dataset.bound = '1';
+          p6Pal.onchange = (e) => {
+            state.s6.palette = parseInt(e.target.value, 10);
+            setValAll('p6-palette', state.s6.palette);
+            if (state.s6.palette === 4) return;
+            [state.s6.col1, state.s6.col2, state.s6.col3] = VORTEX_COLORS.map(cloneVec3);
+            setPaletteSwatchesAll(['p6-col1', 'p6-col2', 'p6-col3'], VORTEX_COLORS);
           };
         }
 
@@ -5501,9 +5846,10 @@
           else perModeFormat[state.style].circleBlur = v;
         }, x => Math.round(x*100)+'%');
         const setFisheyeMode = (on) => {
+          if (on && state.style === 3 && !state.circleEnable && !(state.fisheye > 0.5)) { setCircleMode(true); return; } // liga o par
           state.fisheye = on ? 1.0 : 0.0;
-          if (state.resApplyAll) syncFormatToAllModes();
-          else perModeFormat[state.style].fisheye = state.fisheye;
+          leavePlanetIfFlat();
+          storeFormat();
           syncCircleUIEverywhere();
         };
         window.__setFisheyeMode = setFisheyeMode;
@@ -5572,12 +5918,35 @@
         setTxtAll('p2-drag-hint', isLines ? 'Arraste na tela: mover linha' : 'Arraste na tela: mover anel');
       };
 
+      // No Liquid, ligar Circulo ou Olho de Peixe com os dois desligados liga o par, com o visual Planeta.
+      // Depois cada um desliga sozinho. Com os dois desligados, volta o preset de antes.
+      const enterPlanet = () => {
+        const s = state.s3;
+        state.fisheye = 1;
+        [state.circleRadius, state.circleFeather, state.circleBlur] = s.ring;
+        if (s.ringOwn && s.palette === LIQUID_CUSTOM) return; // a pessoa ja tinha partido daqui para o proprio visual
+        if (s.palette !== LIQUID_PLANET) s.back = s.palette;
+        chooseLiquid(LIQUID_PLANET);
+      };
+      const leavePlanetIfFlat = () => {
+        if (state.style !== 3 || state.circleEnable || state.fisheye > 0.5) return;
+        const s = state.s3;
+        s.ring = [state.circleRadius, state.circleFeather, state.circleBlur || 0];
+        s.ringOwn = s.palette === LIQUID_CUSTOM;
+        if (s.palette === LIQUID_PLANET) chooseLiquid(s.back === LIQUID_CUSTOM ? LIQUID_CUSTOM : LIQUID_CARIBBEAN);
+      };
+      const storeFormat = () => {
+        if (state.resApplyAll) { syncFormatToAllModes(); return; }
+        const f = perModeFormat[state.style];
+        for (const k of ['circleEnable', 'circleRadius', 'circleFeather', 'circleBlur', 'fisheye']) f[k] = state[k];
+      };
       const setCircleMode = (enable) => {
         const next = Boolean(enable);
         if (next === state.circleEnable) return;
         commitWheel();
         if (next) {
           savedRectCorners = corners.map(c => ({ x: c.x, y: c.y }));
+          if (state.style === 3 && !(state.fisheye > 0.5)) enterPlanet();
           state.circleEnable = true;
         } else {
           state.circleEnable = false;
@@ -5585,8 +5954,8 @@
             corners = savedRectCorners.map(c => ({ x: c.x, y: c.y }));
           }
         }
-        if (state.resApplyAll) syncFormatToAllModes();
-        else perModeFormat[state.style].circleEnable = state.circleEnable;
+        leavePlanetIfFlat();
+        storeFormat();
         applyTransform();
         syncCircleUIEverywhere();
         clearTargets();
@@ -5651,7 +6020,10 @@
             }
             prof.s3.warp = Math.max(0.33, Math.min(1, prof.s3.warp)); prof.s3.sun = Math.max(0, Math.min(1, prof.s3.sun));
             if (prof.s3.palette === LIQUID_CUSTOM) prof.s3.custom = liquidLook(prof.s3);
-            else Object.assign(prof.s3, { palette: LIQUID_CARIBBEAN }, liquidLook(CARIBBEAN)); // Caribbean e sempre o do codigo
+            else { // Caribbean e Planeta sao sempre os do codigo
+              if (!LIQUID_PRESETS[prof.s3.palette]) prof.s3.palette = LIQUID_CARIBBEAN;
+              Object.assign(prof.s3, liquidLook(LIQUID_PRESETS[prof.s3.palette]));
+            }
           }
           perModeProfiles[k] = prof;
         }
@@ -5674,7 +6046,7 @@
         try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY)); } catch (_) {}
         // Ajustes de antes do Caribbean: comeca uma vez pelo preset novo
         const oldLiquid = saved?.profiles?.[3]?.s3;
-        if (oldLiquid && !oldLiquid.custom) saved.profiles[3].s3 = { palette: LIQUID_CARIBBEAN, perf: oldLiquid.perf === true, custom: CARIBBEAN };
+        if (oldLiquid && !oldLiquid.custom) saved.profiles[3].s3 = { palette: LIQUID_CARIBBEAN, back: LIQUID_CARIBBEAN, perf: oldLiquid.perf === true, custom: CARIBBEAN };
         applySettings(saved);
       };
 
@@ -5733,7 +6105,8 @@
         { id: 'btn-select-s1', style: 1 },
         { id: 'btn-select-s2', style: 2 },
         { id: 'btn-select-s3', style: 3 },
-        { id: 'btn-select-s5', style: 5 }
+        { id: 'btn-select-s5', style: 5 },
+        { id: 'btn-select-s6', style: 6 }
       ];
       styleButtons.forEach(({ id, style }) => {
         const el = document.getElementById(id); if (!el) return;
@@ -5955,6 +6328,7 @@
         else if (k==='f') { e.preventDefault(); toggleFullscreen(); }
         else if (k==='m') { e.preventDefault(); setMoveArea(!state.moveArea); }
         else if (k==='a') { e.preventDefault(); btnMic.click(); }
+        else if (k==='d') { e.preventDefault(); diag.toggle(); }
         else if (k==='p') { e.preventDefault(); fillScreen(); }
         else if (k==='c') { e.preventDefault(); setCircleMode(!state.circleEnable); }
         else if (k==='o') { e.preventDefault(); if (window.__setFisheyeMode) window.__setFisheyeMode(!(state.fisheye > 0.5)); }
@@ -5963,6 +6337,7 @@
         else if (k==='3') selectStyleMode(2);
         else if (k==='4') selectStyleMode(3);
         else if (k==='5') selectStyleMode(5);
+        else if (k==='6') selectStyleMode(6);
         else if (k==='escape') {
           closeAllSelectMenus();
           pop.classList.remove('open');
@@ -5980,7 +6355,7 @@
       // Cada modo acumula as proprias fases, ja multiplicadas pelo som e pelos sliders do momento.
       //   t: tempo do efeito   flow: avanco radial / giro das dobras   rot: rotacao   pulse: ciclo 0 a 1
       const newPhase = () => ({ t: 0, flow: 0, rot: 0, pulse: 0 });
-      const phases = { 1: newPhase(), 2: newPhase(), 3: newPhase(), 4: newPhase(), 5: newPhase() };
+      const phases = { 1: newPhase(), 2: newPhase(), 3: newPhase(), 4: newPhase(), 5: newPhase(), 6: newPhase() };
       const FULL_TURN = Math.PI * 2;
       const softSat = (v, cap) => cap * (1 - Math.exp(-Math.max(0, v) / cap)); // igual ao shader
       const advancePhase = (style) => {
@@ -6007,6 +6382,7 @@
             now3[i] += (goal - now3[i]) * (1 - Math.exp(-dt3 / (goal > now3[i] ? 0.18 : 0.70)));
           });
           ph.rot += s * 0.16 * speed;
+          rip.turn = ((rip.turn || 0) + dt3 * state.s3.planetSpin * FULL_TURN / PLANET_TURN_S) % FULL_TURN;
         } else if (style === 5) {
           const speed = Math.max(0, state.s5.speed);
           const bassMod = softSat(audio.energy.bass * 1.45, 1.55);
@@ -6014,6 +6390,8 @@
           ph.t += dt;
           ph.flow += dt * (0.60 + bassMod * 0.40);
           ph.rot += (w * 0.08 + s * 0.18) * speed * state.s5.rot;
+        } else if (style === 6) {
+          moveVortex(ph, state.ripple.frameDt || 0.016);
         } else {
           const speed = Math.max(0.18, state.speed * 2);
           const mid = softSat(audio.energy.mid * 1.55, 1.55);
@@ -6065,6 +6443,207 @@
       const waterGravity = (g) => g <= 1 ? Math.max(0.02, Math.pow(g, 1.6)) : 1 + (g - 1) * 2.5;
       const waterForce = (f) => f <= 1 ? f : Math.pow(f, 2.1);
 
+      const PLANET_TURN_S = 20; // segundos por volta em 100%
+      const planetTurn = () => state.fisheye > 0.001 ? (state.ripple.turn || 0) : 0;
+      // VORTEX: o som empurra o fluxo, acende os raios e solta ondas de luz que correm pelas fileiras
+      const vortex = { map: null, next: null, ground: null, spreadA: null, spreadB: null, seeds: [], turn: 0, sway: 0, due: 0, tone: null, toneKey: '', rowsDone: 0, budget: 5e5, surge: 0, thump: 0, beat: 0, spark: 0, waves: [], drive: 0, kick: [0, 0, 0] };
+      const moveVortex = (ph, dt) => {
+        const s = state.s6, v = vortex, hits = audio.readHits(dt), [low, mid, high] = hits.bands.map(b => b.hit);
+        const ease = (now, goal, up, down) => now + (goal - now) * (1 - Math.exp(-dt / (goal > now ? up : down)));
+        [low, mid, high].forEach((h, i) => { v.kick[i] = Math.max(v.kick[i], h); });
+        v.drive = hits.drive;
+        if (low) {
+          v.surge = Math.min(1.4, v.surge + 0.7 * low);
+          v.waves.push({ pos: 0, power: 0.45 + 0.55 * low });
+          if (v.waves.length > 3) v.waves.shift();
+        }
+        v.surge *= Math.exp(-dt / 0.45);
+        v.thump = Math.max(low, v.thump * Math.exp(-dt / 0.26));
+        v.beat = ease(v.beat, v.thump, 0.05, 0.16);
+        v.spark = ease(v.spark, Math.min(1, Math.max(high, mid * 0.8) * 1.6 + softSat(audio.energy.treble, 1) * 0.35), 0.03, 0.30);
+        for (const w of v.waves) { w.pos += dt * 42; w.power *= Math.exp(-dt / 1.1); }
+        v.waves = v.waves.filter(w => w.power > 0.02);
+        ph.flow = (ph.flow + dt / 6.3 * s.speed * audio.life * (0.45 + s.react * (0.75 * hits.drive + 1.25 * v.surge))) % 1;
+      };
+      // Geometria: c fica logo depois da ponta de um mini Mandelbrot de periodo 14. Quanto mais longe da ponta,
+      // menos voltas os vortices dao. Os dois pontos fixos sao os centros dos vortices.
+      const VORTEX_CUSP = { c: [-0.09568889987802708, 0.9589662874973006], z: [0.0014304076449255787, 0.002883733609986219], dc: [4.923614036375973, -128.35090284430743], bend: [69.04566425051415, -139.1218237674387] };
+      const vortexShape = (spiral) => {
+        const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+        const div = (a, b) => { const m = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / m, (a[1] * b[0] - a[0] * b[1]) / m]; };
+        const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k];
+        const root = (a) => { const m = Math.hypot(...a), x = Math.sqrt((m + a[0]) / 2); return [x, Math.sign(a[1] || 1) * Math.sqrt((m - a[0]) / 2)]; };
+        const { c: tip, z, dc, bend } = VORTEX_CUSP;
+        const gap = 0.030 * Math.pow(0.0066 / 0.030, spiral), k = div([gap, 0], mul(dc, bend)), c = add(tip, k);
+        const half = root(div(mul(dc, k).map(v => -v), bend));
+        const fixed = (q) => { // Newton ate o ponto que volta para si mesmo em 14 passos
+          for (let n = 0; n < 40; n++) {
+            let w = q, d = [1, 0];
+            for (let i = 0; i < 14; i++) { d = mul(d, w).map(v => v * 2); w = add(mul(w, w), c); }
+            q = add(q, div(add(w, q, -1), add(d, [1, 0], -1)), -1);
+          }
+          return q;
+        };
+        const a = fixed(add(z, half)), b = fixed(add(z, half, -1));
+        let axis = mul(add(a, b, -1), [0, -424 / 267]);
+        if (mul(axis, bend)[0] < 0) axis = axis.map(v => -v);
+        const orbit = []; let w = a;
+        for (let i = 0; i < 14; i++) { orbit.push(w[0], w[1]); w = add(mul(w, w), c); }
+        return { orbit, axis, off: add(add(a, b), a, -2).map(v => v / 2) };
+      };
+      const freeVortexMap = (name) => { if (vortex[name]) { gl.deleteFramebuffer(vortex[name].fb); gl.deleteTexture(vortex[name].tex); vortex[name] = null; } };
+      const freeVortex = () => { freeVortexMap('map'); freeVortexMap('next'); freeVortexMap('ground'); freeVortexMap('spreadA'); freeVortexMap('spreadB'); };
+      onContextReady = () => { vortex.map = vortex.next = vortex.tone = vortex.ground = vortex.spreadA = vortex.spreadB = null; };
+      const vortexTones = () => {
+        const s = state.s6, key = s.palette === 4 ? [s.col1, s.col2, s.col3].join() : 'original';
+        if (vortex.tone && vortex.toneKey === key) return;
+        const n = VORTEX_TONES.length / 6, px = new Uint8Array(n * 4);
+        for (let i = 0; i < n; i++) {
+          let c = [0, 2, 4].map(o => parseInt(VORTEX_TONES.substr(i * 6 + o, 2), 16) / 255);
+          if (key !== 'original') { // separa o tom em ciano, vermelho e amarelo e troca cada parte pela cor escolhida
+            const cold = Math.max(0, Math.min(c[1], c[2]) - c[0]), hot = Math.max(0, c[0] - c[1]), warm = Math.max(0, Math.min(c[0], c[1]) - c[2]), rest = Math.min(...c);
+            c = [0, 1, 2].map(k => cold * 1.15 * s.col1[k] + hot * 1.15 * s.col2[k] + warm * 1.15 * s.col3[k] + rest);
+          }
+          px.set([...c.map(v => Math.round(Math.min(1, v) * 255)), 255], i * 4);
+        }
+        if (!vortex.tone) vortex.tone = gl.createTexture();
+        vortex.toneKey = key;
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, vortex.tone);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      };
+      // Refaz o mapa em fatias, algumas linhas por quadro; ate terminar, a tela segue com o mapa anterior
+      const stepVortexMap = (dt) => {
+        vortexTones();
+        const s = state.s6, v = vortex, c = state.circleCenter;
+        const light = document.body.classList.contains('layout-mobile') || matchMedia('(pointer: coarse)').matches;
+        const key = [cvs.width, cvs.height, light, state.fisheye, state.circleEnable, state.circleEnable && [c.x, c.y, state.circleRadius], s.zoom, s.spiral, s.flip].join();
+        if (!v.next) {
+          if (v.map?.key === key) return;
+          // Com folga, dois pontos do mapa por ponto da tela em cada eixo: contorno liso sem custo por quadro
+          let scale = Math.min(2, Math.sqrt((light ? 3.2e6 : 9e6) / (cvs.width * cvs.height)));
+          if (scale < 1.25) scale = Math.min(1, scale);
+          const w = Math.round(cvs.width * scale), h = Math.round(cvs.height * scale);
+          gl.activeTexture(gl.TEXTURE0);
+          v.next = createTarget(gl, w, h);
+          gl.bindTexture(gl.TEXTURE_2D, v.next.tex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+          v.next.key = key; v.next.shape = vortexShape(s.spiral); v.next.zoom = s.zoom; v.next.side = s.flip ? -1 : 1;
+          v.rowsDone = 0;
+        }
+        const m = v.next, { p, u } = programs.vortexMap;
+        v.budget = Math.max(6e4, Math.min(2e6, v.budget * (dt > 0.030 ? 0.6 : 1.25))); // placa mais fraca: fatias menores
+        const rows = Math.min(m.h - v.rowsDone, Math.max(1, Math.round(v.budget / m.w)));
+        gl.bindFramebuffer(gl.FRAMEBUFFER, m.fb); gl.viewport(0, 0, m.w, m.h);
+        gl.useProgram(p); setCommonUniforms(u);
+        gl.uniform2fv(u('u_vxOrbit[0]'), m.shape.orbit); gl.uniform2fv(u('u_vxAxis'), m.shape.axis); gl.uniform2fv(u('u_vxOff'), m.shape.off);
+        gl.uniform1f(u('u_vxZoom'), m.zoom); gl.uniform1f(u('u_vxSide'), m.side);
+        gl.enable(gl.SCISSOR_TEST); gl.scissor(0, v.rowsDone, m.w, rows);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+        gl.disable(gl.SCISSOR_TEST);
+        v.rowsDone += rows;
+        if (v.rowsDone >= m.h) { freeVortexMap('map'); v.map = m; v.next = null; surveyVortex(); }
+      };
+
+      // GALHOS VIVOS do Vortex. Os galhos escuros sao do proprio fractal; aqui eles nascem, engordam, ondulam e somem,
+      // como um fungo em camera rapida. O crescimento sai da base e anda so por cima do desenho do galho (fs-spread).
+      // Tudo so anda com som: grave planta e empurra, medio planta mais, agudo acende o contorno.
+      const trails = { spots: [], open: null, w: 1, h: 1 };
+      const pick = (list) => list[Math.floor(Math.random() * list.length)];
+      // Le o mapa pronto em tamanho pequeno, uma vez por geometria: onde ha espaco aberto e onde ficam as beiradas
+      const surveyVortex = () => {
+        const m = vortex.map, t = trails, minRes = Math.min(cvs.width, cvs.height), w = Math.round(135 * cvs.width / minRes), h = Math.round(135 * cvs.height / minRes);
+        const rt = createTarget(gl, w, h), px = new Uint8Array(w * h * 4), { p, u } = programs.fade;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, rt.fb); gl.viewport(0, 0, w, h); gl.useProgram(p);
+        bindTex(0, m.tex, u('u_prev')); gl.uniform1f(u('u_decay'), 1);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+        gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        gl.deleteFramebuffer(rt.fb); gl.deleteTexture(rt.tex);
+        const room = new Float32Array(w * h), spots = [];
+        for (let i = 0; i < w * h; i++) room[i] = Math.pow(2, px[i * 4 + 2] / 255 * 14 - 6);
+        const cx = state.circleEnable ? state.circleCenter.x : 0.5, cy = state.circleEnable ? state.circleCenter.y : 0.5;
+        for (let y = 3; y < h - 3; y++) for (let x = 3; x < w - 3; x++) {
+          const i = y * w + x;
+          if (room[i] > 1.6) continue;
+          const near = Math.max(room[i + 3], room[i - 3], room[i + 3 * w], room[i - 3 * w]);
+          const at = [(x + 0.5 - w / 2) / 135, (y + 0.5 - h / 2) / 135];
+          let crowd = 0; // na base do galho ha mais galho em volta do que na ponta
+          if (near > 4) for (let b = -6; b <= 6; b += 2) for (let a = -6; a <= 6; a += 2) if ((room[Math.max(0, Math.min(h - 1, y + b)) * w + Math.max(0, Math.min(w - 1, x + a))]) < 2) crowd++;
+          at.push(crowd);
+          if (near > 4 && (!state.circleEnable || Math.hypot((x + 0.5) / w * cvs.width / minRes - cx * cvs.width / minRes, (y + 0.5) / h * cvs.height / minRes - cy * cvs.height / minRes) < state.circleRadius * 0.95)) spots.push(at);
+        }
+        Object.assign(t, { open: room, w, h, spots });
+        // Nasce na base dos galhos que dao para os vaos grandes
+        const roomy = spots.filter((q) => { for (let i = 0; i < 12; i++) if (roomAt(q[0] + Math.cos(i * 0.5236) * 0.045, q[1] + Math.sin(i * 0.5236) * 0.045) > 8) return true; return false; });
+        t.roots = roomy.sort((a, b) => b[2] - a[2]).slice(0, Math.max(30, Math.round(roomy.length * 0.45)));
+        // Terreno sem galhos: usado para esconder o que ainda nao nasceu
+        const rows = 300, cols = Math.round(300 * w / h), near = (rt) => { gl.bindTexture(gl.TEXTURE_2D, rt.tex); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); return rt; };
+        freeVortexMap('ground'); gl.activeTexture(gl.TEXTURE0);
+        let a = near(createTarget(gl, cols, rows)), b = near(createTarget(gl, cols, rows)), from = m.tex;
+        const { p: tp, u: tu } = programs.terrain;
+        gl.viewport(0, 0, cols, rows); gl.useProgram(tp);
+        for (const [dx, dy, soft] of [[1, 0, 0], [0, 1, 0], [1, 0, 1], [0, 1, 1]]) {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, a.fb); bindTex(0, from, tu('u_from'));
+          gl.uniform2f(tu('u_step'), dx / cols, dy / rows); gl.uniform1f(tu('u_soft'), soft);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+          from = a.tex; [a, b] = [b, a];
+        }
+        vortex.ground = b;
+        gl.deleteFramebuffer(a.fb); gl.deleteTexture(a.tex);
+      };
+      const roomAt = (x, y) => {
+        const t = trails, i = Math.floor(x * 135 + t.w / 2), j = Math.floor(y * 135 + t.h / 2);
+        return i < 0 || j < 0 || i >= t.w || j >= t.h ? -1 : t.open[j * t.w + i];
+      };
+      // Toque: planta nos galhos mais proximos do dedo
+      const plantVortex = (x, y) => {
+        const close = trails.spots.map(q => [Math.hypot(q[0] - x, q[1] - y), q]).filter(q => q[0] < 0.16).sort((a, b) => a[0] - b[0]);
+        for (let i = 0, last = null; i < close.length && vortex.seeds.length < 24; i++) {
+          const q = close[i][1];
+          if (last && Math.hypot(q[0] - last[0], q[1] - last[1]) < 0.03) continue;
+          vortex.seeds.push([q[0], q[1], 0.020]); last = q;
+          if (i > 60) break;
+        }
+      };
+      const stepTrails = (dt) => {
+        const v = vortex, t = trails, s = state.s6, life = audio.life, react = Math.max(0, s.react), push = s.grow * (0.35 + 0.65 * react);
+        const [low, mid] = v.kick; v.kick = [0, 0, 0];
+        if (!v.map || !v.ground || !t.roots) return;
+        v.sway += dt * life * (0.55 + 0.9 * v.drive + 2.2 * v.surge * Math.min(1.5, react));
+        const rows = document.body.classList.contains('layout-mobile') ? 320 : 540, w = Math.round(rows * t.w / t.h), { p, u } = programs.spread;
+        if (!v.spreadA || v.spreadA.w !== w || v.spreadA.h !== rows) {
+          freeVortexMap('spreadA'); freeVortexMap('spreadB'); gl.activeTexture(gl.TEXTURE0);
+          for (const k of ['spreadA', 'spreadB']) { v[k] = createTarget(gl, w, rows); gl.bindFramebuffer(gl.FRAMEBUFFER, v[k].fb); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+        }
+        if (life < 0.05) v.seeds = [];
+        else if (t.roots.length) {
+          v.due = Math.min(8, v.due + (dt * v.drive * 0.35 + (low ? 0.35 + 0.65 * low : 0) + (mid ? 0.25 * mid : 0)) * push);
+          for (; v.due >= 1; v.due--) { const q = pick(t.roots); v.seeds.push([q[0], q[1], 0.013]); }
+        }
+        // O passo e medido em pontos da malha: a mesma velocidade em qualquer tela
+        const scale = rows / 540, hold = Math.max(1, s.last);
+        v.walk = Math.min(9, (v.walk || 0) + dt * scale * (12 + 34 * v.drive + 120 * v.surge * Math.min(1.5, react)) * (0.55 + 0.45 * Math.min(2, s.speed)) * life);
+        v.wane = (v.wane || 0) + dt * 255 / hold * (1 + 3 * (1 - life));
+        const steps = Math.floor(v.walk), runs = Math.max(1, steps); v.walk -= steps;
+        gl.viewport(0, 0, w, rows); gl.useProgram(p);
+        gl.uniform2f(u('u_px'), 1 / w, 1 / rows); gl.uniform1f(u('u_aspect'), w / rows);
+        gl.uniform1f(u('u_go'), steps ? 1 : 0); gl.uniform1f(u('u_fresh'), 1 - Math.min(0.5, 0.45 / hold));
+        gl.uniform1f(u('u_cost'), 255 / Math.max(6, s.dist * rows)); gl.uniform1f(u('u_swell'), Math.max(1.01 / 255, dt / 0.45 / runs));
+        for (let i = 0; i < runs; i++) {
+          const fall = i ? 0 : Math.floor(v.wane), seeds = new Float32Array(24);
+          v.wane -= fall;
+          if (steps) for (let k = 0; k < 6; k++) { const q = v.seeds.shift(); if (q) seeds.set([q[0] * t.h / t.w + 0.5, q[1] + 0.5, q[2], 0], k * 4); }
+          gl.bindFramebuffer(gl.FRAMEBUFFER, v.spreadB.fb);
+          bindTex(0, v.spreadA.tex, u('u_state')); bindTex(1, v.map.tex, u('u_vxMap'));
+          gl.uniform1f(u('u_fall'), fall / 255); gl.uniform1f(u('u_turn'), (v.turn = (v.turn + 1.618) % 97));
+          gl.uniform4fv(u('u_seeds[0]'), seeds);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+          [v.spreadA, v.spreadB] = [v.spreadB, v.spreadA];
+        }
+        if (v.seeds.length > 30) v.seeds.splice(0, v.seeds.length - 30);
+      };
+
       const setStyleUniforms = {
         1: (u) => {
           const s = state.s1;
@@ -6107,8 +6686,9 @@
           gl.uniform1f(u('u_neonTouchRadius'), s.touchRadius);
           gl.uniform3fv(u('u_sunCol'), sunColor(s.sunTemp)); gl.uniform1f(u('u_sunPower'), s.sun);
           gl.uniform1f(u('u_glint'), s.glint); gl.uniform1f(u('u_fineWaves'), s.fineWaves);
-          const az = s.sunAngle * Math.PI / 180, el = s.sunHeight * Math.PI / 180;
+          const turn = planetTurn(), az = s.sunAngle * Math.PI / 180 - turn, el = s.sunHeight * Math.PI / 180;
           gl.uniform3f(u('u_sunDir'), Math.cos(az) * Math.cos(el), Math.sin(az) * Math.cos(el), Math.sin(el));
+          gl.uniform1f(u('u_planetTurn'), turn);
           gl.uniform1f(u('u_waveSpace'), s.waveSpace);
           gl.uniform1f(u('u_waterGrav'), waterGravity(s.gravity));
           gl.uniform2f(u('u_rippleCenter'), state.ripple.center[0], state.ripple.center[1]);
@@ -6124,7 +6704,7 @@
           gl.uniform1i(u('u_kdMode'), state.kdMode); gl.uniform1i(u('u_kdPalette'), state.kdPalette);
           gl.uniform3fv(u('u_kdCol1'), state.kdCol1); gl.uniform3fv(u('u_kdCol2'), state.kdCol2); gl.uniform3fv(u('u_kdCol3'), state.kdCol3);
           gl.uniform1f(u('u_kdSymmetry'), state.symmetry); gl.uniform1f(u('u_kdZoom'), state.zoom); gl.uniform1f(u('u_kdDotSize'), state.dotSize);
-          gl.uniform1f(u('u_kdSpacing'), state.spacing); gl.uniform1f(u('u_kdDensity'), state.density); gl.uniform1f(u('u_kdTwist'), state.twist); gl.uniform1f(u('u_kdWavy'), state.kdWavy); gl.uniform1f(u('u_kdWavyBoost'), state.kdWavyBoost); gl.uniform1f(u('u_kdFill'), state.kdFill);
+          gl.uniform1f(u('u_kdSpacing'), state.spacing); gl.uniform1f(u('u_kdDensity'), state.density); gl.uniform1f(u('u_kdTwist'), state.twist); gl.uniform1f(u('u_kdWavy'), state.kdWavy); gl.uniform1f(u('u_kdWavyBoost'), state.kdWavyBoost); gl.uniform1f(u('u_kdFill'), state.kdFill); gl.uniform1f(u('u_kdCore'), state.kdCore);
           gl.uniform1f(u('u_kdGlow'), state.glow); gl.uniform1f(u('u_kdRot'), state.rot);
         },
         5: (u) => {
@@ -6134,6 +6714,20 @@
           gl.uniform1f(u('u_rfZoom'), s.zoom); gl.uniform1f(u('u_rfSymmetry'), s.symmetry);
           gl.uniform1f(u('u_rfCoreRadius'), s.coreRadius); gl.uniform1f(u('u_rfOuterReach'), s.outerReach);
           gl.uniform1f(u('u_rfTwist'), s.twist); gl.uniform1f(u('u_rfGlow'), s.glow); gl.uniform1f(u('u_rfCA'), s.ca);
+        },
+        6: (u) => {
+          const s = state.s6, v = vortex, m = v.map, boost = Math.min(2, s.react);
+          bindTex(3, m ? m.tex : null, u('u_vxMap')); bindTex(4, v.tone, u('u_vxPal'));
+          gl.uniform2f(u('u_vxMapPx'), m ? 1 / m.w : 1, m ? 1 / m.h : 1);
+          gl.uniform1f(u('u_vxFlow'), phases[6].flow); gl.uniform1f(u('u_vxBands'), s.bands);
+          gl.uniform1f(u('u_vxRays'), s.rays); gl.uniform1f(u('u_vxGlow'), m ? s.glow : 0);
+          bindTex(5, v.ground ? v.ground.tex : null, u('u_vxTerrain')); bindTex(6, v.spreadA ? v.spreadA.tex : null, u('u_vxSpread'));
+          gl.uniform2f(u('u_vxTerrainPx'), v.ground ? 1 / v.ground.w : 1, v.ground ? 1 / v.ground.h : 1);
+          gl.uniform1f(u('u_vxLive'), s.grow > 0 && v.ground ? 1 : 0); gl.uniform1f(u('u_vxSway'), v.sway % (Math.PI * 200)); gl.uniform1f(u('u_vxBend'), 0.0032 + 0.0030 * v.beat * boost);
+          gl.uniform1f(u('u_vxHigh'), Math.min(1.2, softSat(audio.energy.treble, 1.2) * 0.9 + v.spark * 0.5) * boost * audio.life);
+          gl.uniform1f(u('u_vxBeat'), v.beat * boost); gl.uniform1f(u('u_vxSpark'), v.spark * boost);
+          gl.uniform3fv(u('u_vxWavePos'), [0, 1, 2].map(i => v.waves[i]?.pos ?? -99));
+          gl.uniform3fv(u('u_vxWavePow'), [0, 1, 2].map(i => (v.waves[i]?.power ?? 0) * boost));
         }
       };
       // Uniforms que o programa nao usa voltam como null e o WebGL os ignora.
@@ -6141,6 +6735,7 @@
         gl.uniform2f(u('u_resolution'), cvs.width, cvs.height);
         gl.uniform1i(u('u_isGrid'), state.isGrid ? 1 : 0);
         gl.uniform1f(u('u_audio'), audio.energy.total);
+        gl.uniform1f(u('u_life'), audio.life || 0);
         gl.uniform1f(u('u_bass'), audio.energy.bass);
         gl.uniform1f(u('u_mid'), audio.energy.mid);
         gl.uniform1f(u('u_treb'), audio.energy.treble);
@@ -6232,7 +6827,8 @@
           const len = Math.hypot(x, y), R = planetR();
           if (len < 1e-4) return [x, y];
           const f = Math.asin(Math.min(0.999, len / R)) * R * PLANET_ZOOM / len;
-          return [x * f, y * f];
+          const c = Math.cos(planetTurn()) * f, n = Math.sin(planetTurn()) * f; // e desfaz o giro do planeta
+          return [x * c + y * n, y * c - x * n];
         };
         const pos = onWater(rip.center[0], rip.center[1]);
         const prev = rip.prev || pos;
@@ -6287,7 +6883,6 @@
         gl.viewport(0, 0, water.foamA.w, water.foamA.h);
         pass('waterFoam', water.foamB, water.foamA, dt, (u) => {
           bindTex(1, water.a.tex, u('u_flowTex')); bindTex(2, water.driftA.tex, u('u_who'));
-          gl.uniform1f(u('u_foamSound'), s.foamSound);
           gl.uniform2f(u('u_px'), 1 / water.foamA.w, 1 / water.foamA.h);
           gl.uniform1f(u('u_time'), rip.time % WATER_CYCLE);
         });
@@ -6334,6 +6929,7 @@
         if (!styleProgramsReady(style)) return;
         const useWater = style === 3 && waterFormat && !state.isGrid;
         if (useWater) { stepWater(dt); drawSwell(phaseFade); }
+        if (style === 6 && !state.isGrid) { stepVortexMap(dt); stepTrails(dt); }
         const useOscTrail = (style === 2 && !state.isGrid && state.s2.decay > 0.01);
         const usePersistTrail = (!state.isGrid && state.persistence > 0.01);
         const useTrail = useOscTrail || usePersistTrail;
@@ -6441,6 +7037,84 @@
         renderFrame(elapsed);
       };
 
+      // DIAGNOSTICO. O navegador nao informa o uso total da placa e do processador; os numeros sao o que o
+      // AudioView gasta: tempo de placa e de processador por quadro, sobre o tempo que cada quadro tem.
+      const diag = (() => {
+        const line = document.getElementById('diag-line'), btn = document.getElementById('btn-diag');
+        const d = { on: false, frames: 0, slow: 0, js: 0, gpu: 0, gpuN: 0, since: 0, worst: 0, draws: [], load: '', best: 1 / 60 };
+        let ext = null, extGl = false, card = '';
+        const start = () => {
+          Object.assign(d, { frames: 0, slow: 0, js: 0, gpu: 0, gpuN: 0, worst: 0, since: performance.now(), tick: 0, draws: [] });
+          if (!extGl) {
+            extGl = true; ext = gl.getExtension('EXT_disjoint_timer_query');
+            const info = gl.getExtension('WEBGL_debug_renderer_info');
+            const name = String((info && gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) || '');
+            card = (name.match(/(NVIDIA|AMD|Intel|Apple|Adreno|Mali|SwiftShader)[^,(]*/i)?.[0] || '').replace(/GeForce |NVIDIA |Direct3D.*/gi, '').trim();
+          }
+          if (d.observer === undefined) { // estado geral do processador, onde o navegador oferece
+            d.observer = null;
+            if ('PressureObserver' in window) {
+              try { d.observer = new PressureObserver((list) => { d.load = list[list.length - 1]?.state || ''; }); d.observer.observe('cpu', { sampleInterval: 1000 })?.catch?.(() => {}); } catch (_) {}
+            }
+          }
+        };
+        d.lost = () => { extGl = false; ext = null; d.draws = []; };
+        d.toggle = (on = !d.on) => {
+          d.on = on;
+          line.classList.toggle('on', on); btn.classList.toggle('active', on);
+          line.textContent = on ? 'Medindo...' : '';
+          try { localStorage.setItem('audioview-diag', on ? '1' : '0'); } catch (_) {}
+          if (on) start();
+        };
+        d.draw = (fn) => { // mede o quadro na placa sem esperar por ela: o resultado chega alguns quadros depois
+          if (!d.on || !ext || d.draws.length > 5) return fn();
+          const q = ext.createQueryEXT();
+          ext.beginQueryEXT(ext.TIME_ELAPSED_EXT, q);
+          try { fn(); } finally { ext.endQueryEXT(ext.TIME_ELAPSED_EXT); }
+          d.draws.push(q);
+        };
+        const mark = (v, warn, bad) => v >= bad ? ' class="bad"' : v >= warn ? ' class="warn"' : '';
+        d.frame = (js) => {
+          if (!d.on) return;
+          const tick = performance.now(), dt = d.tick ? (tick - d.tick) / 1000 : 0.016; d.tick = tick;
+          if (dt > 1) { start(); return; } // voltou de outra aba: comeca a medir de novo
+          d.frames++; d.js += js; d.worst = Math.max(d.worst, dt); d.best = Math.min(d.best * 1.002, dt > 0.002 ? dt : 1);
+          if (dt > Math.max(0.025, d.best * 1.8)) d.slow++;
+          while (ext && d.draws.length && ext.getQueryObjectEXT(d.draws[0], ext.QUERY_RESULT_AVAILABLE_EXT)) {
+            const q = d.draws.shift();
+            if (!gl.getParameter(ext.GPU_DISJOINT_EXT)) { d.gpu += ext.getQueryObjectEXT(q, ext.QUERY_RESULT_EXT) / 1e6; d.gpuN++; }
+            ext.deleteQueryEXT(q);
+          }
+          const now = performance.now(), span = now - d.since;
+          if (span < 700) return;
+          const fps = d.frames * 1000 / span, each = span / d.frames, gpu = d.gpuN ? d.gpu / d.gpuN : null, cpu = d.js / span * 100;
+          const ctx = audio.ctx, rate = ctx?.sampleRate || 48000;
+          // Do som ate a tela: entrada do audio + metade da janela de analise + um quadro
+          const delay = audio.isReady ? (ctx.baseLatency || 0) * 1000 + 512 / rate * 1000 + each + (gpu || 0) : null;
+          const heap = performance.memory?.usedJSHeapSize;
+          const part = (name, value, cls = '') => `<span>${name}<b${cls}>${value}</b></span>`;
+          line.innerHTML = [
+            part('FPS', Math.round(fps), fps < 28 ? ' class="bad"' : fps < 50 ? ' class="warn"' : ''),
+            part('Quadro', `${each.toFixed(1)} ms (pior ${Math.round(d.worst * 1000)})`),
+            part('Placa', gpu === null ? 'n/d' : `${Math.min(100, Math.round(gpu / each * 100))}% (${gpu.toFixed(1)} ms)`, gpu === null ? '' : mark(gpu / each, 0.7, 0.92)),
+            part('Processador', `${Math.min(100, Math.round(cpu))}%${d.load ? ` (geral: ${{ nominal: 'folgado', fair: 'normal', serious: 'alto', critical: 'no limite' }[d.load] || d.load})` : ''}`, mark(cpu, 60, 85)),
+            part('Latência', delay === null ? 'sem áudio' : `~${Math.round(delay)} ms`),
+            part('Lentos', d.slow, mark(d.slow, 3, 12)),
+            part('Tela', `${cvs.width}×${cvs.height}`),
+            heap ? part('Memória', `${Math.round(heap / 1048576)} MB`) : '',
+            audio.isReady ? part('Som', audio.life > 0.5 ? `${Math.round(audio.energy.total * 100)}%` : 'silêncio') : '',
+            card ? part('GPU', card.replace(/[<>&]/g, '')) : ''
+          ].join('');
+          Object.assign(d, { frames: 0, slow: 0, js: 0, gpu: 0, gpuN: 0, worst: 0, since: now });
+          if (!document.body.classList.contains('layout-mobile')) line.style.left = pipWin ? '16px' : `${Math.round(btnHud.getBoundingClientRect().right + 14)}px`;
+          else line.style.left = '';
+        };
+        btn.onclick = () => d.toggle();
+        let saved = ''; try { saved = localStorage.getItem('audioview-diag') || ''; } catch (_) {}
+        if (saved === '1') d.toggle(true);
+        onContextLost = () => d.lost();
+        return d;
+      })();
       let lastTime = performance.now();
       function loop() {
         const now = performance.now(), dt = Math.min((now - lastTime)/1000, 0.05); lastTime = now;
@@ -6474,10 +7148,11 @@
         // calculado sem ninguem ver, disputando a maquina com a musica. O audio e o painel continuam ativos.
         const unseenBehindPip = pipWin && document.visibilityState === 'hidden';
         if (!contextLost && !unseenBehindPip) {
-          if (pipWin) renderFrameInPip(now, dt); else renderFrame(dt);
+          diag.draw(() => { if (pipWin) renderFrameInPip(now, dt); else renderFrame(dt); });
         }
         if (!pipWin) drawSpectrum();
         else if (now - pipPace.specLast >= PIP_SPEC_GAP - PIP_TICK_SLACK) { pipPace.specLast = now; drawSpectrum(); }
+        diag.frame(performance.now() - now);
         requestAnimationFrame(loop);
       }
       bindControlsForRoot(document);
