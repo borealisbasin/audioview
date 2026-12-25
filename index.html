@@ -467,6 +467,9 @@
     }
   
     
+    /* Sobre fundo claro (Ferrofluid) o botao ativo precisa do proprio fundo */
+    #top-bar .btn-top.active { background: linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.18)), var(--panel-soft); }
+
     /* --- Transição de fonte clara/escura conforme transparência do HUD (50% -> 20%) --- */
     :root {
       --hud-light-mix: 0;
@@ -1136,6 +1139,8 @@
         <button class="btn-pill" id="btn-select-s3" title="Atalho: 4">4 · Liquid</button>
         <button class="btn-pill" id="btn-select-s5" title="Atalho: 5">5 · Solar</button>
         <button class="btn-pill" id="btn-select-s6" title="Atalho: 6">6 · Vortex</button>
+        <button class="btn-pill" id="btn-select-s7" title="Atalho: 7">7 · Plasma</button>
+        <button class="btn-pill" id="btn-select-s8" title="Atalho: 8">8 · Ferrofluid</button>
       </div>
     </div>
     <div class="top-right">
@@ -1189,11 +1194,16 @@
             OLHO PEIXE (O): OFF
           </button>
         </div>
+        <button type="button" id="btn-clean-screen" class="btn-sub" title="Atalho: L. Desliga o Círculo e o Olho de Peixe de uma vez">Tela cheia limpa (L)</button>
         <div id="circle-proj-controls" style="display:none; flex-direction:column; gap:7px; padding:8px 10px; border-radius:10px; background:rgba(0,245,212,0.07); border:1px solid rgba(0,245,212,0.28);">
           <div class="ctrl-row"><label>Raio Círculo</label><input type="range" id="p-circle-radius" min="0.10" max="0.50" step="0.01" value="0.44"><span class="ctrl-val" id="v-circle-radius">44%</span></div>
           <div class="ctrl-row"><label>Vinheta</label><input type="range" id="p-circle-feather" min="0.00" max="0.20" step="0.005" value="0.08"><span class="ctrl-val" id="v-circle-feather">40%</span></div>
           <div class="ctrl-row"><label>Suavizar Borda</label><input type="range" id="p-circle-blur" min="0.00" max="1.00" step="0.01" value="0.00"><span class="ctrl-val" id="v-circle-blur">0%</span></div>
         </div>
+        <label class="check-row" style="font-size:10px; color:var(--text-muted);" title="Se a imagem engasgar, baixa a resolução sozinha e tenta voltar depois. Nunca passa da qualidade escolhida acima">
+          <input type="checkbox" id="p-auto-quality" checked>
+          <span>Qualidade automática <span id="v-auto-quality"></span></span>
+        </label>
         <label class="check-row" style="font-size:10px; color:var(--text-muted);">
           <input type="checkbox" id="p-res-apply-all" checked>
           <span>Aplicar para todos os modos e áreas</span>
@@ -1211,8 +1221,54 @@
         <button type="button" class="mode-selector-btn" data-mode-style="3" title="4 · Liquid">Liquid</button>
         <button type="button" class="mode-selector-btn" data-mode-style="5" title="5 · Solar">Solar</button>
         <button type="button" class="mode-selector-btn" data-mode-style="6" title="6 · Vortex">Vortex</button>
+        <button type="button" class="mode-selector-btn" data-mode-style="7" title="7 · Plasma">Plasma</button>
+        <button type="button" class="mode-selector-btn" data-mode-style="8" title="8 · Ferrofluid">Ferrofluid</button>
       </div>
     </div>
+
+    <details>
+      <summary>Troca Automática de Modos</summary>
+      <div class="section-body">
+        <button type="button" id="btn-auto-mode" class="btn-sub">TROCA AUTOMÁTICA: OFF</button>
+        <div id="auto-status" style="font-size:9.5px; font-family:var(--font-mono); color:var(--accent-cyan);">Desligada. Tecla N: ir para o próximo modo agora</div>
+        <div class="ctrl-row"><label>O Que Troca</label>
+          <select id="auto-by" style="max-width:62%;">
+            <option value="time" selected>Tempo</option>
+            <option value="timebeat">Tempo, na batida</option>
+            <option value="beats">Número de batidas</option>
+            <option value="drop">Virada da música</option>
+          </select>
+        </div>
+        <div class="ctrl-row" id="auto-every-row"><label id="auto-every-label">Trocar a Cada</label><input type="range" id="auto-every" min="10" max="600" step="5" value="60"><span class="ctrl-val" id="v-auto-every">1:00</span></div>
+        <div class="ctrl-row" id="auto-beats-row" style="display:none;"><label title="Batidas fortes do grave">Batidas por Modo</label><input type="range" id="auto-beats" min="8" max="512" step="8" value="64"><span class="ctrl-val" id="v-auto-beats">64</span></div>
+        <div class="ctrl-row"><label>Ordem</label>
+          <select id="auto-order" style="max-width:62%;">
+            <option value="line" selected>Em sequência</option>
+            <option value="shuffle">Aleatória</option>
+          </select>
+        </div>
+        <div class="band-eq-title">Modos que participam</div>
+        <div class="preset-row">
+          <button type="button" class="preset-chip auto-chip active" data-style="4">Reflex</button>
+          <button type="button" class="preset-chip auto-chip active" data-style="1">Pulse</button>
+          <button type="button" class="preset-chip auto-chip active" data-style="2">Oscill.</button>
+          <button type="button" class="preset-chip auto-chip active" data-style="3">Liquid</button>
+          <button type="button" class="preset-chip auto-chip active" data-style="5">Solar</button>
+          <button type="button" class="preset-chip auto-chip active" data-style="6">Vortex</button>
+          <button type="button" class="preset-chip auto-chip active" data-style="7">Plasma</button>
+          <button type="button" class="preset-chip auto-chip active" data-style="8">Ferrofluid</button>
+        </div>
+        <div class="band-eq-title">Transição em partículas</div>
+        <div class="ctrl-row"><label>Duração</label><input type="range" id="auto-time" min="0.5" max="2" step="0.1" value="1.3"><span class="ctrl-val" id="v-auto-time">1.3 s</span></div>
+        <div class="ctrl-row"><label title="1.00 = um pixel em Full HD">Tamanho das Partículas</label><input type="range" id="auto-grain" min="0.5" max="4" step="0.25" value="1"><span class="ctrl-val" id="v-auto-grain">1.00</span></div>
+        <div class="ctrl-row"><label title="Quanto os grãos giram e se espalham no caminho">Turbulência</label><input type="range" id="auto-wild" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v-auto-wild">1.00</span></div>
+        <label class="check-row">
+          <input type="checkbox" id="auto-manual">
+          <span>Usar também ao trocar de modo na mão</span>
+        </label>
+        <button type="button" id="btn-auto-next" class="btn-sub" title="Atalho: N">Próximo modo agora (N)</button>
+      </div>
+    </details>
 
     <details>
       <summary>HUD</summary>
@@ -1538,6 +1594,118 @@
           </div>
         </details>
       </div>
+
+      <!-- PLASMA PRO -->
+      <div id="container-style-7" style="display:none;">
+        <details open>
+          <summary>Plasma Pro (Área Ativa)</summary>
+          <div class="section-body">
+            <div class="ctrl-row"><label>Paleta de Cores</label>
+              <div style="display:flex; align-items:center; gap:5px; max-width:72%; flex:1; justify-content:flex-end;">
+                <select id="p7-palette" style="max-width:138px; padding:5px 6px;">
+                  <option value="0" selected>Clássica</option>
+                  <option value="1">Violeta</option>
+                  <option value="2">Gelo</option>
+                  <option value="3">Fogo</option>
+                  <option value="4">Seu</option>
+                </select>
+                <button type="button" class="swatch-btn" id="p7-col1" data-palette-sel="p7-palette" style="background:#6652ff;" title="Cor 1 (Raios)"></button>
+                <button type="button" class="swatch-btn" id="p7-col2" data-palette-sel="p7-palette" style="background:#ff3385;" title="Cor 2 (Pontas)"></button>
+                <button type="button" class="swatch-btn" id="p7-col3" data-palette-sel="p7-palette" style="background:#ff4242;" title="Cor 3 (Centro)"></button>
+              </div>
+            </div>
+            <div class="ctrl-row"><label>Intensidade dos Raios</label><input type="range" id="p7-power" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-power">1.00</span></div>
+            <div class="ctrl-row"><label title="Em 0 sobra só o raio que o clique ou o dedo puxa">Quantidade de Raios</label><input type="range" id="p7-count" min="0" max="60" step="1" value="26"><span class="ctrl-val" id="v7-count">26</span></div>
+            <div class="ctrl-row"><label>Espessura</label><input type="range" id="p7-thick" min="0.3" max="3" step="0.05" value="1"><span class="ctrl-val" id="v7-thick">1.00</span></div>
+            <div class="ctrl-row"><label title="Quanto cada raio se divide no caminho até o vidro">Ramificações</label><input type="range" id="p7-fork" min="0" max="2" step="0.05" value="1"><span class="ctrl-val" id="v7-fork">1.00</span></div>
+            <div class="ctrl-row"><label title="0 deixa os raios quase retos">Ondulação</label><input type="range" id="p7-wavy" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-wavy">1.00</span></div>
+            <div class="ctrl-row"><label title="Até onde os raios chegam, do centro para fora">Alcance</label><input type="range" id="p7-reach" min="0.2" max="1.2" step="0.01" value="1"><span class="ctrl-val" id="v7-reach">100%</span></div>
+            <div class="ctrl-row"><label>Velocidade</label><input type="range" id="p7-speed" min="0" max="3" step="0.05" value="1"><span class="ctrl-val" id="v7-speed">1.00</span></div>
+            <div class="ctrl-row"><label title="Quanto a música acende, multiplica e agita os raios. 0 ignora o som">Reação ao Som</label><input type="range" id="p7-react" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-react">1.00</span></div>
+            <div class="ctrl-row"><label title="Baixo: responde seco a cada batida. Alto: a luz sobe e desce em ondas largas">Fluidez do Som</label><input type="range" id="p7-fluid" min="0" max="1" step="0.01" value="0.5"><span class="ctrl-val" id="v7-fluid">50%</span></div>
+            <label class="check-row" title="Desligado: a bola fica sempre acesa, como a de verdade. Ligado: sem som ela apaga">
+              <input type="checkbox" id="p7-only-sound">
+              <span>Funcionar só com som</span>
+            </label>
+            <div class="ctrl-row"><label title="Clique ou toque e segure: o raio vai até ali e segue. Até 5 dedos. 0 desliga a interação">Força do Toque</label><input type="range" id="p7-touch" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-touch">1.00</span></div>
+            <div class="ctrl-row"><label title="O raio se abre e se espalha onde encosta no vidro. 0% desliga">Contato no Vidro</label><input type="range" id="p7-contact" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-contact">100%</span></div>
+            <div class="ctrl-row"><label title="O quanto os raios vizinhos também se inclinam para o toque">Atração dos Vizinhos</label><input type="range" id="p7-pull" min="0" max="1" step="0.01" value="0.3"><span class="ctrl-val" id="v7-pull">30%</span></div>
+            <div class="ctrl-row"><label title="O brilho colorido onde o raio encosta no vidro">Brilho das Pontas</label><input type="range" id="p7-tips" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-tips">1.00</span></div>
+            <div class="ctrl-row"><label title="0 some com a bolinha do centro">Tamanho do Centro</label><input type="range" id="p7-orb" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-orb">1.00</span></div>
+            <div class="ctrl-row"><label>Brilho do Centro</label><input type="range" id="p7-orbLight" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-orbLight">1.00</span></div>
+            <div class="ctrl-row"><label title="A luz em volta de cada raio">Brilho / Glow</label><input type="range" id="p7-glow" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-glow">1.00</span></div>
+            <div class="ctrl-row"><label title="Gás levemente aceso que preenche o fundo">Névoa do Gás</label><input type="range" id="p7-haze" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-haze">1.00</span></div>
+          </div>
+        </details>
+        <details open>
+          <summary>Vidro da Esfera</summary>
+          <div class="section-body">
+            <label class="check-row">
+              <input type="checkbox" id="p7-glass" checked>
+              <span>Vidro ao redor da esfera</span>
+            </label>
+            <div id="p7-glass-hint" style="font-size:9.5px; font-family:var(--font-mono); color:var(--accent-cyan);">Aparece com o Círculo (C) ou o Olho de Peixe (O) ligado</div>
+            <div class="ctrl-row"><label>Reflexo da Luz</label><input type="range" id="p7-shine" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-shine">100%</span></div>
+            <div class="ctrl-row"><label title="De que lado a luz bate no vidro">Direção da Luz</label><input type="range" id="p7-lightAngle" min="0" max="360" step="1" value="38"><span class="ctrl-val" id="v7-lightAngle">↗ 38°</span></div>
+            <div class="ctrl-row"><label title="Baixo: reflexo perto da borda. Alto: reflexo perto do centro">Altura da Luz</label><input type="range" id="p7-lightHeight" min="5" max="85" step="1" value="40"><span class="ctrl-val" id="v7-lightHeight">40°</span></div>
+            <div class="ctrl-row"><label>Tamanho do Reflexo</label><input type="range" id="p7-lightSize" min="0.2" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-lightSize">1.00</span></div>
+            <div class="ctrl-row"><label title="0% nítido como janela, 100% difuso">Suavidade do Reflexo</label><input type="range" id="p7-lightSoft" min="0" max="1" step="0.01" value="0.35"><span class="ctrl-val" id="v7-lightSoft">35%</span></div>
+            <div class="ctrl-row"><label title="Esquerda: luz quente. Direita: luz fria">Temperatura da Luz</label><input type="range" id="p7-lightTemp" min="2500" max="11000" step="100" value="6500"><span class="ctrl-val" id="v7-lightTemp">6500K</span></div>
+            <div class="ctrl-row"><label title="O contorno aceso da esfera">Borda do Vidro</label><input type="range" id="p7-rim" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-rim">100%</span></div>
+            <div class="ctrl-row"><label title="Quanto o vidro entorta a imagem perto da borda">Espessura do Vidro</label><input type="range" id="p7-wall" min="0" max="1" step="0.01" value="0.4"><span class="ctrl-val" id="v7-wall">40%</span></div>
+            <div class="ctrl-row"><label title="Os raios refletidos na parede de dentro">Reflexo dos Raios</label><input type="range" id="p7-inner" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-inner">100%</span></div>
+            <label class="check-row">
+              <input type="checkbox" id="p7-stem">
+              <span>Haste do centro (como na bola de verdade)</span>
+            </label>
+          </div>
+        </details>
+      </div>
+
+      <!-- FERROFLUID PRO -->
+      <div id="container-style-8" style="display:none;">
+        <details open>
+          <summary>Ferrofluid Pro (Área Ativa)</summary>
+          <div class="section-body">
+            <div class="ctrl-row"><label title="Fundo, líquido e linhas do campo">Visual</label>
+              <div style="display:flex; align-items:center; gap:5px; max-width:72%; flex:1; justify-content:flex-end;">
+                <select id="p8-palette" style="max-width:138px; padding:5px 6px;">
+                  <option value="0" selected>Clássico</option>
+                  <option value="1">Dark</option>
+                  <option value="4">Personalizado</option>
+                </select>
+                <button type="button" class="swatch-btn" id="p8-col1" data-palette-sel="p8-palette" style="background:#c6d0d2;" title="Cor do Fundo"></button>
+                <button type="button" class="swatch-btn" id="p8-col2" data-palette-sel="p8-palette" style="background:#06080a;" title="Cor do Líquido"></button>
+                <button type="button" class="swatch-btn" id="p8-col3" data-palette-sel="p8-palette" style="background:#3b6b8c;" title="Cor do Campo Magnético"></button>
+              </div>
+            </div>
+            <div class="band-eq-title">Reação</div>
+            <div class="ctrl-row"><label title="Força geral da música sobre o líquido. 0 ignora o som">Reação ao Som</label><input type="range" id="p8-react" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v8-react">1.00</span></div>
+            <div class="ctrl-row"><label title="O puxão para o centro a cada batida do grave">Força do Ímã</label><input type="range" id="p8-magnet" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v8-magnet">1.00</span></div>
+            <div class="ctrl-row"><label title="O quanto o líquido se abre em braços quando o ímã solta">Estiramento</label><input type="range" id="p8-stretch" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v8-stretch">1.00</span></div>
+            <div class="ctrl-row"><label title="Quebra o contorno e solta mais gotas">Respingos</label><input type="range" id="p8-splash" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v8-splash">1.00</span></div>
+            <div class="ctrl-row"><label title="Ondinhas rápidas na borda">Tremor dos Agudos</label><input type="range" id="p8-ripple" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v8-ripple">1.00</span></div>
+            <div class="ctrl-row"><label title="Pulsos lentos quando não há música. 0% deixa parado">Movimento Sem Som</label><input type="range" id="p8-idle" min="0" max="1" step="0.01" value="0.3"><span class="ctrl-val" id="v8-idle">30%</span></div>
+            <div class="ctrl-row"><label title="Clique ou toque e segure: o líquido vai até ali. Até 5 dedos. 0 desliga">Ímã do Toque</label><input type="range" id="p8-touch" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v8-touch">1.00</span></div>
+            <div class="band-eq-title">Líquido</div>
+            <div class="ctrl-row"><label title="Quanto líquido há no recipiente">Quantidade</label><input type="range" id="p8-amount" min="0.2" max="2" step="0.05" value="1"><span class="ctrl-val" id="v8-amount">1.00</span></div>
+            <div class="ctrl-row"><label>Zoom</label><input type="range" id="p8-zoom" min="0.4" max="2.5" step="0.02" value="1.1"><span class="ctrl-val" id="v8-zoom">1.10</span></div>
+            <div class="ctrl-row"><label title="Alta: gotas redondas e coesas. Baixa: o líquido se espalha">Tensão Superficial</label><input type="range" id="p8-tension" min="0.4" max="1.6" step="0.02" value="1"><span class="ctrl-val" id="v8-tension">1.00</span></div>
+            <div class="ctrl-row"><label title="Baixa: solto como água. Alta: grosso como mel">Viscosidade</label><input type="range" id="p8-visc" min="0" max="3" step="0.05" value="0.6"><span class="ctrl-val" id="v8-visc">0.60</span></div>
+            <div class="ctrl-row"><label title="O quanto ele escorre para baixo entre uma batida e outra">Gravidade</label><input type="range" id="p8-gravity" min="0" max="3" step="0.05" value="0.8"><span class="ctrl-val" id="v8-gravity">0.80</span></div>
+            <div class="ctrl-row"><label>Velocidade</label><input type="range" id="p8-speed" min="0.2" max="2" step="0.05" value="1"><span class="ctrl-val" id="v8-speed">1.00</span></div>
+            <div class="band-eq-title">Campo eletromagnético</div>
+            <div class="ctrl-row"><label title="Os picos que o ferrofluido forma perto do ímã. 0% deixa liso">Espinhos</label><input type="range" id="p8-spikes" min="0" max="1.5" step="0.01" value="0"><span class="ctrl-val" id="v8-spikes">0%</span></div>
+            <div class="ctrl-row"><label>Quantidade de Espinhos</label><input type="range" id="p8-spikeCount" min="8" max="72" step="1" value="34"><span class="ctrl-val" id="v8-spikeCount">34</span></div>
+            <div class="ctrl-row"><label title="Desenha as linhas do ímã no fundo, desviando no líquido. 0% desliga">Linhas do Campo</label><input type="range" id="p8-field" min="0" max="1.5" step="0.01" value="0"><span class="ctrl-val" id="v8-field">0%</span></div>
+            <div class="ctrl-row"><label>Densidade das Linhas</label><input type="range" id="p8-lines" min="6" max="48" step="2" value="22"><span class="ctrl-val" id="v8-lines">22</span></div>
+            <div class="ctrl-row"><label title="O campo roda e arrasta o líquido. Esquerda e direita mudam o lado">Giro do Campo</label><input type="range" id="p8-spin" min="-1" max="1" step="0.01" value="0"><span class="ctrl-val" id="v8-spin">0%</span></div>
+            <div class="band-eq-title">Aparência</div>
+            <div class="ctrl-row"><label title="Reflexos na superfície">Brilho do Líquido</label><input type="range" id="p8-gloss" min="0" max="2" step="0.05" value="0.6"><span class="ctrl-val" id="v8-gloss">0.60</span></div>
+            <div class="ctrl-row"><label title="Fundo mais claro no meio e sombra leve do líquido. 0 deixa a cor chapada">Luz do Fundo</label><input type="range" id="p8-light" min="0" max="2" step="0.05" value="0.8"><span class="ctrl-val" id="v8-light">0.80</span></div>
+          </div>
+        </details>
+      </div>
     </div>
 
     <details>
@@ -1555,7 +1723,7 @@
           <button id="btn-undo-global" class="btn-sub" style="flex:1;">Desfazer (Ctrl+Z)</button>
         </div>
         <div style="display:flex; gap:6px;">
-          <button id="btn-export-presets" class="btn-sub" style="flex:1;" title="Baixa um arquivo com os ajustes dos 4 modos e o mapeamento">Baixar presets</button>
+          <button id="btn-export-presets" class="btn-sub" style="flex:1;" title="Baixa um arquivo com os ajustes de todos os modos e o mapeamento">Baixar presets</button>
           <button id="btn-import-presets" class="btn-sub" style="flex:1;" title="Abre um arquivo baixado aqui e substitui os ajustes atuais">Importar presets</button>
           <input type="file" id="input-import-presets" accept=".json,application/json" hidden>
         </div>
@@ -2630,6 +2798,187 @@
       return top > 1.0 ? col / top + (1.0 - exp(1.0 - top)) * 0.35 * (1.0 - col / top) : col;
     }
     #endif
+    #if STYLE == 7
+    // PLASMA. Os raios chegam prontos em duas texturas (fs-bolt): o traco nitido e a luz em volta, em tamanho pequeno.
+    // Aqui entram o centro, a nevoa do gas e o vidro.
+    uniform sampler2D u_pzSharp, u_pzGlow;
+    uniform vec3 u_pzCol1, u_pzCol2, u_pzCol3, u_pzLight, u_pzLightCol;
+    uniform float u_pzOrb, u_pzSize, u_pzBall, u_pzGlass; // raio do centro, raio da esfera, esfera ligada, vidro ligado
+    uniform vec4 u_pzLook;  // glow, nevoa, brilho do centro, energia do momento
+    uniform vec4 u_pzWall;  // reflexo da luz, borda, espessura, reflexo dos raios
+    uniform vec3 u_pzLamp;  // tamanho e suavidade do reflexo, haste
+    uniform float u_pzLive;
+    vec2 pzAt(vec2 p) { return (u_circleEnable ? u_circleCenter : vec2(0.5)) + p * min(u_resolution.x, u_resolution.y) / u_resolution; }
+    vec3 pzBolts(vec2 p) { vec3 s = texture2D(u_pzSharp, pzAt(p)).rgb; return s * s * 1.7; }
+    vec3 pzHalo(vec2 p) { return texture2D(u_pzGlow, pzAt(p)).rgb; }
+    vec3 pzScene(vec2 p, float blur) {
+      vec3 bolts = pzBolts(p);
+      if (blur > 0.0) {
+        for (int i = 0; i < 10; i++) { float a = float(i) * 2.39996; bolts += pzBolts(p + vec2(cos(a), sin(a)) * blur * sqrt((float(i) + 0.5) / 10.0)); }
+        bolts /= 11.0;
+      }
+      float r = length(p), far = r / u_pzSize;
+      // Haste: tubo de vidro escuro que segura o centro; apaga o que passa por tras
+      if (u_pzLamp.z > 0.5 && p.y < 0.0 && u_pzOrb > 0.004) {
+        float k = p.x / (u_pzOrb * 0.62), in1 = smoothstep(1.0, 0.94, abs(k));
+        float shine = exp(-sq((abs(k) - 0.90) / 0.06)) + 0.45 * exp(-sq((k + 0.45) / 0.05)) + 0.25 * exp(-sq((k - 0.62) / 0.03));
+        bolts *= 1.0 - 0.62 * in1;
+        bolts += mix(u_pzCol3, u_pzCol1, 0.35) * shine * in1 * (0.05 + 0.30 * exp(-r / (u_pzOrb * 2.6))) * u_pzLook.z * u_pzLook.w;
+      }
+      vec3 col = bolts + pzHalo(p) * u_pzLook.x;
+      // Nevoa: mais azul perto do centro, mais da cor das pontas perto do vidro
+      float drift = 0.72 + 0.56 * vnoise(p / u_pzSize * 3.1 + vec2(u_t * 0.16, -u_t * 0.11));
+      col += (u_pzCol1 * exp(-far * 3.0) * 0.17 + mix(u_pzCol1, u_pzCol2, 0.55) * 0.022 * (0.35 + far)) * drift * u_pzLook.y * u_pzLook.w;
+
+      if (u_pzOrb > 0.004) {
+        vec2 q = p / u_pzOrb;
+        float l = length(q), edge = 1.5 / (min(u_resolution.x, u_resolution.y) * u_pzOrb);
+        float inside = 1.0 - smoothstep(1.0 - edge, 1.0 + edge, l);
+        vec3 lamp = u_pzCol3 * exp(-max(l - 1.0, 0.0) * 2.4) * 0.30 * (1.0 - inside);
+        if (inside > 0.0) {
+          float ll = min(l, 0.9999), nz = sqrt(1.0 - ll * ll);
+          vec2 around = q / max(ll, 1e-3) * asin(ll) * 2.1; // manchas presas na superficie da bolinha
+          float grain = vnoise(around * 6.0 + u_t * 0.5);
+          vec2 bent = around + (vec2(vnoise(around * 2.3 + 4.0), vnoise(around * 2.3 + 19.0)) - 0.5) * 0.85;
+          float cell = dgVoronoi(bent + vec2(u_t * 0.10, u_t * 0.06), u_t * 0.8).x;
+          float spots = smoothstep(0.62, 0.12, cell) * (0.65 + 0.55 * grain);
+          vec3 hot = mix(u_pzCol3, vec3(1.0, 0.80, 0.70), 0.28);
+          vec3 skin = u_pzCol3 * (0.15 + 0.12 * grain) + mix(u_pzCol3, hot, spots) * spots * (0.55 + 0.35 * nz);
+          skin += mix(u_pzCol3, u_pzCol2, 0.45) * pow(1.0 - nz, 2.2) * 0.95 + hot * exp(-sq((ll - 0.965) / 0.03)) * 0.30;
+          lamp += skin * inside;
+        }
+        col += lamp * u_pzLook.z * u_pzLook.w;
+      }
+      return col;
+    }
+    vec3 renderStyle7(vec2 uv) {
+      float l = length(uv) / u_pzSize, px = 1.5 / (min(u_resolution.x, u_resolution.y) * u_pzSize);
+      bool round = u_pzBall > 0.5 || u_circleEnable;
+      if (round && l > 1.0 + px) { // fora da bola: so um halo quando nao ha mascara de circulo
+        return u_circleEnable ? vec3(0.0) : u_pzCol2 * exp(-(l - 1.0) * 9.0) * 0.022 * u_pzLook.x * u_pzLook.w * u_pzLive;
+      }
+      float ll = min(l, 0.9999), nz = sqrt(1.0 - ll * ll), glass = round ? u_pzGlass : 0.0;
+      vec2 p = uv, out2 = uv / max(length(uv), 1e-4);
+      // O vidro entorta o que esta atras dele so perto da borda
+      if (glass > 0.5) p *= 1.0 - u_pzWall.z * 0.20 * pow(ll, 9.0);
+      float soft = 0.0;
+      if (u_circleEnable && u_circleBlur > 0.001) soft = smoothstep(1.0 - 0.35 * u_circleBlur, 1.0, l) * u_circleBlur * 0.03;
+      vec3 col = pzScene(p, soft);
+      float edge = round ? 1.0 - smoothstep(1.0 - px, 1.0 + px, l) : 1.0, dim = 1.0;
+      if (u_circleEnable) { // Vinheta: na esfera a queda e mais curta, para as pontas nao sumirem antes do vidro
+        float f = clamp(u_circleFeather, 0.002, u_pzSize * 0.45) * (u_pzBall > 0.5 ? 0.35 : 1.0) / u_pzSize;
+        dim = 1.0 - smoothstep(0.0, 1.0, pow(clamp((l - 1.0 + f) / f, 0.0, 1.0), 1.7));
+        col *= dim;
+      }
+      if (glass > 0.5) {
+        vec3 n = vec3(uv / u_pzSize, nz), L = u_pzLight, add = vec3(0.0);
+        float fres = pow(1.0 - nz, 2.6), keep = mix(1.0, dim, clamp(u_circleBlur, 0.0, 1.0));
+        // Raios refletidos na parede de dentro: o lado oposto aparece encolhido e virado, mais forte perto da borda
+        add += (pzHalo(-uv * 0.62) * 0.30 + pzBolts(-uv * 0.70) * 0.10) * smoothstep(0.35, 1.0, ll) * u_pzWall.w;
+        add += pzHalo(out2 * u_pzSize * (0.93 - 0.55 * (1.0 - ll))) * fres * 0.55 * u_pzWall.w;
+        // Borda: contorno aceso pela cor das pontas, com a linha dupla da espessura
+        float line = exp(-sq((ll - 0.991) / 0.0065)), inner = exp(-sq((ll - (0.965 - 0.05 * u_pzWall.z)) / 0.008)) * u_pzWall.z;
+        float lit = 0.55 + 0.45 * dot(out2, normalize(L.xy + 1e-4));
+        vec3 near = pzHalo(out2 * u_pzSize * 0.94);
+        add += (mix(u_pzCol2, u_pzCol1, 0.25) * (0.09 * fres + 0.24 * line + 0.06 * inner) * (0.35 + 0.65 * u_pzLook.w) + near * (1.6 * line + 0.35 * inner)
+              + u_pzLightCol * lit * lit * (0.035 * fres + 0.10 * line)) * u_pzWall.y;
+        // Luz do ambiente: uma janela curva na esfera, o risco que acompanha a borda e o eco do lado oposto
+        if (u_pzWall.x > 0.0) {
+          vec3 T = normalize(vec3(-L.y, L.x, 1e-4)), B = cross(L, T);
+          float front = dot(n, L);
+          vec2 w = vec2(dot(n, T), dot(n, B)) / max(front, 0.05) / u_pzLamp.x * 1.55;
+          float s = mix(0.035, 0.55, u_pzLamp.y);
+          vec2 box = smoothstep(vec2(0.56, 0.30) + s, vec2(0.56, 0.30) - s * 0.6, abs(w));
+          float pane = box.x * box.y * step(0.0, front) * pow(clamp((ll - 0.42) / 0.55, 0.0, 1.0), 1.4);
+          pane *= 1.0 - 0.75 * (1.0 - u_pzLamp.y) * (1.0 - smoothstep(0.012, 0.045, abs(w.x))); // divisoria da janela
+          vec2 side = normalize(L.xy + 1e-4);
+          float turn = dot(out2, side), wide = 0.020 * (0.6 + 0.8 * u_pzLamp.y) * u_pzLamp.x;
+          float arc = exp(-sq((ll - 0.935) / wide)) * smoothstep(1.0 - 0.36 * u_pzLamp.x, 1.0, turn);
+          float echo = exp(-sq((ll - 0.90) / (wide * 1.5))) * smoothstep(1.0 - 0.22 * u_pzLamp.x, 1.0, -turn);
+          add += u_pzLightCol * (pane * (0.17 + 0.40 * fres) + arc * 0.30 + echo * 0.10) * u_pzWall.x;
+        }
+        col += add * keep;
+      }
+      col *= edge * u_pzLive * clamp(u_masterBright, 0.2, 2.5) / 1.35;
+      if (!round) col *= mix(0.72, 1.0, smoothstep(1.25, 0.35, l)); // tela cheia: cantos um pouco mais escuros
+      col = 1.0 - exp(-col * 1.25);
+      return max(vec3(0.0), col + (hash21(gl_FragCoord.xy * 0.37 + fract(u_t)) - 0.5) / 255.0 * step(0.002, max(col.r, max(col.g, col.b)))); // sem degraus no escuro
+    }
+    #endif
+    #if STYLE == 8
+    // FERROFLUIDO. O liquido vem simulado (particulas somadas numa textura); aqui o contorno, os espinhos, a luz e o campo.
+    uniform sampler2D u_ffTex;
+    uniform vec2 u_ffSpan;
+    uniform vec3 u_ffBg, u_ffInk, u_ffTone;
+    uniform vec4 u_ffLook;  // brilho, luz do fundo, linhas do campo, densidade delas
+    uniform vec4 u_ffSpike; // tamanho, quantidade, ondinhas da borda, zoom
+    uniform vec4 u_ffMag;   // onde esta o ima, angulo do campo, corrente
+    float ffRaw(vec2 p) {
+      vec2 t = texture2D(u_ffTex, p / u_ffSpan + 0.5).rg;
+      return t.r + t.g * (1.0 - smoothstep(0.16, 0.40, t.r)); // a gota solta conta inteira; no meio do liquido vale so a parte lisa
+    }
+    float ffAt(vec2 p) {
+      vec2 d = p - u_ffMag.xy;
+      float r = length(d), a = atan(d.y, d.x) / TAU;
+      if (u_ffSpike.x > 0.002) { // instabilidade de Rosensweig: o contorno se levanta em picos na direcao do campo
+        float k = a * u_ffSpike.y, i = floor(k), w = 1.0 - abs(2.0 * fract(k) - 1.0);
+        float tall = (0.40 + 0.60 * hash21(vec2(i, 3.0))) * (0.85 + 0.15 * sin(u_t * 5.0 + i * 2.4));
+        p -= d / max(r, 1e-4) * u_ffSpike.x * tall * pow(w, 1.9) * 0.105 * smoothstep(0.02, 0.13, r);
+      }
+      if (u_ffSpike.z > 0.002) p -= d / max(r, 1e-4) * u_ffSpike.z * 0.0055 * (sin(a * TAU * 17.0 + u_t * 21.0) + 0.7 * sin(a * TAU * 29.0 - u_t * 27.0)) * smoothstep(0.02, 0.10, r);
+      return ffRaw(p);
+    }
+    // Picos vistos de cima, em colmeia: altura (x) e inclinacao (yz)
+    vec3 ffCones(vec2 p) {
+      vec2 s = vec2(1.0, 1.7320508), a = mod(p, s) - s * 0.5, b = mod(p - s * 0.5, s) - s * 0.5, g = dot(a, a) < dot(b, b) ? a : b;
+      float d = length(g), k = clamp(1.0 - d / 0.52, 0.0, 1.0);
+      return vec3(pow(k, 1.6), d > 1e-4 ? g / d * pow(k, 0.6) * smoothstep(0.0, 0.12, d) : vec2(0.0));
+    }
+    vec3 renderStyle8(vec2 p) {
+      float z = u_ffSpike.w, h = 0.0036 * max(0.7, z), minRes = min(u_resolution.x, u_resolution.y);
+      float f = ffAt(p);
+      vec2 g = vec2(ffAt(p + vec2(h, 0.0)) - ffAt(p - vec2(h, 0.0)), ffAt(p + vec2(0.0, h)) - ffAt(p - vec2(0.0, h))) / (2.0 * h);
+      float slope = length(g), dist = (f - 0.42) / max(slope, 5.0 / z), a = clamp(dist * minRes / 1.3 + 0.5, 0.0, 1.0);
+      a = a * a * (3.0 - 2.0 * a);
+
+      vec3 col = u_ffBg;
+      if (a < 1.0) {
+        float lit = u_ffLook.y;
+        col *= 1.0 + lit * (0.06 - 0.36 * (1.0 - exp(-1.5 * dot(p, p))));
+        col *= 1.0 - 0.20 * min(lit, 1.5) * smoothstep(0.05, 0.75, ffRaw(p + vec2(-0.007, 0.012) * z)); // sombra no fundo
+        if (u_ffLook.z > 0.002) {
+          // Linhas de forca entre dois polos: cada linha e um arco, e perto do liquido elas correm para ele
+          vec2 pole = vec2(cos(u_ffMag.z), sin(u_ffMag.z)) * 0.30 * z, q = p + g * 0.0011 * z * z, d1 = q - u_ffMag.xy - pole, d2 = q - u_ffMag.xy + pole;
+          float r1 = max(length(d1), 1e-3), r2 = max(length(d2), 1e-3), n = u_ffLook.w;
+          float psi = (atan(d1.y, d1.x) - atan(d2.y, d2.x)) / TAU * n, along = log(r1 / r2), dense = n / TAU * 0.60 * z / (r1 * r2);
+          float off = abs(fract(psi) - 0.5) / dense, wide = 0.0009 + 0.0011 * u_ffMag.w, soft = 1.0 / minRes;
+          float line = (1.0 - smoothstep(wide, wide + 1.5 * soft + 0.0012, off)) * smoothstep(0.0, 1.0, 45.0 / dense);
+          line *= 0.35 + 0.65 * smoothstep(0.30, 0.75, vnoise(vec2(along * 7.0 - u_t * 1.6, floor(psi) * 7.3))); // limalha que corre pela linha
+          col = mix(col, u_ffTone, clamp(line * u_ffLook.z * (0.45 + 0.75 * u_ffMag.w), 0.0, 1.0));
+        }
+      }
+      if (a > 0.0) {
+        float body = smoothstep(0.42, 0.98, f);
+        vec2 tilt = -g * 0.050 * z * (1.0 - body);
+        float peak = 0.0;
+        if (u_ffSpike.x > 0.002) {
+          vec2 d = p - u_ffMag.xy;
+          float pitch = 34.0 / max(8.0, u_ffSpike.y) * 0.032 * z, near = exp(-dot(d, d) / (0.030 * z * z)) * smoothstep(0.35, 0.95, f);
+          vec3 cone = ffCones(d / pitch + 40.0);
+          float up = min(1.4, u_ffSpike.x * 1.5) * near;
+          tilt += cone.yz * up * 1.5; peak = cone.x * up;
+        }
+        vec3 n = normalize(vec3(tilt, 1.0)), L = normalize(vec3(-0.45, 0.62, 0.66));
+        float shade = dot(n, L) / 0.66, spec = pow(max(dot(n, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0), 70.0), edge = 1.0 - n.z;
+        vec3 ink = u_ffInk * clamp(0.70 + 0.30 * shade + 0.25 * peak, 0.25, 1.35);
+        vec3 room = mix(vec3(0.80, 0.88, 0.95), max(u_ffBg, vec3(0.35)), 0.5);
+        ink += room * u_ffLook.x * (spec * 0.55 + edge * 0.16 + 0.016 * smoothstep(-0.5, 0.6, p.y / z) + peak * 0.10);
+        col = mix(col, ink, a);
+      }
+      col *= clamp(u_masterBright, 0.2, 2.5) / 1.35;
+      return clamp(col + (hash21(gl_FragCoord.xy * 0.37 + fract(u_t)) - 0.5) / 255.0 * step(0.002, max(col.r, max(col.g, col.b))), 0.0, 1.0);
+    }
+    #endif
     vec3 renderStyle5(vec2 uv) {
       float peak = clamp(u_audio, 0.0, 1.0);
       float aDrive = mix(0.32, 1.0, smoothstep(0.001, 0.09, peak));
@@ -2815,7 +3164,7 @@
         #if STYLE == 4
         // A mascara entra em PASS_LENS; aqui so sobra uma margem para o deslocamento RGB.
         if (circleMask(max(0.0, length(uv) - 0.02)) <= 0.0) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
-        #else
+        #elif STYLE != 7
         mask = circleMask(length(uv));
         if (mask <= 0.0) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
         #endif
@@ -2840,7 +3189,7 @@
         globeEdge = smoothstep(1.0, 0.988, rr);
         uv *= len > 1e-4 ? asin(min(rr, 0.9999)) * R * 1.32 / len : 1.32;
       }
-      #else
+      #elif STYLE != 7
       if (u_fisheye > 0.001) {
         float k = u_fisheye * 1.65;
         float r2 = dot(uv, uv);
@@ -2880,11 +3229,15 @@
       vec3 outCol = renderStyle5(uv);
       #elif STYLE == 6
       vec3 outCol = renderStyle6(vec2(0.0));
+      #elif STYLE == 7
+      vec3 outCol = renderStyle7(uv);
+      #elif STYLE == 8
+      vec3 outCol = renderStyle8(uv);
       #else
       vec3 outCol = renderStyle4(uv);
       #endif
 
-      #if STYLE != 4 && STYLE != 3
+      #if STYLE != 4 && STYLE != 3 && STYLE != 7
       if (u_circleEnable && u_circleBlur > 0.001) {
         float rMaxB = clamp(u_circleRadius, 0.05, 0.495);
         float lenRaw = length((gl_FragCoord.xy - centerPx) / minRes);
@@ -2907,6 +3260,8 @@
           acc += renderStyle5(uv + vec2(-rad, 0.0)) * 0.16;
           acc += renderStyle5(uv + vec2(0.0,  rad)) * 0.16;
           acc += renderStyle5(uv + vec2(0.0, -rad)) * 0.16;
+          #elif STYLE == 8
+          acc += (renderStyle8(uv + vec2( rad, 0.0)) + renderStyle8(uv + vec2(-rad, 0.0)) + renderStyle8(uv + vec2(0.0,  rad)) + renderStyle8(uv + vec2(0.0, -rad))) * 0.16;
           #elif STYLE == 6
           acc = outCol / 13.0; // detalhe fino demais para poucas amostras: treze, em espiral
           for (int i = 1; i < 13; i++) {
@@ -2919,7 +3274,7 @@
       }
       #endif
 
-      #if STYLE != 3 && STYLE != 4
+      #if STYLE != 3 && STYLE != 4 && STYLE != 7 && STYLE != 8
       outCol *= mix(0.03, 1.0, u_life); // sem som sobra um brilho distante, parado
       #endif
       gl_FragColor = vec4(outCol * mask, 1.0);
@@ -3149,6 +3504,173 @@
     }
   </script>
 
+  <!-- Raios do Plasma: cada trecho e um retangulo com a distancia ate a linha. Um ponto por instancia; o seguinte e o proximo do buffer -->
+  <script id="vs-bolt" type="x-shader/x-vertex">
+    precision highp float;
+    attribute vec2 position;
+    attribute vec4 a_pos, a_look, b_pos, b_look; // xyz + espessura / calor, tom, ligado ao proximo, maciez
+    uniform vec2 u_scale, u_shift;
+    uniform float u_wide, u_least, u_cap;
+    varying vec2 v_at, v_a, v_b;
+    varying vec4 v_la, v_lb;
+    varying vec2 v_za, v_zb;
+    void main() {
+      vec2 along = b_pos.xy - a_pos.xy;
+      float len = length(along);
+      along = len > 1e-6 ? along / len : vec2(1.0, 0.0);
+      float big = max(min(max(a_pos.w, b_pos.w), u_cap), u_least) * u_wide * (1.0 + 0.8 * max(a_look.w, b_look.w));
+      v_at = mix(a_pos.xy, b_pos.xy, position.x * 0.5 + 0.5) + along * big * position.x + vec2(-along.y, along.x) * big * position.y;
+      v_a = a_pos.xy; v_b = b_pos.xy; v_la = a_look; v_lb = b_look; v_za = a_pos.zw; v_zb = b_pos.zw;
+      gl_Position = a_look.z < 0.5 || max(a_look.x, b_look.x) < 0.003 ? vec4(2.0, 2.0, 0.0, 1.0) : vec4(v_at * u_scale + u_shift, 0.0, 1.0);
+    }
+  </script>
+  <script id="fs-bolt" type="x-shader/x-fragment">
+    precision highp float;
+    varying vec2 v_at, v_a, v_b;
+    varying vec4 v_la, v_lb;
+    varying vec2 v_za, v_zb;
+    uniform vec3 u_col1, u_col2;
+    uniform float u_wide, u_least, u_halo, u_orb, u_adds, u_cap;
+    void main() {
+      vec2 ab = v_b - v_a;
+      float h = clamp(dot(v_at - v_a, ab) / max(dot(ab, ab), 1e-10), 0.0, 1.0), d = length(v_at - v_a - ab * h);
+      vec4 look = mix(v_la, v_lb, h);
+      vec2 zw = mix(v_za, v_zb, h);
+      if (zw.x < 0.0 && dot(v_at, v_at) < u_orb * u_orb) discard; // passa por tras do centro
+      vec3 tone = mix(u_col1, u_col2, look.y);
+      if (u_halo > 0.5) {
+        float reach = max(min(zw.y, u_cap), u_least) * u_wide * (1.0 + 0.8 * look.w), q = clamp(1.0 - d * d / (reach * reach), 0.0, 1.0);
+        float sum = u_adds > 0.5 ? (length(ab) + reach * 0.03) * 9.0 : 0.5;
+        gl_FragColor = vec4(tone * look.x * (1.0 - 0.55 * look.y) * q * q * q * (0.60 * q * q * q + 0.07) * sum, 1.0);
+        return;
+      }
+      float w = max(zw.y, u_least), fade = min(1.0, zw.y / u_least), x = d / w;
+      float core = exp(-x * x), skin = exp(-x * 0.62) * 0.42, puff = exp(-x * x * 0.16) * 0.75;
+      float cut = 1.0 - smoothstep(0.6, 1.0, d / (w * u_wide * (1.0 + 0.8 * look.w)));
+      float heat = look.x * fade;
+      vec3 white = mix(tone, vec3(0.93, 0.95, 1.0), clamp(0.30 + 0.45 * look.x, 0.0, 0.85) * (1.0 - 0.72 * look.y));
+      vec3 col = mix(white * core * 1.35 + tone * skin, tone * puff + white * core * 0.35, look.w) * heat * cut;
+      gl_FragColor = vec4(sqrt(clamp(col / 1.7, 0.0, 1.0)), 1.0);
+    }
+  </script>
+
+  <!-- Ferrofluid: cada particula soma uma mancha larga (corpo) e uma pequena (gota solta) -->
+  <script id="vs-ink" type="x-shader/x-vertex">
+    attribute vec2 position;
+    uniform vec2 u_scale;
+    uniform float u_size;
+    void main() { gl_Position = vec4(position * u_scale, 0.0, 1.0); gl_PointSize = u_size; }
+  </script>
+  <script id="fs-ink" type="x-shader/x-fragment">
+    precision highp float;
+    void main() {
+      vec2 d = gl_PointCoord * 2.0 - 1.0;
+      float q = dot(d, d), a = max(0.0, 1.0 - q), b = max(0.0, 1.0 - q * 6.5);
+      gl_FragColor = vec4(a * a * 0.078, b * b * 0.85, 0.0, 1.0);
+    }
+  </script>
+
+  <!-- Troca de modo em poeira. MORPH_LIB: em que momento cada ponto da imagem se solta (ou se encaixa) -->
+  <script id="morph-lib" type="x-shader/x-fragment">
+    precision highp float;
+    uniform float u_go, u_aspect;
+    uniform vec3 u_seed; // origem da onda e semente do ruido
+    float mHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+    float mNoise(vec2 p) {
+      vec2 i = floor(p), f = fract(p);
+      f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+      return mix(mix(mHash(i), mHash(i + vec2(1.0, 0.0)), f.x), mix(mHash(i + vec2(0.0, 1.0)), mHash(i + 1.0), f.x), f.y);
+    }
+    // Uma unica frente varre a tela: na frente dela o modo antigo vira poeira, logo atras o novo ja aparece
+    float mOrder(vec2 uv) {
+      vec2 q = uv * vec2(u_aspect, 1.0) + 20.0 + u_seed.z;
+      q += (vec2(mNoise(q * 2.3 + 7.0), mNoise(q.yx * 2.3 + 51.0)) - 0.5) * 0.45;
+      mat2 tilt = mat2(0.80, 0.60, -0.60, 0.80);
+      float n = 0.68 * mNoise(tilt * q * 2.4) + 0.32 * mNoise(tilt * tilt * q * 7.0);
+      float far = length((uv - u_seed.xy) * vec2(u_aspect, 1.0)) / length(vec2(u_aspect, 1.0));
+      return clamp((n - 0.5) * 0.75 + 0.42 + (far - 0.42) * 0.95, 0.0, 1.0);
+    }
+    float mLeave(vec2 uv) { return 0.54 * mOrder(uv); }
+    float mLand(vec2 uv) { return 0.17 + 0.60 * mOrder(uv); }
+  </script>
+  <script id="fs-morph" type="x-shader/x-fragment">
+    varying vec2 vUv;
+    uniform sampler2D u_texA, u_texB;
+    uniform vec2 u_res;
+    uniform float u_cell, u_clock;
+    void main() {
+      vec2 cell = floor(vUv * u_res / u_cell);
+      float h1 = mHash(cell + 3.0), h2 = mHash(cell + 91.0), off = mLeave(vUv), on = mLand(vUv);
+      float a = smoothstep(off, off + 0.20, u_go), b = smoothstep(on, on + 0.23, u_go);
+      // A imagem antiga escorre um pouco antes de se soltar; a nova chega assentando
+      vec2 flow = vec2(mNoise(vUv * 4.0 + u_clock * 0.6), mNoise(vUv * 4.0 + 30.0 - u_clock * 0.6)) - 0.5;
+      vec3 col = vec3(0.0);
+      if (h2 < b) col = texture2D(u_texB, vUv + flow * 0.035 * (1.0 - b) * (1.0 - b)).rgb;
+      else if (h1 >= a) col = texture2D(u_texA, vUv + flow * 0.060 * a).rgb;
+      gl_FragColor = vec4(col, 1.0);
+    }
+  </script>
+  <script id="vs-grain" type="x-shader/x-vertex">
+    attribute vec3 position; // posicao na fila (0 a 1) e dois sorteios
+    uniform sampler2D u_fromMap, u_toMap;
+    uniform float u_dot, u_clock, u_wild, u_spin, u_beat, u_met;
+    varying vec4 v_way;
+    varying vec3 v_look; // mistura das cores, opacidade, faisca
+    vec2 mCurl(vec2 p) {
+      const float e = 0.12;
+      return vec2(mNoise(p + vec2(0.0, e)) - mNoise(p - vec2(0.0, e)), mNoise(p - vec2(e, 0.0)) - mNoise(p + vec2(e, 0.0))) / (2.0 * e);
+    }
+    vec2 place(sampler2D map, float slip) { // slip mistura um pouco os destinos: sem ele a fila deixa uma costura reta no meio
+      float n = floor(clamp(position.x + slip, 0.0, 1.0) * 16383.99), y = floor(n / 128.0);
+      vec2 c = texture2D(map, (vec2(n - y * 128.0, y) + 0.5) / 128.0).rg;
+      return (floor(c * 255.0 + 0.5) + vec2(fract(position.y * 113.0), fract(position.z * 131.0))) / 128.0;
+    }
+    void main() {
+      vec2 wide = vec2(u_aspect, 1.0), from = place(u_fromMap, 0.0), to = u_met > 0.5 ? place(u_toMap, (position.y + position.z - 1.0) * 0.11) : from;
+      float off = mLeave(from) + 0.16 * position.y, start = max(off, 0.12), on = max(mLand(to) + 0.10 + 0.10 * position.z, start + 0.24);
+      float e = clamp((u_go - start) / (on - start), 0.0, 1.0);
+      e = e * e * (3.0 - 2.0 * e);
+      float lift = smoothstep(0.0, 0.16, u_go - off) * (1.0 - e * e);
+      vec2 at = mix((from - 0.5) * wide, (to - 0.5) * wide, e);
+      float turn = u_spin * lift * (0.30 + 0.25 * position.y) * 0.40 / (0.30 + length(at));
+      at = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * at;
+      vec2 flow = mCurl(at * 1.8 + 40.0 + u_clock * 0.25) * 0.070 + mCurl(at * 5.0 + 70.0 - u_clock * 0.40) * 0.024;
+      at += (flow + (position.yz - 0.5) * 0.018) * lift * u_wild * (1.0 + 0.45 * u_beat);
+      float seen = smoothstep(0.0, 0.03, u_go - off) * (1.0 - smoothstep(0.0, 0.07, u_go - on));
+      v_way = vec4(from, to);
+      v_look = vec3(smoothstep(0.15, 0.75, e), seen, lift * step(0.93, fract(position.z * 57.0)));
+      gl_PointSize = u_dot * (1.0 + 0.6 * step(0.90, position.y));
+      gl_Position = seen <= 0.0 ? vec4(2.0, 2.0, 0.0, 1.0) : vec4(at / wide * 2.0, 0.0, 1.0);
+    }
+  </script>
+  <script id="fs-grain" type="x-shader/x-fragment">
+    precision highp float;
+    varying vec4 v_way;
+    varying vec3 v_look;
+    uniform sampler2D u_texA, u_texB;
+    uniform vec4 u_ring; // circulo do projetor: centro e raio em pixels
+    void main() {
+      float a = v_look.y * 0.92;
+      if (u_ring.w > 0.5) a *= 1.0 - smoothstep(u_ring.z * 0.965, u_ring.z, length(gl_FragCoord.xy - u_ring.xy));
+      vec3 col = mix(texture2D(u_texA, v_way.xy).rgb, texture2D(u_texB, v_way.zw).rgb, v_look.x);
+      gl_FragColor = vec4(min(col * (1.10 + 0.7 * v_look.z), 1.0) * a, a);
+    }
+  </script>
+  <!-- Resumo da imagem em 128 x 128: diz onde ha luz, para os graos nascerem e pousarem ali -->
+  <script id="fs-shrink" type="x-shader/x-fragment">
+    precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D u_texA;
+    void main() {
+      float sum = 0.0;
+      for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) {
+        vec3 c = texture2D(u_texA, vUv + (vec2(float(x), float(y)) - 3.5) / 1024.0).rgb;
+        sum += dot(c, vec3(0.34, 0.42, 0.24));
+      }
+      gl_FragColor = vec4(sqrt(sum / 64.0));
+    }
+  </script>
+
   <script type="module">
     // O espectro (0 a 1) e logaritmico, como o ouvido: cada oitava ocupa o mesmo espaco.
     const SPEC_BINS = 128, SPEC_MIN_HZ = 30, SPEC_MAX_HZ = 16000;
@@ -3193,6 +3715,30 @@
     // Uma volta de cores do Vortex: 128 tons RGB em hexadecimal
     const VORTEX_TONES = '0000000000000100001416092e38193b481b5b742481a62e99b857a7d733b6e83ac1f149c7f060c7e77cd1dc95cebc7daa7436934f126c1b004d02004700003f01022800001900001500001000001000000d00000a000008000008000004000103000403000a01001c06062e0f18402d4a4559653a9d7020ca8319d48d1bdea21cefcc1debd724f2ee24edf92ec6ff566affa23afdd210f4da08e7d506d5cb08d3ca08d2ca08d2ca08cfc809ccc506c3bf05b6b4029a9500827600766600664d004624003011002208000d0200080600070800060904010e0a00130f001619001727001a30001c3f002153002769002a750029990026b30d22c82d21db4c23e47122f0ae2df5c531f8f237f3fd39e9f432d3d01cb19405864f005421001f02000e0001070002080002070002030000141713495b3981a13cacc444e0e752ebee55f0f258f1f45aeeed54e1d340d4b429ca991ebb8515a46b0f93560a794704693903582e083819000c0000080000060000050000060000050000050000050000';
     const VORTEX_COLORS = [[0.09, 0.85, 0.80], [0.78, 0.03, 0.28], [0.95, 0.85, 0.25]];
+    // Plasma: cor dos raios, das pontas (onde encostam no vidro) e do centro
+    const PLASMA_PALETTES = {
+      0: [[0.40, 0.32, 1.00], [1.00, 0.20, 0.52], [1.00, 0.26, 0.26]],
+      1: [[0.30, 0.22, 1.00], [0.62, 0.16, 1.00], [0.92, 0.42, 1.00]],
+      2: [[0.10, 0.52, 1.00], [0.10, 0.95, 0.95], [0.45, 0.80, 1.00]],
+      3: [[1.00, 0.44, 0.08], [1.00, 0.12, 0.06], [1.00, 0.74, 0.22]]
+    };
+    const PLASMA_LOOK = {
+      palette: 0, power: 1, count: 26, thick: 1, fork: 1, wavy: 1, reach: 1, speed: 1, react: 1, fluid: 0.5, contact: 1, onlySound: false, touch: 1, pull: 0.3,
+      tips: 1, orb: 1, orbLight: 1, glow: 1, haze: 1, glass: true, shine: 1, lightAngle: 38, lightHeight: 40, lightSize: 1, lightSoft: 0.35,
+      lightTemp: 6500, rim: 1, wall: 0.4, inner: 1, stem: false,
+      autoFish: false, fishOff: false // olho de peixe ligado pelo Circulo / desligado de proposito com o Circulo ligado
+    };
+    const newPlasmaLook = () => ({ ...PLASMA_LOOK, col1: PLASMA_PALETTES[0][0].slice(), col2: PLASMA_PALETTES[0][1].slice(), col3: PLASMA_PALETTES[0][2].slice() });
+    // Ferrofluid: fundo, liquido e linhas do campo
+    const FERRO_PALETTES = {
+      0: [[0.776, 0.816, 0.824], [0.022, 0.030, 0.040], [0.23, 0.42, 0.55]],
+      1: [[0.0, 0.0, 0.0], [0.90, 0.93, 0.95], [0.30, 0.50, 1.00]]
+    };
+    const FERRO_LOOK = {
+      palette: 0, react: 1, magnet: 1, stretch: 1, splash: 1, ripple: 1, idle: 0.3, touch: 1, amount: 1, zoom: 1.1, tension: 1, visc: 0.6,
+      gravity: 0.8, speed: 1, spikes: 0, spikeCount: 34, field: 0, lines: 22, spin: 0, gloss: 0.6, light: 0.8
+    };
+    const newFerroLook = () => ({ ...FERRO_LOOK, col1: FERRO_PALETTES[0][0].slice(), col2: FERRO_PALETTES[0][1].slice(), col3: FERRO_PALETTES[0][2].slice() });
     // Preset de fabrica do Liquid: cores e todos os controles. "Personalizado" comeca igual a ele.
     const CARIBBEAN = {
       col1: [0.0000, 0.7804, 1.0000], col2: [0.0039, 0.2667, 0.3255], col3: [0.0510, 0.1216, 0.3490],
@@ -3528,6 +4074,13 @@
         style4: () => fsForStyle(4),
         style5: () => fsForStyle(5),
         style6: () => fsForStyle(6),
+        style7: () => fsForStyle(7),
+        style8: () => fsForStyle(8),
+        ink: () => ({ vs: document.getElementById('vs-ink').text, fs: document.getElementById('fs-ink').text }),
+        bolts: () => ({ vs: document.getElementById('vs-bolt').text, fs: document.getElementById('fs-bolt').text }),
+        morph: () => document.getElementById('morph-lib').text + document.getElementById('fs-morph').text,
+        grain: () => ({ vs: document.getElementById('morph-lib').text + document.getElementById('vs-grain').text, fs: document.getElementById('fs-grain').text }),
+        shrink: () => document.getElementById('fs-shrink').text,
         vortexMap: () => fsForStyle(6, '#define PASS_VORTEX\n'),
         terrain: () => document.getElementById('fs-terrain').text,
         spread: () => document.getElementById('fs-spread').text,
@@ -3549,9 +4102,11 @@
         3: ['style3', 'waterCarry', 'waterForce', 'waterMass', 'waterDrift', 'waterFoam', 'waterSwell', 'waterLight', 'waterLightSoft'],
         4: ['style4', 'lens'],
         5: ['style5'],
-        6: ['style6', 'vortexMap', 'terrain', 'spread', 'fade']
+        6: ['style6', 'vortexMap', 'terrain', 'spread', 'fade'],
+        7: ['style7', 'bolts'],
+        8: ['style8', 'ink']
       };
-      const warmupOrder = [4, 1, 2, 3, 5, 6].flatMap(k => programsByStyle[k]);
+      const warmupOrder = [4, 1, 2, 3, 5, 6, 7, 8].flatMap(k => programsByStyle[k]).concat('morph', 'grain', 'shrink');
       let programs = {};
       let parallelExt = null;
       let audioTex = null;
@@ -3674,7 +4229,7 @@
       let contextLost = false;
       cvs.addEventListener('webglcontextlost', (e) => {
         e.preventDefault(); // sem isto o navegador nunca devolve o contexto
-        contextLost = true;
+        contextLost = true; morph = null; // as texturas da transicao se perderam junto
         onContextLost?.();
         if (state.style === 3 && !state.s3.perf) { state.s3.perf = true; syncWaterPerf(); } // a placa nao aguentou: volta mais leve
         showDiag('A placa de vídeo reiniciou. Recuperando a imagem...');
@@ -3685,6 +4240,16 @@
         initGL();
       });
 
+      const MODE_ORDER = [4, 1, 2, 3, 5, 6, 7, 8]; // a ordem dos botoes
+      const newAuto = () => ({ on: false, by: 'time', every: 60, beats: 64, shuffle: false, time: 1.3, grain: 1, wild: 1, manual: false, modes: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true } });
+      const AUTO_SLIDERS = [
+        ['auto-every', 'every', x => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, '0')}`], ['auto-beats', 'beats', x => String(Math.round(x))],
+        ['auto-time', 'time', x => x.toFixed(1) + ' s'], ['auto-grain', 'grain', x => x.toFixed(2)], ['auto-wild', 'wild', x => x.toFixed(2)]
+      ];
+      const QUALITY_STEPS = [2160, 1440, 1080, 720];
+      const quality = { on: true, modes: {}, style: 0, height: 0, settle: 3000, frames: 0, time: 0 };
+      let morph = null;      // transicao em andamento
+      let screenFb = null;   // para onde vai a imagem final: null = tela
       const state = {
         style: 4,
         resApplyAll: false,
@@ -3717,6 +4282,9 @@
         s3: { palette: 5, back: 5, ring: [0.50, 0.04, 1], ringOwn: false, perf: false, ...CARIBBEAN, custom: { ...CARIBBEAN } },
         s5: { palette: 0, col1: [0.00, 0.90, 1.00], col2: [0.29, 0.24, 1.00], col3: [1.00, 0.16, 0.83], zoom: 1.00, symmetry: 8, coreRadius: 0.22, outerReach: 1.25, twist: 0.65, speed: 0.55, rot: 0.25, glow: 1.45, ca: 0.85 },
         s6: { palette: 0, col1: VORTEX_COLORS[0].slice(), col2: VORTEX_COLORS[1].slice(), col3: VORTEX_COLORS[2].slice(), react: 1, speed: 1, zoom: 1, spiral: 0.5, bands: 6, grow: 1, dist: 0.6, last: 8, rays: 1, glow: 1, flip: false },
+        s7: newPlasmaLook(),
+        s8: newFerroLook(),
+        auto: newAuto(),
         ripple: {
           center: [0.0, 0.0], strength: 0.0, time: 0.0, active: false,
           trail: [], tap: 0
@@ -4259,6 +4827,12 @@
       // Vortex: mesma area e mesmos ajustes de som de fabrica do Solar
       perModeProfiles["6"] = JSON.parse(JSON.stringify({ ...perModeProfiles["5"], s5: undefined }));
       perModeProfiles["6"].s6 = { palette: 0, col1: VORTEX_COLORS[0].slice(), col2: VORTEX_COLORS[1].slice(), col3: VORTEX_COLORS[2].slice(), react: 1, speed: 1, zoom: 1, spiral: 0.5, bands: 6, grow: 1, dist: 0.6, last: 8, rays: 1, glow: 1, flip: false, own: VORTEX_COLORS.map(c => c.slice()) };
+      // Plasma: mesma area e mesmos ajustes de som de fabrica do Solar
+      perModeProfiles["7"] = JSON.parse(JSON.stringify({ ...perModeProfiles["5"], s5: undefined }));
+      perModeProfiles["7"].s7 = { ...newPlasmaLook(), own: PLASMA_PALETTES[0].map(c => c.slice()) };
+      // Ferrofluid: mesma area e mesmos ajustes de som de fabrica do Solar
+      perModeProfiles["8"] = JSON.parse(JSON.stringify({ ...perModeProfiles["5"], s5: undefined }));
+      perModeProfiles["8"].s8 = { ...newFerroLook(), own: FERRO_PALETTES[0].map(c => c.slice()) };
       const perModeFormat = {
         4: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08,
         circleBlur: 0.0, fisheye: 0.0 },
@@ -4271,6 +4845,10 @@
         5: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08,
         circleBlur: 0.0, fisheye: 0.0 },
         6: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08,
+        circleBlur: 0.0, fisheye: 0.0 },
+        7: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08,
+        circleBlur: 0.0, fisheye: 0.0 },
+        8: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08,
         circleBlur: 0.0, fisheye: 0.0 }
       };
 
@@ -4321,7 +4899,9 @@
           { id: 'btn-select-s2', style: 2 },
           { id: 'btn-select-s3', style: 3 },
           { id: 'btn-select-s5', style: 5 },
-          { id: 'btn-select-s6', style: 6 }
+          { id: 'btn-select-s6', style: 6 },
+          { id: 'btn-select-s7', style: 7 },
+          { id: 'btn-select-s8', style: 8 }
         ];
         for (const b of styleButtons) {
           for (const el of getByIdAllRoots(b.id)) {
@@ -4339,12 +4919,16 @@
           const c3 = r.getElementById('container-style-3');
           const c5 = r.getElementById('container-style-5');
           const c6 = r.getElementById('container-style-6');
+          const c7 = r.getElementById('container-style-7');
+          const c8 = r.getElementById('container-style-8');
           if (c4) c4.style.display = style === 4 ? 'block' : 'none';
           if (c1) c1.style.display = style === 1 ? 'block' : 'none';
           if (c2) c2.style.display = style === 2 ? 'block' : 'none';
           if (c3) c3.style.display = style === 3 ? 'block' : 'none';
           if (c5) c5.style.display = style === 5 ? 'block' : 'none';
           if (c6) c6.style.display = style === 6 ? 'block' : 'none';
+          if (c7) c7.style.display = style === 7 ? 'block' : 'none';
+          if (c8) c8.style.display = style === 8 ? 'block' : 'none';
           const activeContainer = r.getElementById(`container-style-${style}`);
           const det = activeContainer?.querySelector('details');
           if (det) det.open = true;
@@ -4407,11 +4991,19 @@
         });
       };
 
-      const ownPaletteOf = (prof, styleKey) => ({ 1: prof.s1, 4: prof.kd, 5: prof.s5, 6: prof.s6 })[styleKey];
+      const ownPaletteOf = (prof, styleKey) => ({ 1: prof.s1, 4: prof.kd, 5: prof.s5, 6: prof.s6, 7: prof.s7, 8: prof.s8 })[styleKey];
       const sunAngleText = (a) => '→↗↑↖←↙↓↘'[Math.round(a / 45) % 8] + ' ' + Math.round(a) + '°'; // seta aponta para onde o sol esta
       const VORTEX_SLIDERS = ['react', 'speed', 'zoom', 'spiral', 'bands', 'grow', 'dist', 'last', 'rays', 'glow'];
       const vortexText = (k) => k === 'dist' ? (x => Math.round(x * 100) + '%') : k === 'last' ? (x => x.toFixed(1) + ' s') : (x => x.toFixed(2));
       const syncVortexSide = () => setTxtAll('btn-p6-side', `FLUXO: ${state.s6.flip ? '→' : '←'}`);
+      const FERRO_SLIDERS = ['react', 'magnet', 'stretch', 'splash', 'ripple', 'idle', 'touch', 'amount', 'zoom', 'tension', 'visc', 'gravity', 'speed', 'spikes', 'spikeCount', 'field', 'lines', 'spin', 'gloss', 'light'];
+      const ferroText = (k) => ['idle', 'spikes', 'field', 'spin'].includes(k) ? x => Math.round(x * 100) + '%' : ['spikeCount', 'lines'].includes(k) ? x => String(Math.round(x)) : x => x.toFixed(2);
+      const PLASMA_SLIDERS = ['power', 'count', 'thick', 'fork', 'wavy', 'reach', 'speed', 'react', 'fluid', 'touch', 'contact', 'pull', 'tips', 'orb', 'orbLight', 'glow', 'haze', 'shine', 'lightAngle', 'lightHeight', 'lightSize', 'lightSoft', 'lightTemp', 'rim', 'wall', 'inner'];
+      const PLASMA_CHECKS = { 'p7-only-sound': 'onlySound', 'p7-glass': 'glass', 'p7-stem': 'stem' };
+      const plasmaText = (k) => {
+        if (['reach', 'fluid', 'contact', 'pull', 'shine', 'lightSoft', 'rim', 'wall', 'inner'].includes(k)) return x => Math.round(x * 100) + '%';
+        return { count: x => String(Math.round(x)), lightAngle: sunAngleText, lightHeight: x => Math.round(x) + '°', lightTemp: x => Math.round(x) + 'K' }[k] || (x => x.toFixed(2));
+      };
       const showLiquid = (s3) => {
         state.s3 = Object.assign({}, s3, liquidLook(s3), { custom: liquidLook(s3.custom) });
         setValAll('p3-palette', s3.palette);
@@ -4509,6 +5101,14 @@
         } else if (styleKey === 6) {
           prof.s6 = Object.assign({}, state.s6, {
             col1: cloneVec3(state.s6.col1), col2: cloneVec3(state.s6.col2), col3: cloneVec3(state.s6.col3), own
+          });
+        } else if (styleKey === 7) {
+          prof.s7 = Object.assign({}, state.s7, {
+            col1: cloneVec3(state.s7.col1), col2: cloneVec3(state.s7.col2), col3: cloneVec3(state.s7.col3), own
+          });
+        } else if (styleKey === 8) {
+          prof.s8 = Object.assign({}, state.s8, {
+            col1: cloneVec3(state.s8.col1), col2: cloneVec3(state.s8.col2), col3: cloneVec3(state.s8.col3), own
           });
         }
       };
@@ -4699,6 +5299,19 @@
           setPaletteSwatchesAll(['p6-col1', 'p6-col2', 'p6-col3'], [s6.col1, s6.col2, s6.col3]);
           for (const k of VORTEX_SLIDERS) { setValAll(`p6-${k}`, s6[k]); setTxtAll(`v6-${k}`, vortexText(k)(s6[k])); }
           syncVortexSide();
+        } else if (styleKey === 7 && prof.s7) {
+          const s7 = prof.s7;
+          state.s7 = Object.assign({}, s7, { col1: cloneVec3(s7.col1), col2: cloneVec3(s7.col2), col3: cloneVec3(s7.col3) });
+          setValAll('p7-palette', s7.palette);
+          setPaletteSwatchesAll(['p7-col1', 'p7-col2', 'p7-col3'], [s7.col1, s7.col2, s7.col3]);
+          for (const k of PLASMA_SLIDERS) { setValAll(`p7-${k}`, s7[k]); setTxtAll(`v7-${k}`, plasmaText(k)(s7[k])); }
+          for (const [id, k] of Object.entries(PLASMA_CHECKS)) setCheckedAll(id, s7[k]);
+        } else if (styleKey === 8 && prof.s8) {
+          const s8 = prof.s8;
+          state.s8 = Object.assign({}, s8, { col1: cloneVec3(s8.col1), col2: cloneVec3(s8.col2), col3: cloneVec3(s8.col3) });
+          setValAll('p8-palette', s8.palette);
+          setPaletteSwatchesAll(['p8-col1', 'p8-col2', 'p8-col3'], [s8.col1, s8.col2, s8.col3]);
+          for (const k of FERRO_SLIDERS) { setValAll(`p8-${k}`, s8[k]); setTxtAll(`v8-${k}`, ferroText(k)(s8[k])); }
         }
       };
 
@@ -4747,6 +5360,11 @@
         place(edgeRight, tr, br, true);
       };
 
+      const shownCorners = () => {
+        if (!morph) return corners;
+        const x = Math.max(0, Math.min(1, (morph.go - 0.15) / 0.6)), k = x * x * (3 - 2 * x);
+        return corners.map((c, i) => ({ x: morph.from.corners[i].x + (c.x - morph.from.corners[i].x) * k, y: morph.from.corners[i].y + (c.y - morph.from.corners[i].y) * k }));
+      };
       const applyTransform = () => {
         const vw = window.innerWidth || 1280;
         const vh = window.innerHeight || 720;
@@ -4768,9 +5386,10 @@
 
         positionEdgeHandles(dst);
 
-        const m = solveHomography(src, dst);
+        const m = solveHomography(src, morph ? shownCorners().map(c => ({ x: c.x * vw, y: c.y * vh })) : dst);
+        const sat = morph ? morph.from.sat + (state.sat - morph.from.sat) * Math.min(1, morph.go) : state.sat;
         cvs.style.transform = m ? `matrix3d(${m.join(',')})` : 'none';
-        cvs.style.filter = state.sat === 100 ? 'none' : `saturate(${state.sat}%)`;
+        cvs.style.filter = sat === 100 ? 'none' : `saturate(${sat}%)`;
       };
 
       const syncFormatToAllModes = () => {
@@ -4782,14 +5401,16 @@
           circleBlur: state.circleBlur,
           fisheye: state.fisheye
         };
-        [4, 1, 2, 3, 5, 6].forEach(k => {
+        const lentFish = state.style === 7 && state.s7.autoFish; // o par automatico do Plasma nao entorta os outros modos
+        [4, 1, 2, 3, 5, 6, 7, 8].forEach(k => {
+          const fisheye = lentFish && k !== 7 ? 0 : snap.fisheye;
           perModeFormat[k] = {
             circleEnable: snap.circleEnable,
             circleCenter: { x: snap.circleCenter.x, y: snap.circleCenter.y },
             circleRadius: snap.circleRadius,
             circleFeather: snap.circleFeather,
             circleBlur: snap.circleBlur,
-            fisheye: snap.fisheye
+            fisheye
           };
           perModeProfiles[k].format = {
             circleEnable: snap.circleEnable,
@@ -4797,7 +5418,7 @@
             circleRadius: snap.circleRadius,
             circleFeather: snap.circleFeather,
             circleBlur: snap.circleBlur,
-            fisheye: snap.fisheye
+            fisheye
           };
         });
       };
@@ -5101,6 +5722,24 @@
       projStage.addEventListener('pointerup', stopStageDrag);
       projStage.addEventListener('pointercancel', stopStageDrag);
 
+      // Plasma: clicar (ou tocar) e segurar puxa um raio, que segue enquanto o botao ou o dedo estiver apertado (ate 5 dedos)
+      const plasmaPoint = (e) => {
+        const vw = window.innerWidth || 1, vh = window.innerHeight || 1, minRes = Math.min(vw, vh), p = screenToCanvas(e);
+        const c = state.circleEnable ? state.circleCenter : { x: 0.5, y: 0.5 };
+        return { x: (p.x - c.x * vw) / minRes, y: ((1 - c.y) * vh - p.y) / minRes };
+      };
+      const heldTouches = () => state.style === 7 ? plasma.touches : state.style === 8 ? ferro.touches : null; // no Ferrofluid cada dedo e um ima
+      projStage.addEventListener('pointerdown', (e) => {
+        const held = heldTouches();
+        if (!held || e.button > 0 || state.isGrid || (state.moveArea && !e.ctrlKey) || held.size >= PLASMA_TOUCHES) return;
+        if (e.target.closest?.('.warp-pin, .warp-edge-hit')) return;
+        held.set(e.pointerId, plasmaPoint(e));
+        try { projStage.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      projStage.addEventListener('pointermove', (e) => { const held = heldTouches(); if (held?.has(e.pointerId)) held.set(e.pointerId, plasmaPoint(e)); });
+      for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) projStage.addEventListener(name, (e) => { plasma.touches.delete(e.pointerId); ferro.touches.delete(e.pointerId); });
+      window.addEventListener('blur', () => { plasma.touches.clear(); ferro.touches.clear(); });
+
       const fillScreen = () => {
         const before = cloneCorners(corners);
         corners = [{ x: 0.0, y: 0.0 }, { x: 1.0, y: 0.0 }, { x: 1.0, y: 1.0 }, { x: 0.0, y: 1.0 }];
@@ -5133,6 +5772,8 @@
       const freeUnusedTargets = (style) => {
         if (style !== 3) freeWater();
         if (style !== 6) freeVortex();
+        if (style !== 7) freePlasma();
+        if (style !== 8) freeFerro();
         if (style !== 2 && !(state.persistence > 0.01)) { freeTarget('trailA'); freeTarget('trailB'); }
         if (style !== 2 && style !== 4 && !(state.persistence > 0.01)) freeTarget('curr');
       };
@@ -5150,8 +5791,10 @@
         const height = Math.max(720, Math.min(2160, Number(h) || 1080));
         state.resHeight = height;
         const aspect = Math.max(0.3, (window.innerWidth || 16) / Math.max(1, window.innerHeight || 9));
-        const width = Math.round(height * aspect);
-        if (cvs.width !== width || cvs.height !== height) { cvs.width = width; cvs.height = height; }
+        const real = quality.on ? Math.min(height, quality.modes[state.style]?.cap ?? 9999) : height;
+        const width = Math.round(real * aspect);
+        if (cvs.width !== width || cvs.height !== real) { cvs.width = width; cvs.height = real; }
+        setTxtAll('v-auto-quality', real < height ? `(agora em ${real}p)` : '');
         applyTransform();
       };
       applyResolution(1080);
@@ -5243,6 +5886,12 @@
         bindSwatch('p6-col1', () => state.s6.col1, v => state.s6.col1 = v, 'p6-palette', () => { state.s6.palette = 4; });
         bindSwatch('p6-col2', () => state.s6.col2, v => state.s6.col2 = v, 'p6-palette', () => { state.s6.palette = 4; });
         bindSwatch('p6-col3', () => state.s6.col3, v => state.s6.col3 = v, 'p6-palette', () => { state.s6.palette = 4; });
+        bindSwatch('p7-col1', () => state.s7.col1, v => state.s7.col1 = v, 'p7-palette', () => { state.s7.palette = 4; });
+        bindSwatch('p7-col2', () => state.s7.col2, v => state.s7.col2 = v, 'p7-palette', () => { state.s7.palette = 4; });
+        bindSwatch('p7-col3', () => state.s7.col3, v => state.s7.col3 = v, 'p7-palette', () => { state.s7.palette = 4; });
+        bindSwatch('p8-col1', () => state.s8.col1, v => state.s8.col1 = v, 'p8-palette', () => { state.s8.palette = 4; });
+        bindSwatch('p8-col2', () => state.s8.col2, v => state.s8.col2 = v, 'p8-palette', () => { state.s8.palette = 4; });
+        bindSwatch('p8-col3', () => state.s8.col3, v => state.s8.col3 = v, 'p8-palette', () => { state.s8.palette = 4; });
       };
       bindAllSwatches();
 
@@ -5252,19 +5901,25 @@
         'p4-palette': () => [state.kdCol1.slice(), state.kdCol2.slice(), state.kdCol3.slice()],
         'p1-palette': () => [state.s1.dotColor.slice(), state.s1.dotColor2.slice(), state.s1.dotColor3.slice()],
         'p5-palette': () => [state.s5.col1.slice(), state.s5.col2.slice(), state.s5.col3.slice()],
-        'p6-palette': () => [state.s6.col1.slice(), state.s6.col2.slice(), state.s6.col3.slice()]
+        'p6-palette': () => [state.s6.col1.slice(), state.s6.col2.slice(), state.s6.col3.slice()],
+        'p7-palette': () => [state.s7.col1.slice(), state.s7.col2.slice(), state.s7.col3.slice()],
+        'p8-palette': () => [state.s8.col1.slice(), state.s8.col2.slice(), state.s8.col3.slice()]
       };
       const paletteInUse = {
         'p4-palette': () => state.kdPalette, 'p1-palette': () => state.s1.palette,
-        'p5-palette': () => state.s5.palette, 'p6-palette': () => state.s6.palette
+        'p5-palette': () => state.s5.palette, 'p6-palette': () => state.s6.palette,
+        'p7-palette': () => state.s7.palette,
+        'p8-palette': () => state.s8.palette
       };
       const paletteSetters = {
         'p4-palette': (pal) => { state.kdPalette = 4; state.kdCol1 = pal[0].slice(); state.kdCol2 = pal[1].slice(); state.kdCol3 = pal[2].slice(); setPaletteSwatchesAll(['p4-col1','p4-col2','p4-col3'], pal); },
         'p1-palette': (pal) => { state.s1.palette = 4; state.s1.dotColor = pal[0].slice(); state.s1.dotColor2 = pal[1].slice(); state.s1.dotColor3 = pal[2].slice(); setPaletteSwatchesAll(['p1-col1','p1-col2','p1-col3'], pal); },
         'p5-palette': (pal) => { state.s5.palette = 4; state.s5.col1 = pal[0].slice(); state.s5.col2 = pal[1].slice(); state.s5.col3 = pal[2].slice(); setPaletteSwatchesAll(['p5-col1','p5-col2','p5-col3'], pal); },
-        'p6-palette': (pal) => { state.s6.palette = 4; state.s6.col1 = pal[0].slice(); state.s6.col2 = pal[1].slice(); state.s6.col3 = pal[2].slice(); setPaletteSwatchesAll(['p6-col1','p6-col2','p6-col3'], pal); }
+        'p6-palette': (pal) => { state.s6.palette = 4; state.s6.col1 = pal[0].slice(); state.s6.col2 = pal[1].slice(); state.s6.col3 = pal[2].slice(); setPaletteSwatchesAll(['p6-col1','p6-col2','p6-col3'], pal); },
+        'p7-palette': (pal) => { state.s7.palette = 4; state.s7.col1 = pal[0].slice(); state.s7.col2 = pal[1].slice(); state.s7.col3 = pal[2].slice(); setPaletteSwatchesAll(['p7-col1','p7-col2','p7-col3'], pal); },
+        'p8-palette': (pal) => { state.s8.palette = 4; state.s8.col1 = pal[0].slice(); state.s8.col2 = pal[1].slice(); state.s8.col3 = pal[2].slice(); setPaletteSwatchesAll(['p8-col1','p8-col2','p8-col3'], pal); }
       };
-      ['p4-palette','p1-palette','p5-palette','p6-palette'].forEach((selId) => {
+      ['p4-palette','p1-palette','p5-palette','p6-palette','p7-palette','p8-palette'].forEach((selId) => {
         for (const sel of getByIdAllRoots(selId)) {
           if (sel.dataset.memBound) continue;
           sel.dataset.memBound = '1';
@@ -5331,7 +5986,7 @@
       };
 
       const markPresetCustom = () => {
-        for (const b of queryAllRoots('.preset-chip')) b.classList.remove('active');
+        for (const b of queryAllRoots('.preset-chip[data-inst]')) b.classList.remove('active');
         setTxtAll('v-spec-preset', 'Destaque em: Manual');
       };
 
@@ -5557,7 +6212,7 @@
             setValAll('p-band-bass', p.bass); setTxtAll('v-band-bass', p.bass.toFixed(2));
             setValAll('p-band-mid', p.mid); setTxtAll('v-band-mid', p.mid.toFixed(2));
             setValAll('p-band-treb', p.treb); setTxtAll('v-band-treb', p.treb.toFixed(2));
-            for (const b of queryAllRoots('.preset-chip')) b.classList.remove('active');
+            for (const b of queryAllRoots('.preset-chip[data-inst]')) b.classList.remove('active');
             for (const b of queryAllRoots(`.preset-chip[data-inst="${btn.dataset.inst}"]`)) b.classList.add('active');
             setTxtAll('v-spec-preset', `Destaque em: ${p.label}`);
             updateSpecLabels();
@@ -5732,6 +6387,18 @@
           bSide.onclick = () => { state.s6.flip = !state.s6.flip; syncVortexSide(); };
         }
 
+        // Plasma
+        for (const k of PLASMA_SLIDERS) bindRRoot(`p7-${k}`, `v7-${k}`, v => state.s7[k] = v, plasmaText(k));
+        for (const [id, k] of Object.entries(PLASMA_CHECKS)) {
+          const box = root.getElementById(id);
+          if (!box || box.dataset.bound) continue;
+          box.dataset.bound = '1';
+          box.onchange = (e) => { state.s7[k] = e.target.checked; setCheckedAll(id, e.target.checked); };
+        }
+
+        // Ferrofluid
+        for (const k of FERRO_SLIDERS) bindRRoot(`p8-${k}`, `v8-${k}`, v => state.s8[k] = v, ferroText(k));
+
         // Paletas
         const p4Pal = root.getElementById('p4-palette');
         if (p4Pal && !p4Pal.dataset.bound) {
@@ -5793,6 +6460,32 @@
           };
         }
 
+        const p7Pal = root.getElementById('p7-palette');
+        if (p7Pal && !p7Pal.dataset.bound) {
+          p7Pal.dataset.bound = '1';
+          p7Pal.onchange = (e) => {
+            state.s7.palette = parseInt(e.target.value, 10);
+            setValAll('p7-palette', state.s7.palette);
+            const pal = PLASMA_PALETTES[state.s7.palette];
+            if (!pal) return;
+            [state.s7.col1, state.s7.col2, state.s7.col3] = pal.map(cloneVec3);
+            setPaletteSwatchesAll(['p7-col1', 'p7-col2', 'p7-col3'], pal);
+          };
+        }
+
+        const p8Pal = root.getElementById('p8-palette');
+        if (p8Pal && !p8Pal.dataset.bound) {
+          p8Pal.dataset.bound = '1';
+          p8Pal.onchange = (e) => {
+            state.s8.palette = parseInt(e.target.value, 10);
+            setValAll('p8-palette', state.s8.palette);
+            const pal = FERRO_PALETTES[state.s8.palette];
+            if (!pal) return;
+            [state.s8.col1, state.s8.col2, state.s8.col3] = pal.map(cloneVec3);
+            setPaletteSwatchesAll(['p8-col1', 'p8-col2', 'p8-col3'], pal);
+          };
+        }
+
         // HUD & Res
         const pHudOp = root.getElementById('p-hud-opacity');
         if (pHudOp && !pHudOp.dataset.bound) {
@@ -5810,8 +6503,28 @@
         const pRes = root.getElementById('p-render-res');
         if (pRes && !pRes.dataset.bound) {
           pRes.dataset.bound = '1';
-          pRes.onchange = (e) => { setValAll('p-render-res', e.target.value); applyResolution(e.target.value); };
+          pRes.onchange = (e) => { setValAll('p-render-res', e.target.value); quality.modes = {}; applyResolution(e.target.value); };
         }
+        const boxQ = root.getElementById('p-auto-quality');
+        if (boxQ && !boxQ.dataset.bound) {
+          boxQ.dataset.bound = '1';
+          boxQ.onchange = (e) => { quality.on = e.target.checked; quality.modes = {}; setCheckedAll('p-auto-quality', quality.on); applyResolution(state.resHeight); };
+        }
+        const bClean = root.getElementById('btn-clean-screen');
+        if (bClean && !bClean.dataset.bound) { bClean.dataset.bound = '1'; bClean.onclick = () => cleanScreen(); }
+        // Troca automatica
+        for (const [id, k, fmt] of AUTO_SLIDERS) bindRRoot(id, `v-${id}`, v => { state.auto[k] = v; }, fmt);
+        const bindOnce = (id, name, fn) => { const el = root.getElementById(id); if (el && !el.dataset.bound) { el.dataset.bound = '1'; el[name] = fn; } };
+        bindOnce('btn-auto-mode', 'onclick', () => setAuto(!state.auto.on));
+        bindOnce('btn-auto-next', 'onclick', () => askNextMode());
+        bindOnce('auto-by', 'onchange', (e) => { state.auto.by = e.target.value; resetAutoRun(); syncAutoUI(); });
+        bindOnce('auto-order', 'onchange', (e) => { state.auto.shuffle = e.target.value === 'shuffle'; syncAutoUI(); });
+        bindOnce('auto-manual', 'onchange', (e) => { state.auto.manual = e.target.checked; syncAutoUI(); });
+        root.querySelectorAll('.auto-chip').forEach(btn => {
+          if (btn.dataset.bound) return;
+          btn.dataset.bound = '1';
+          btn.onclick = () => { const k = btn.dataset.style; state.auto.modes[k] = !state.auto.modes[k]; syncAutoUI(); };
+        });
         const resApplyAllCb = root.getElementById('p-res-apply-all');
         if (resApplyAllCb && !resApplyAllCb.dataset.bound) {
           resApplyAllCb.dataset.bound = '1';
@@ -5847,6 +6560,11 @@
         }, x => Math.round(x*100)+'%');
         const setFisheyeMode = (on) => {
           if (on && state.style === 3 && !state.circleEnable && !(state.fisheye > 0.5)) { setCircleMode(true); return; } // liga o par
+          if (state.style === 7) {
+            state.s7.fishOff = !on && state.circleEnable;
+            if (on && !state.circleEnable) setCircleMode(true); // liga o par
+            state.s7.autoFish = false;
+          }
           state.fisheye = on ? 1.0 : 0.0;
           leavePlanetIfFlat();
           storeFormat();
@@ -5947,9 +6665,14 @@
         if (next) {
           savedRectCorners = corners.map(c => ({ x: c.x, y: c.y }));
           if (state.style === 3 && !(state.fisheye > 0.5)) enterPlanet();
+          if (state.style === 7) {
+            state.s7.fishOff = false;
+            if (!(state.fisheye > 0.5)) { state.fisheye = 1; state.s7.autoFish = true; }
+          }
           state.circleEnable = true;
         } else {
           state.circleEnable = false;
+          if (state.style === 7) state.s7.fishOff = false; // na proxima vez o par volta a abrir junto
           if (savedRectCorners && savedRectCorners.length === 4) {
             corners = savedRectCorners.map(c => ({ x: c.x, y: c.y }));
           }
@@ -5961,20 +6684,33 @@
         clearTargets();
       };
 
+      const cleanScreen = () => {
+        if (state.circleEnable) setCircleMode(false);
+        if (state.fisheye > 0.5) window.__setFisheyeMode(false);
+      };
       const selectStyleMode = (style) => {
         if (state.style === style) return; // reaplicar o perfil salvo apagaria os ajustes atuais
+        resetAutoRun();
+        if (state.auto.manual && beginMorph(style)) return;
+        endMorph();
         commitWheel();
         saveCurrentModeProfile(state.style);
         showStyle(style);
       };
       const showStyle = (style) => {
+        if (state.style === 7 && style !== 7 && state.s7.autoFish) state.fisheye = 0; // devolve o que o Plasma ligou sozinho
         state.style = style;
         restartPhaseIfLong();
         freeUnusedTargets(style);
         applyModeProfileToUI(style);
+        if (style === 7) { // entrou com o Circulo ligado: ja abre como esfera
+          if (state.resApplyAll) state.s7.autoFish = false;
+          if (!state.circleEnable) state.s7.fishOff = false;
+          if (state.circleEnable && !(state.fisheye > 0.5) && !state.s7.fishOff) { state.fisheye = 1; state.s7.autoFish = true; storeFormat(); }
+        }
         syncModeMarkersEverywhere(style);
         syncCircleUIEverywhere();
-        applyTransform();
+        applyResolution(state.resHeight); // cada modo tem o proprio limite da qualidade automatica
         clearTargets();
       };
 
@@ -5995,7 +6731,7 @@
         saveCurrentModeProfile(state.style);
         return {
           style: state.style, resApplyAll: state.resApplyAll, source: audio.sourceMode,
-          mobile: document.body.classList.contains('layout-mobile'), profiles: perModeProfiles
+          mobile: document.body.classList.contains('layout-mobile'), autoQuality: quality.on, auto: { ...state.auto, on: false }, profiles: perModeProfiles
         };
       };
       const saveSettings = () => {
@@ -6033,6 +6769,13 @@
         setCheckedAll('p-res-apply-all', applyAll);
       };
       const applySettings = (saved) => {
+        endMorph();
+        state.auto = { ...mergeSaved(newAuto(), saved?.auto), on: false }; // sempre volta desligada
+        state.auto.modes = { ...state.auto.modes };
+        state.auto.time = state.auto.time > 2 ? 1.3 : Math.max(0.5, state.auto.time); // antes ia ate 12 s
+        quality.on = saved?.autoQuality !== false; quality.modes = {};
+        setCheckedAll('p-auto-quality', quality.on);
+        syncAutoUI();
         setLayoutMobile(saved?.mobile === true);
         if (!audioOn()) { // com o audio ligado, a fonte em uso continua
           const source = saved?.source === 'mic' || !AudioEngine.canCaptureSystem ? 'mic' : 'system';
@@ -6095,6 +6838,7 @@
         setTxtAll('btn-reset-all', RESET_LABEL);
         commitWheel();
         for (const k of Object.keys(undoStacks)) delete undoStacks[k];
+        endMorph(); state.auto = newAuto(); quality.on = true; quality.modes = {}; setCheckedAll('p-auto-quality', true); syncAutoUI();
         loadProfiles(null, 4, true);
         saveSettings();
       };
@@ -6106,7 +6850,9 @@
         { id: 'btn-select-s2', style: 2 },
         { id: 'btn-select-s3', style: 3 },
         { id: 'btn-select-s5', style: 5 },
-        { id: 'btn-select-s6', style: 6 }
+        { id: 'btn-select-s6', style: 6 },
+        { id: 'btn-select-s7', style: 7 },
+          { id: 'btn-select-s8', style: 8 }
       ];
       styleButtons.forEach(({ id, style }) => {
         const el = document.getElementById(id); if (!el) return;
@@ -6338,6 +7084,10 @@
         else if (k==='4') selectStyleMode(3);
         else if (k==='5') selectStyleMode(5);
         else if (k==='6') selectStyleMode(6);
+        else if (k==='7') selectStyleMode(7);
+        else if (k==='8') selectStyleMode(8);
+        else if (k==='l') { e.preventDefault(); cleanScreen(); }
+        else if (k==='n') { e.preventDefault(); askNextMode(); }
         else if (k==='escape') {
           closeAllSelectMenus();
           pop.classList.remove('open');
@@ -6355,7 +7105,7 @@
       // Cada modo acumula as proprias fases, ja multiplicadas pelo som e pelos sliders do momento.
       //   t: tempo do efeito   flow: avanco radial / giro das dobras   rot: rotacao   pulse: ciclo 0 a 1
       const newPhase = () => ({ t: 0, flow: 0, rot: 0, pulse: 0 });
-      const phases = { 1: newPhase(), 2: newPhase(), 3: newPhase(), 4: newPhase(), 5: newPhase(), 6: newPhase() };
+      const phases = { 1: newPhase(), 2: newPhase(), 3: newPhase(), 4: newPhase(), 5: newPhase(), 6: newPhase(), 7: newPhase(), 8: newPhase() };
       const FULL_TURN = Math.PI * 2;
       const softSat = (v, cap) => cap * (1 - Math.exp(-Math.max(0, v) / cap)); // igual ao shader
       const advancePhase = (style) => {
@@ -6392,6 +7142,10 @@
           ph.rot += (w * 0.08 + s * 0.18) * speed * state.s5.rot;
         } else if (style === 6) {
           moveVortex(ph, state.ripple.frameDt || 0.016);
+        } else if (style === 7) {
+          movePlasma(ph, state.ripple.frameDt || 0.016);
+        } else if (style === 8) {
+          moveFerro(ph, state.ripple.frameDt || 0.016);
         } else {
           const speed = Math.max(0.18, state.speed * 2);
           const mid = softSat(audio.energy.mid * 1.55, 1.55);
@@ -6644,6 +7398,456 @@
         if (v.seeds.length > 30) v.seeds.splice(0, v.seeds.length - 30);
       };
 
+      // PLASMA: bola de plasma. Cada raio e um caminho em 3D que sai do centro e termina no vidro, calculado aqui a
+      // cada quadro e desenhado como geometria: o custo quase nao depende da resolucao da tela.
+      const PLASMA_MAX = 72, PLASMA_STEPS = 46, PLASMA_FORKS = 6, PLASMA_FORK_STEPS = 18, PLASMA_TOUCHES = 5, PLASMA_KISS = 100;
+      const PLASMA_POINTS = PLASMA_MAX * (PLASMA_STEPS + 1 + PLASMA_FORKS * (PLASMA_FORK_STEPS + 1) + PLASMA_KISS);
+      const plasma = {
+        bolts: [], touches: new Map(), waves: [], time: 0, beat: 0, thump: 0, surge: 0, spark: 0, drive: 0, energy: 1, live: 1,
+        axes: null, orb: 0.09, points: new Float32Array(PLASMA_POINTS * 8), used: 0, buffer: null, sharp: null, halo: null
+      };
+      const freePlasma = () => {
+        for (const k of ['sharp', 'halo']) if (plasma[k]) { gl.deleteFramebuffer(plasma[k].fb); gl.deleteTexture(plasma[k].tex); plasma[k] = null; }
+        plasma.touches.clear();
+      };
+      const forgetVortex = onContextReady;
+      onContextReady = () => { forgetVortex?.(); plasma.sharp = plasma.halo = plasma.buffer = null; };
+
+      const wobbleTable = Float32Array.from({ length: 1024 }, () => Math.random() * 2 - 1);
+      const wobble = (x) => { // ruido suave de -1 a 1
+        const i = Math.floor(x), f = x - i, a = wobbleTable[i & 1023], b = wobbleTable[(i + 1) & 1023];
+        return a + (b - a) * f * f * (3 - 2 * f);
+      };
+      const unit = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; v[0] /= l; v[1] /= l; v[2] /= l; return v; };
+      const ramp = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+      const plasmaRound = () => state.fisheye > 0.5;
+      // Tamanho do espaco dos raios: esfera, circulo plano ou a tela inteira
+      const plasmaSpace = () => {
+        const minRes = Math.min(cvs.width, cvs.height), half = [cvs.width / minRes / 2, cvs.height / minRes / 2];
+        const size = state.circleEnable ? Math.max(0.05, Math.min(0.495, state.circleRadius)) : plasmaRound() ? 0.47 : Math.hypot(...half);
+        if (plasmaRound()) return { size, axes: [size * 0.97, size * 0.97, size * 0.97], orb: size * 0.17 * state.s7.orb };
+        if (state.circleEnable) return { size, axes: [size * 1.02, size * 1.02, size * 0.8], orb: size * 0.17 * state.s7.orb };
+        return { size, axes: [half[0] * 1.22, half[1] * 1.38, 0.5], orb: 0.088 * state.s7.orb };
+      };
+      const newPlasmaBolt = (dir) => {
+        if (!dir) {
+          // Entre alguns lugares sorteados, nasce no mais vazio
+          let best = -1;
+          for (let k = 0; k < 6; k++) {
+            const z = (Math.random() * 2 - 1) * (plasmaRound() ? 1 : 0.45), a = Math.random() * FULL_TURN, m = Math.sqrt(1 - z * z);
+            const d = [Math.cos(a) * m, Math.sin(a) * m, z];
+            let near = 9;
+            for (const b of plasma.bolts) near = Math.min(near, Math.hypot(b.dir[0] - d[0], b.dir[1] - d[1], b.dir[2] - d[2]));
+            if (near > best) { best = near; dir = d; }
+          }
+        }
+        const side = unit(Math.abs(dir[2]) < 0.9 ? [-dir[1], dir[0], 0] : [1, 0, -dir[0] / dir[2]]);
+        const forks = Array.from({ length: PLASMA_FORKS }, (_, k) => ({
+          at: 0.26 + 0.50 * Math.pow(Math.random(), 0.7), turn: Math.random() * FULL_TURN, wide: 0.16 + 0.34 * Math.random(),
+          long: Math.random() < 0.65 ? 1 : 0.45 + 0.45 * Math.random(), from: k > 1 && Math.random() < 0.5 ? Math.floor(Math.random() * 2) : -1,
+          rank: (k + Math.random()) / PLASMA_FORKS, seed: Math.random() * 1000
+        }));
+        return { dir: dir.slice(), side, forks, seed: Math.random() * 1000, age: 0, span: 4 + Math.random() * 9, head: 0, fade: 1, dying: false,
+          reach: 0.93 + 0.12 * Math.random(), power: 0.70 + 0.45 * Math.random(), touch: null, pull: 0, spot: [0, 0, 0] };
+      };
+      // Onde o dedo esta, no espaco dos raios. Na esfera, e o ponto do vidro da frente bem embaixo dele
+      const plasmaTouchPoint = (t, sp) => {
+        const l = Math.hypot(t.x, t.y);
+        if (plasmaRound() || state.circleEnable) {
+          if (l > sp.size * 1.12) return null;
+          const k = Math.min(1, sp.size * 0.97 / Math.max(l, 1e-4)), x = t.x * k, y = t.y * k;
+          const z = plasmaRound() ? Math.sqrt(Math.max(0, sp.axes[2] * sp.axes[2] - x * x - y * y)) : sp.orb * 1.2;
+          return [x, y, z];
+        }
+        return [t.x, t.y, l < sp.orb * 1.5 ? sp.orb * 1.3 : 0.02];
+      };
+      const movePlasma = (ph, dt) => {
+        const s = state.s7, v = plasma, hits = audio.readHits(dt), [low, mid, high] = hits.bands.map(b => b.hit), life = audio.life || 0;
+        const ease = (now, goal, up, down) => now + (goal - now) * (1 - Math.exp(-dt / (goal > now ? up : down)));
+        const react = Math.max(0, s.react), sound = life * Math.min(1, react);
+        // Fluidez: a batida vira uma onda que cresce e se apaga, somada ao volume continuo da musica
+        const slow = 0.35 + 1.30 * s.fluid, near = (key, goal, up, down) => { v[key] = ease(v[key] || 0, goal, up * slow, down * slow); };
+        v.thump = Math.max(low, mid * 0.40, v.thump * Math.exp(-dt / (0.30 * slow)));
+        near('beat1', v.thump, 0.045, 0.16); near('beat', v.beat1, 0.045, 0.20); // dois amaciamentos seguidos: sobe e desce em curva, sem quina
+        near('surge', v.beat, 0.10, 0.55);
+        near('spark', Math.min(1, Math.max(high, mid * 0.6) * 0.8 + softSat(audio.energy.treble, 1) * 0.5), 0.07, 0.40);
+        near('body', Math.min(1, softSat(audio.energy.bass, 1.2) * 0.75 + softSat(audio.energy.mid, 1.2) * 0.45), 0.09, 0.30);
+        near('drive', Math.max(hits.drive, softSat(audio.energy.total, 1)) * life, 0.35, 0.90);
+        if (low && react > 0) { v.waves.push({ pos: -0.15, power: low * Math.min(1.6, react) }); if (v.waves.length > 3) v.waves.shift(); }
+        for (const w of v.waves) w.pos += dt * 1.9;
+        v.waves = v.waves.filter(w => w.pos < 1.6);
+        v.live = s.onlySound ? 0.02 + 0.98 * life : 1;
+        // Sem som: brilho constante. Com som: a base baixa um pouco e a musica passa a mandar
+        v.energy = 1 - 0.38 * sound + react * life * (0.30 * v.drive + 0.45 * v.body + 1.00 * v.beat);
+        const rate = s.speed * (s.onlySound ? life : 1), pace = dt * rate * (1 + react * life * (0.45 * v.drive + 0.55 * v.body + 0.70 * v.surge));
+        v.time += pace; ph.t += pace;
+
+        const sp = plasmaSpace(), glide = 1 - Math.exp(-dt / 0.09);
+        if (!v.axes) { v.axes = sp.axes.slice(); v.orb = sp.orb; }
+        v.axes = v.axes.map((a, i) => a + (sp.axes[i] - a) * glide); v.orb += (sp.orb - v.orb) * glide; v.size = sp.size;
+
+        const flat = !plasmaRound();
+        // Toques: cada um agarra o raio mais proximo; se nao houver, nasce um para ele
+        const held = [];
+        for (const [id, t] of v.touches) {
+          const spot = s.touch > 0 ? plasmaTouchPoint(t, sp) : null;
+          if (!spot) continue;
+          const dir = unit(spot.map((c, i) => c / sp.axes[i]));
+          held.push({ id, spot, dir });
+          let bolt = v.bolts.find(b => b.touch === id);
+          if (!bolt) {
+            let best = -0.2;
+            for (const b of v.bolts) {
+              const c = b.dir[0] * dir[0] + b.dir[1] * dir[1] + b.dir[2] * dir[2];
+              if (b.touch === null && !b.dying && c > best && (flat || b.dir[2] > 0)) { best = c; bolt = b; } // nunca um raio de tras
+            }
+            if (!bolt || best < 0.80) { bolt = newPlasmaBolt(dir); v.bolts.push(bolt); }
+            bolt.touch = id;
+            Object.assign(bolt, { spot: spot.slice(), mid: null, pull: Math.max(bolt.pull, 0.8), head: 1.25, fade: 1 }); // salta para o dedo no mesmo instante
+            bolt.dir = dir.slice();
+          }
+          // A ponta corre junto do dedo; a raiz desliza pelo centro ate o ponto mais proximo dele; o meio vem atras, arqueado
+          const run = 1 - Math.exp(-dt / 0.008), lag = 1 - Math.exp(-dt / 0.045);
+          bolt.spot = bolt.spot.map((c, i) => c + (spot[i] - c) * run);
+          const near = unit(spot.slice()), L = Math.hypot(...spot), goal = near.map((c, i) => (c * v.orb + spot[i]) / 2 + (i === 1 ? 0.05 * L * Math.sqrt(1 - near[1] * near[1]) : 0));
+          bolt.mid = bolt.mid ? bolt.mid.map((c, i) => c + (goal[i] - c) * lag) : goal;
+          bolt.dying = false; bolt.age = 0;
+        }
+        for (const b of v.bolts) {
+          const on = b.touch !== null && held.some(h => h.id === b.touch);
+          if (!on) { b.touch = null; if (b.pull < 0.02) b.mid = null; }
+          b.pull += ((on ? 1 : 0) - b.pull) * (1 - Math.exp(-dt / (on ? 0.012 : 0.22)));
+        }
+
+        // Quantidade: com som, as partes cheias da musica acendem raios a mais
+        const goal = Math.min(PLASMA_MAX - PLASMA_TOUCHES, Math.round(s.count * (1 + sound * (0.60 * v.drive * Math.min(1.5, react) - 0.25))));
+        const free = v.bolts.filter(b => !b.dying && b.touch === null);
+        for (let i = free.length; i < goal && v.bolts.length < PLASMA_MAX; i++) { const b = newPlasmaBolt(); if (!v.started) { b.age = Math.random() * b.span; b.head = 1; } v.bolts.push(b); }
+        v.started = true;
+        for (let i = goal + (goal ? 2 : 0); i < free.length; i++) free[i].dying = true; // folga de dois: ninguem pisca na divisa
+        v.hop = Math.max(0, (v.hop || 0) - dt);
+        if (low > 0.6 && react > 0 && v.hop === 0 && free.length) { pick(free).age = 1e3; v.hop = 0.9 * slow; } // batida forte faz um raio saltar de lugar
+
+        const list = v.bolts, step = Math.min(0.05, pace);
+        for (const b of list) {
+          const d = b.dir, move = [0, 0, 0];
+          if (b.touch !== null) { const h = held.find(q => q.id === b.touch); for (let i = 0; i < 3; i++) d[i] += (h.dir[i] - d[i]) * (1 - Math.exp(-dt / 0.015)); }
+          else {
+            for (const o of list) { // um raio empurra o outro: eles se espalham sozinhos
+              if (o === b) continue;
+              const x = d[0] - o.dir[0], y = d[1] - o.dir[1], z = (d[2] - o.dir[2]) * (flat ? 0.35 : 1), q = x * x + y * y + z * z + 0.02;
+              if (q < 0.7) { move[0] += x / q; move[1] += y / q; move[2] += z / q; }
+            }
+            const k = 0.075 * step;
+            for (let i = 0; i < 3; i++) d[i] += move[i] * k + wobble(v.time * 0.45 + b.seed + i * 311) * 0.34 * step;
+            d[1] += 0.05 * step; // o gas quente sobe
+            if (flat) d[2] -= d[2] * Math.max(0, Math.abs(d[2]) - 0.35) * 6 * step;
+            if (s.stem && !flat && d[1] < -0.6) d[1] += (-0.6 - d[1]) * 3 * step;
+            for (const h of held) {
+              const c = d[0] * h.dir[0] + d[1] * h.dir[1] + d[2] * h.dir[2], k2 = ramp(0.25, 0.95, c) * s.pull * Math.min(1.5, s.touch) * 3.2 * dt;
+              for (let i = 0; i < 3; i++) d[i] += (h.dir[i] - d[i]) * k2;
+            }
+          }
+          unit(d);
+          const dot = b.side[0] * d[0] + b.side[1] * d[1] + b.side[2] * d[2];
+          for (let i = 0; i < 3; i++) b.side[i] -= d[i] * dot;
+          unit(b.side);
+          b.age += pace;
+          if (b.age > b.span && b.touch === null) b.dying = true;
+          b.head = Math.min(1.25, b.head + dt / 0.20);          // nasce no centro e corre para fora
+          b.fade = b.dying ? b.fade - dt / 0.55 : Math.min(1, b.fade + dt / 0.35);
+        }
+        v.bolts = list.filter(b => b.fade > 0);
+        shapePlasma(s);
+      };
+      // Monta os caminhos: raio principal, divisoes e subdivisoes
+      const trunk = new Float32Array((PLASMA_STEPS + 1) * 3), forkPaths = [0, 1].map(() => new Float32Array((PLASMA_FORK_STEPS + 1) * 3));
+      const shapePlasma = (s) => {
+        const v = plasma, out = v.points, [ax, ay, az] = v.axes, t = v.time, round = plasmaRound(), open = !round && !state.circleEnable, wavy = s.wavy;
+        const rough = 1 + 0.9 * v.spark * Math.min(1.5, s.react), full = v.size || 0.5, unitW = 0.0023 * s.thick * (round || state.circleEnable ? 0.30 + 0.70 * full / 0.44 : 1.12);
+        v.wide = unitW;
+        let n = 0;
+        const put = (x, y, z, w, heat, tone, link, soft) => { out[n] = x; out[n + 1] = y; out[n + 2] = z; out[n + 3] = w; out[n + 4] = heat; out[n + 5] = tone; out[n + 6] = link; out[n + 7] = soft; n += 8; };
+        const wave = (u) => { let k = 0; for (const w of v.waves) { const q = (u - w.pos) / 0.24; k += w.power * Math.exp(-q * q); } return k; };
+        // Contato: no vidro o raio se abre num clarao com fiapos que rastejam pela superficie, em todas as direcoes
+        let flare = 0;
+        const kiss = (x, y, z, heat, width, seed, count, grip) => {
+          const c = s.contact, N = unit([x / ax, y / ay, z / az]), size = Math.min(ax, ay), back = Math.max(0, -z / az);
+          const A = unit(Math.abs(N[2]) < 0.9 ? [-N[1], N[0], 0] : [1, 0, -N[0] / N[2]]), B = [N[1] * A[2] - N[2] * A[1], N[2] * A[0] - N[0] * A[2], N[0] * A[1] - N[1] * A[0]];
+          const glow = Math.min(1.5, c) * heat * (0.70 + 0.12 * grip) * (1 - 0.55 * back), breath = 0.88 + 0.16 * wobble(t * 5 + seed);
+          for (let i = 0; i < 2; i++) put(x, y, z, width * (3.0 + 0.9 * grip) * Math.sqrt(c) * breath, glow * (0.58 + 0.06 * grip), 0.92 - 0.22 * grip, 1 - i, 1);
+          for (let k = 0; k < count; k++) {
+            const a0 = k / count * FULL_TURN + wobble(t * 0.55 + seed + k * 17) * 1.5, curl = wobble(t * 0.7 + seed + k * 29) * 2.2;
+            const long = size * (0.062 + 0.034 * wobble(t * 1.3 + seed + k * 7)) * Math.pow(c, 0.7) * (1 + 1.15 * grip);
+            for (let i = 0; i < 4; i++) {
+              const q = i / 3, a = a0 + curl * q, r = long * q, u1 = Math.cos(a) * r, u2 = Math.sin(a) * r;
+              let w = [0, 1, 2].map(j => [x, y, z][j] + A[j] * u1 + B[j] * u2);
+              if (round) { const m = ax * 0.995 / Math.hypot(...w); w = w.map(j => j * m); } // deitado no vidro
+              put(w[0], w[1], w[2], width * (1.05 - 0.65 * q), glow * 1.05 * Math.pow(1 - q, 0.9), 0.80 + 0.20 * q - 0.30 * grip * (1 - q), i < 3 ? 1 : 0, 0.45);
+            }
+          }
+        };
+        const style = (x, y, z, u, end, heat, width, b, link) => {
+          const depth = Math.max(-1, Math.min(1, z / az)), back = Math.max(0, -depth), tip = ramp(0.80, 1, u / end) * (end > 0.97 ? 1 : 0.35);
+          const front = (1 - ramp(b.head - 0.16, b.head, u)) * (open ? 1 - 0.85 * (1 - b.pull) * ramp(0.86, 1, u / end) : 1); // tela cheia: a ponta se desfaz, sem corte
+          const h = heat * front * (1 - 0.42 * u) * (0.80 + 0.20 * depth - 0.18 * back) * (1 + 0.45 * wave(u));
+          const tone = Math.min(1, ramp(0.42, 1.0, u) * 0.92 + 0.42 * back + (end < 0.97 ? 0.15 : 0));
+          put(x, y, z, width * (1 - 0.42 * u) * (1 + 1.3 * tip * s.tips + 1.9 * flare * ramp(0.90, 1, u / end)), h * (1 + (0.35 * s.tips - 0.35) * tip), tone, link, Math.min(1, tip * 0.85 * Math.min(1, s.tips) + 0.40 * back));
+        };
+        for (const b of v.bolts) {
+          if (n + (PLASMA_STEPS + 1 + PLASMA_FORKS * (PLASMA_FORK_STEPS + 1) + PLASMA_KISS) * 8 > out.length) break;
+          const d = b.dir, T = b.side, U = [d[1] * T[2] - d[2] * T[1], d[2] * T[0] - d[0] * T[2], d[0] * T[1] - d[1] * T[0]];
+          const far = b.pull < 0.999 ? Math.min(round ? 1 : 9, s.reach * (round ? 0.5 + 0.5 * b.reach + 0.03 : b.reach)) : 1, p = b.pull;
+          const E = [d[0] * ax * far, d[1] * ay * far, d[2] * az * far].map((c, i) => c + (b.spot[i] - c) * p);
+          const lean = [wobble(t * 0.35 + b.seed), wobble(t * 0.31 + b.seed + 77)], r0 = v.orb * 0.94;
+          const aim = unit(b.spot.slice()), root = unit([0, 1, 2].map(i => d[i] * (1 - p) + aim[i] * p + (T[i] * lean[0] + U[i] * lean[1]) * 0.16 * (1 - p) * Math.min(1.4, wavy)));
+          const L = Math.max(0.02, Math.hypot(E[0], E[1], E[2]) - r0), bend = 0.20 * L * wavy;
+          const P = root.map(c => c * r0), C = [0, 1, 2].map(i => P[i] + root[i] * L * 0.50 + (T[i] * lean[1] - U[i] * lean[0]) * bend * (1 - 0.75 * p));
+          if (b.mid && p > 0) for (let i = 0; i < 3; i++) C[i] += (b.mid[i] - C[i]) * p * 0.85;
+          const grip = p * Math.min(1.6, s.touch), heat = s.power * b.power * b.fade * v.energy * (1 + 0.42 * grip) * (0.92 + 0.10 * wobble(t * 11 + b.seed));
+          const lifted = heat + 0.18 * grip * b.fade, width = unitW * (0.8 + 0.4 * b.power) * (1 + 0.38 * grip) * (1 + 0.22 * v.beat * Math.min(1.5, s.react));
+          const len = Math.pow(L / 0.45, 0.6);
+          const lands = s.contact > 0.01 && b.head > 0.98 && ((round && far > 0.93) || p > 0.4), landed = lands ? ramp(0.98, 1.2, b.head) * (round ? 1 : p) : 0;
+          flare = landed * Math.min(1.8, s.contact) * (1 + 0.35 * p);
+          for (let i = 0; i <= PLASMA_STEPS; i++) {
+            const u = i / PLASMA_STEPS, a = (1 - u) * (1 - u), c = 2 * u * (1 - u), e = u * u;
+            const hold = ramp(0, 0.28, u) * (1 - ramp(0.80, 1, u) * (0.30 + 0.70 * p)) * L * wavy * (1 - 0.35 * p), x = u * len;
+            const f = hold * (0.088 * wobble(x * 2.8 - t * 0.9 + b.seed) + rough * (0.017 * wobble(x * 6.8 - t * 1.8 + b.seed + 50) + 0.0022 * wobble(x * 17 - t * 4 + b.seed)));
+            const g = hold * (0.088 * wobble(x * 2.5 - t * 0.8 + b.seed + 200) + rough * (0.017 * wobble(x * 6.4 - t * 2.0 + b.seed + 260) + 0.0022 * wobble(x * 16 - t * 4.4 + b.seed + 290)));
+            for (let k = 0; k < 3; k++) trunk[i * 3 + k] = P[k] * a + C[k] * c + E[k] * e + T[k] * f + U[k] * g;
+            if (p > 0.5 && trunk[i * 3 + 2] < 0) trunk[i * 3 + 2] *= 1 - p; // o raio do toque fica sempre do lado da frente
+            if (round) { // nunca atravessa o vidro
+              const m = Math.hypot(trunk[i * 3], trunk[i * 3 + 1], trunk[i * 3 + 2]) / ax;
+              if (m > 1) for (let k = 0; k < 3; k++) trunk[i * 3 + k] /= m;
+            }
+            style(trunk[i * 3], trunk[i * 3 + 1], trunk[i * 3 + 2], u, 1, lifted, width, b, i < PLASMA_STEPS ? 1 : 0);
+          }
+          if (lands) { const e = PLASMA_STEPS * 3; kiss(trunk[e], trunk[e + 1], trunk[e + 2], lifted * landed, width, b.seed, p > 0.4 ? 9 : 4, p); }
+          const grown = [false, false], open1 = flare;
+          b.forks.forEach((q, k) => {
+            const want = s.fork * (0.62 + 0.28 * wobble(t * 0.22 + b.seed + k * 31)) * (1 + 0.35 * v.spark * Math.min(1.5, s.react));
+            const show = ramp(q.rank, q.rank + 0.16, want);
+            if (show < 0.02 || (q.from >= 0 && !grown[q.from])) return;
+            const src = q.from >= 0 ? forkPaths[q.from] : trunk, mother = q.from >= 0 ? b.forks[q.from] : null, steps = q.from >= 0 ? PLASMA_FORK_STEPS : PLASMA_STEPS;
+            const u0 = mother ? mother.at : 0, u1 = mother ? mother.at + (1 - mother.at) * mother.long : 1;
+            const at = mother ? u0 + (u1 - u0) * (0.25 + 0.4 * q.rank) : q.at, end = Math.min(u1, at + (1 - at) * q.long), path = k < 2 ? forkPaths[k] : null;
+            const ang = q.turn + 0.8 * wobble(t * 0.20 + q.seed), wide = q.wide * L * (1 - at * 0.35) * (1 - 0.72 * p) * (0.75 + 0.35 * wobble(t * 0.3 + q.seed + 9));
+            const cs = Math.cos(ang) * wide, sn = Math.sin(ang) * wide;
+            flare = end > 0.97 ? open1 * 0.8 : 0;
+            let last = null;
+            for (let i = 0; i <= PLASMA_FORK_STEPS; i++) {
+              const x = i / PLASMA_FORK_STEPS, u = at + (end - at) * x, g = (u - u0) / (u1 - u0) * steps, j = Math.min(steps - 1, Math.floor(g)), m = g - j;
+              const apart = Math.pow(x, 1.18) * (end - at) / (1 - at), jag = Math.min(1, x * 3) * L * wavy * rough;
+              const f = cs * apart + jag * (0.016 * wobble(u * len * 7.5 - t * 1.6 + q.seed) + 0.002 * wobble(u * len * 16 - t * 4 + q.seed)), h2 = sn * apart + jag * (0.016 * wobble(u * len * 7.5 - t * 1.4 + q.seed + 90) + 0.002 * wobble(u * len * 15 - t * 4 + q.seed + 40));
+              const w = [0, 1, 2].map(c => src[j * 3 + c] + (src[j * 3 + 3 + c] - src[j * 3 + c]) * m), was = Math.hypot(w[0] / ax, w[1] / ay, w[2] / az);
+              for (let c = 0; c < 3; c++) w[c] += T[c] * f + U[c] * h2;
+              const is = Math.hypot(w[0] / ax, w[1] / ay, w[2] / az) || 1, fix = 1 + (Math.min(1, was) / is - 1) * (round ? 1 : 0.6); // termina no vidro, junto com o principal
+              for (let c = 0; c < 3; c++) w[c] *= fix;
+              if (path) path.set(w, i * 3);
+              last = w;
+              style(w[0], w[1], w[2], u, end, lifted * show * (mother ? 0.50 : 0.68) * (end > 0.97 ? 1 : 1 - 0.75 * x), width * (mother ? 0.56 : 0.72), b, i < PLASMA_FORK_STEPS ? 1 : 0);
+            }
+            if (lands && end > 0.97) kiss(last[0], last[1], last[2], lifted * landed * show * 0.55, width * 0.72, q.seed, 2, p * 0.4);
+            if (k < 2) grown[k] = true;
+          });
+        }
+        v.used = n / 8;
+      };
+      const drawPlasma = () => {
+        const v = plasma, s = state.s7, inst = v.inst || (v.inst = gl.getExtension('ANGLE_instanced_arrays')), peak = gl.getExtension('EXT_blend_minmax');
+        const minRes = Math.min(cvs.width, cvs.height), rows = 300, cols = Math.round(rows * cvs.width / cvs.height);
+        const canAdd = waterFormat && (waterFormat !== gl.FLOAT || gl.getExtension('EXT_float_blend'));
+        gl.activeTexture(gl.TEXTURE0);
+        if (!v.sharp || v.sharp.w !== cvs.width || v.sharp.h !== cvs.height || v.halo.w !== cols) {
+          for (const k of ['sharp', 'halo']) if (v[k]) { gl.deleteFramebuffer(v[k].fb); gl.deleteTexture(v[k].tex); }
+          v.sharp = createTarget(gl, cvs.width, cvs.height);
+          v.halo = canAdd ? createWaterTarget(cols, rows, waterFormat) : createTarget(gl, cols, rows);
+        }
+        if (!v.buffer) { v.buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v.buffer); gl.bufferData(gl.ARRAY_BUFFER, v.points.byteLength, gl.DYNAMIC_DRAW); }
+        const { p, u } = programs.bolts, names = ['a_pos', 'a_look', 'b_pos', 'b_look'], locs = names.map(k => gl.getAttribLocation(p, k)), count = v.used - 1;
+        gl.useProgram(p);
+        const c = state.circleEnable ? state.circleCenter : { x: 0.5, y: 0.5 };
+        gl.uniform2f(u('u_scale'), 2 * minRes / cvs.width, 2 * minRes / cvs.height); gl.uniform2f(u('u_shift'), c.x * 2 - 1, c.y * 2 - 1);
+        gl.uniform3fv(u('u_col1'), s.col1); gl.uniform3fv(u('u_col2'), s.col2);
+        gl.clearColor(0, 0, 0, 1);
+        if (inst && count > 0) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, v.buffer); gl.bufferSubData(gl.ARRAY_BUFFER, 0, v.points.subarray(0, v.used * 8));
+          locs.forEach((l, i) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 32, i * 16); inst.vertexAttribDivisorANGLE(l, 1); });
+        }
+        for (const halo of [0, 1]) {
+          const rt = halo ? v.halo : v.sharp, adds = halo && canAdd;
+          gl.bindFramebuffer(gl.FRAMEBUFFER, rt.fb); gl.viewport(0, 0, rt.w, rt.h); gl.clear(gl.COLOR_BUFFER_BIT);
+          if (!inst || count < 1) continue;
+          gl.uniform1f(u('u_halo'), halo); gl.uniform1f(u('u_adds'), adds ? 1 : 0);
+          gl.uniform1f(u('u_wide'), halo ? 26 / Math.max(0.6, Math.sqrt(s.thick)) : 7.5); gl.uniform1f(u('u_least'), halo ? 0.0009 : 0.85 / minRes);
+          gl.uniform1f(u('u_orb'), halo ? 0 : v.orb);
+          gl.uniform1f(u('u_cap'), halo ? v.wide * 1.45 : 1); // a luz em volta nao cresce com o clarao do contato
+          gl.enable(gl.BLEND);
+          if (adds) gl.blendFunc(gl.ONE, gl.ONE);
+          else if (peak) { gl.blendEquation(peak.MAX_EXT); gl.blendFunc(gl.ONE, gl.ONE); }
+          else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
+          inst.drawArraysInstancedANGLE(gl.TRIANGLES, 0, 6, count);
+          gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND);
+        }
+        if (inst && count > 0) locs.forEach(l => { inst.vertexAttribDivisorANGLE(l, 0); gl.disableVertexAttribArray(l); });
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
+      };
+
+      // FERROFLUIDO: liquido de verdade, feito de particulas. Pressao e tensao superficial saem da mesma conta
+      // (Clavet 2005, dupla densidade): elas se atraem de longe e se repelem de perto, entao ele estica, faz pescoco, parte e se junta.
+      const FERRO_MAX = 1600, FERRO_H = 0.0275, FERRO_STEP = 1 / 200, FERRO_PAIRS = FERRO_MAX * 40;
+      const makeFerroSim = () => {
+        const M = FERRO_MAX, x = new Float32Array(M), y = new Float32Array(M), px = new Float32Array(M), py = new Float32Array(M), vx = new Float32Array(M), vy = new Float32Array(M);
+        const rho = new Float32Array(M), near = new Float32Array(M), next = new Int32Array(M), cell = new Int32Array(4096), pa = new Int32Array(FERRO_PAIRS), pb = new Int32Array(FERRO_PAIRS), pq = new Float32Array(FERRO_PAIRS);
+        let last = 0;
+        const sim = { x, y, vx, vy, n: 0 };
+        sim.fill = (n) => { // entra ou sai liquido aos poucos, sem sacudir o que ja esta la
+          while (sim.n < n) { const i = sim.n++, r = 0.165 * Math.sqrt(Math.random()), a = Math.random() * Math.PI * 2; x[i] = Math.cos(a) * r; y[i] = Math.sin(a) * r; vx[i] = vy[i] = 0; }
+          sim.n = Math.min(sim.n, n);
+        };
+        // f: { pull, magnets: [[x, y, forca]], modes: [{ m, a, amp }], gravity, drag, visc, tension, spin, box: [w, h] ou round: r }
+        sim.step = (dt, f) => {
+          const n = sim.n, H = FERRO_H, calm = Math.exp(-f.drag * dt), A = 0.16, magnets = f.magnets;
+          // Viscosidade: cada par divide a velocidade entre si (com os vizinhos do passo anterior), estavel com qualquer valor
+          const mix = Math.min(0.45, f.visc * dt * 22);
+          for (let k = 0; k < last; k++) {
+            const i = pa[k], j = pb[k]; if (i >= n || j >= n) continue;
+            const w = pq[k] * mix, ux = (vx[j] - vx[i]) * w, uy = (vy[j] - vy[i]) * w;
+            vx[i] += ux; vy[i] += uy; vx[j] -= ux; vy[j] -= uy;
+          }
+          for (let i = 0; i < n; i++) {
+            const X = x[i], Y = y[i]; let ax = 0, ay = -f.gravity;
+            let mine = -1; // com varios dedos, cada parte do liquido vai para o mais proximo e a massa se divide
+            if (f.split > 1) for (let k = 0, best = 1e9; k < f.split; k++) { const dx = magnets[k][0] - X, dy = magnets[k][1] - Y, d = dx * dx + dy * dy; if (d < best) { best = d; mine = k; } }
+            for (let k = 0; k < magnets.length; k++) {
+              const g = magnets[k], dx = g[0] - X, dy = g[1] - Y, r2 = dx * dx + dy * dy, w = (mine >= 0 && k < f.split && k !== mine ? 0.06 : 1) * g[2] * 2 / A / (1 + r2 / (A * A));
+              ax += dx * w; ay += dy * w;
+              if (f.spin && k === 0) { ax += dy * f.spin * w * 0.5; ay -= dx * f.spin * w * 0.5; }
+            }
+            for (let k = 0; k < f.modes.length; k++) { // solta: o liquido escorre para fora em 2, 3 ou 4 bracos e afina entre eles
+              const q = f.modes[k], r = Math.hypot(X, Y) + 1e-5, t = Math.atan2(Y, X), s = q.amp * Math.min(1.5, Math.pow(r / 0.15, q.m - 1)), a = q.m * (t - q.a);
+              const fr = Math.cos(a) * s, ft = -Math.sin(a) * s;
+              ax += (fr * X - ft * Y) / r; ay += (fr * Y + ft * X) / r;
+            }
+            vx[i] = (vx[i] + ax * dt) * calm; vy[i] = (vy[i] + ay * dt) * calm;
+            const sp = Math.hypot(vx[i], vy[i]); if (sp > 4) { vx[i] *= 4 / sp; vy[i] *= 4 / sp; }
+            px[i] = X; py[i] = Y; x[i] = X + vx[i] * dt; y[i] = Y + vy[i] * dt;
+            rho[i] = near[i] = 0;
+          }
+          // Vizinhos por grade
+          cell.fill(-1); let pairs = 0; const inv = 1 / H, key = (a, b) => ((a * 73856093) ^ (b * 19349663)) & 4095;
+          for (let i = 0; i < n; i++) {
+            const cx = Math.floor(x[i] * inv), cy = Math.floor(y[i] * inv);
+            for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
+              for (let j = cell[key(cx + a, cy + b)]; j >= 0; j = next[j]) {
+                const dx = x[j] - x[i], dy = y[j] - y[i], d2 = dx * dx + dy * dy;
+                if (d2 >= H * H || pairs >= FERRO_PAIRS || Math.floor(x[j] * inv) !== cx + a || Math.floor(y[j] * inv) !== cy + b) continue;
+                const q = 1 - Math.sqrt(d2) * inv; pa[pairs] = i; pb[pairs] = j; pq[pairs++] = q;
+                rho[i] += q * q; rho[j] += q * q; near[i] += q * q * q; near[j] += q * q * q;
+              }
+            }
+            const k = key(cx, cy); next[i] = cell[k]; cell[k] = i;
+          }
+          const s = dt * dt * 240 * 240 * H, K = 0.0085 * f.tension, KN = 0.0165;
+          for (let k = 0; k < pairs; k++) {
+            const i = pa[k], j = pb[k], q = pq[k]; let dx = x[j] - x[i], dy = y[j] - y[i]; const d = Math.hypot(dx, dy) || 1e-6;
+            const press = K * (rho[i] + rho[j] - 9.8), pn = KN * (near[i] + near[j]);
+            const D = Math.max(-0.02, Math.min(0.06, 0.5 * (press * q + pn * q * q))) * s / d; dx *= D; dy *= D;
+            x[i] -= dx; y[i] -= dy; x[j] += dx; y[j] += dy;
+          }
+          const back = 1 / dt;
+          for (let i = 0; i < n; i++) {
+            if (f.round) { const r = Math.hypot(x[i], y[i]), R = f.round; if (r > R) { x[i] *= R / r; y[i] *= R / r; } }
+            else { x[i] = Math.max(-f.box[0], Math.min(f.box[0], x[i])); y[i] = Math.max(-f.box[1], Math.min(f.box[1], y[i])); }
+            vx[i] = (x[i] - px[i]) * back; vy[i] = (y[i] - py[i]) * back;
+          }
+          last = pairs;
+        };
+        return sim;
+      };
+      const ferro = { sim: null, touches: new Map(), field: null, buffer: null, points: new Float32Array(FERRO_MAX * 2), owed: 0, kick: null, wait: 1, rest: 0, current: 0, spark: 0, body: 0, turn: 0.6, wobble: 0, look: null };
+      const freeFerro = () => { if (ferro.field) { gl.deleteFramebuffer(ferro.field.fb); gl.deleteTexture(ferro.field.tex); ferro.field = null; } ferro.touches.clear(); };
+      const forgetPlasma = onContextReady;
+      onContextReady = () => { forgetPlasma?.(); ferro.field = ferro.buffer = null; };
+      // Tamanho do recipiente em unidades do liquido: o circulo do projetor ou a tela
+      const ferroSpace = () => {
+        const minRes = Math.min(cvs.width, cvs.height), zoom = state.s8.zoom, lens = state.fisheye > 0.001 ? 1.5 : 1;
+        const view = [cvs.width / minRes, cvs.height / minRes], R = Math.max(0.05, Math.min(0.495, state.circleRadius));
+        return { zoom, round: state.circleEnable ? R * 0.97 * lens / zoom : 0, box: view.map(v => v * 0.49 * lens / zoom), span: view.map(v => v * (lens > 1 ? 1.75 : 1.04)) };
+      };
+      const moveFerro = (ph, dt) => {
+        const s = state.s8, v = ferro, sp = ferroSpace(), hits = audio.readHits(dt), [low, mid, high] = hits.bands.map(b => b.hit), life = audio.life || 0;
+        const ease = (now, goal, up, down) => now + (goal - now) * (1 - Math.exp(-dt / (goal > now ? up : down))), react = Math.max(0, s.react);
+        if (!v.sim) { v.sim = makeFerroSim(); v.sim.fill(Math.round(800 * s.amount)); }
+        const goal = Math.round(800 * s.amount), have = v.sim.n;
+        v.sim.fill(goal > have ? Math.min(goal, have + 12) : Math.max(goal, have - 12));
+        ph.t += dt * s.speed;
+        v.body = ease(v.body, softSat(audio.energy.bass, 1.3) * life, 0.05, 0.20);
+        v.spark = ease(v.spark, Math.min(1, high + softSat(audio.energy.treble, 1) * 0.7) * life, 0.03, 0.16);
+        // Batida: o ima puxa tudo por um decimo de segundo e solta; o liquido entao se abre num numero sorteado de bracos
+        v.rest = Math.max(0, v.rest - dt); v.wait -= dt;
+        const strike = (p) => {
+          v.arms = Math.random() < 0.46 ? 2 : Math.random() < 0.62 ? 3 : Math.random() < 0.6 ? 4 : 1;
+          v.lean = (v.lean || 0) + 2.4 + (Math.random() - 0.5) * 1.2;
+          v.kick = { t: 0, p, m: v.arms, a: v.lean, m2: v.arms + 1 + Math.floor(Math.random() * 2), a2: Math.random() * 6.28, m3: 6 + Math.floor(Math.random() * 4), a3: Math.random() * 6.28 };
+          v.rest = 0.20; v.wait = 1.6 + Math.random() * 1.8;
+        };
+        if (low && v.rest === 0 && react > 0) strike(Math.min(1.7, (0.45 + 0.65 * low) * react));
+        else if (mid && v.rest === 0 && react > 0 && (!v.kick || v.kick.t > 0.3)) strike(Math.min(1.2, 0.55 * mid * react));
+        else if (life < 0.3 && s.idle > 0 && v.wait <= 0) strike(0.25 + 0.65 * s.idle);
+        v.turn = (v.turn + dt * s.spin * (0.9 + 2.2 * v.body * react)) % FULL_TURN;
+
+        const held = [];
+        if (s.touch > 0) for (const t of v.touches.values()) {
+          let { x, y } = t;
+          if (state.fisheye > 0.001) { // mesma curva da lente no shader
+            const k = state.fisheye * 1.65, m = state.circleEnable ? Math.max(state.circleRadius, 0.15) : 0.72, c = (1 + k * (x * x + y * y) / (m * m)) / (1 + k * 0.42);
+            x *= c; y *= c;
+          }
+          held.push([x / sp.zoom, y / sp.zoom, 15 * s.touch]);
+        }
+        const f = { magnets: [], modes: [], gravity: 1.15 * s.gravity, drag: 4.2, visc: s.visc, tension: s.tension, spin: s.spin * (0.8 + 1.4 * v.body), round: sp.round, box: sp.box };
+        v.owed = Math.min(0.06, v.owed + dt * s.speed);
+        let peak = 0;
+        while (v.owed >= FERRO_STEP) {
+          v.owed -= FERRO_STEP;
+          const k = v.kick; let pull = 1.9 + 5.5 * v.body * react * s.magnet, tight = 0;
+          f.modes.length = 0;
+          if (k) {
+            k.t += FERRO_STEP;
+            if (k.t < 0.10) { tight = Math.sin(k.t / 0.10 * Math.PI) * k.p; pull += 16 * tight * s.magnet; }
+            else if (k.t < 0.23) {
+              const w = Math.sin((k.t - 0.10) / 0.13 * Math.PI) * k.p, open = s.stretch * (k.m === 3 ? 21 : k.m === 1 ? 11 : k.m === 4 ? 23 : 15);
+              pull *= 0.25;
+              f.modes.push({ m: k.m, a: k.a, amp: open * w }, { m: k.m2, a: k.a2, amp: 8 * w * s.splash }, { m: k.m3, a: k.a3, amp: 9 * w * s.splash });
+            } else if (k.t > 0.30) pull += 5 * Math.min(1, (k.t - 0.30) / 0.15) * Math.min(1, k.p) * Math.exp(-(k.t - 0.30) / 1.2);
+          }
+          if (v.spark > 0.02) { v.wobble += FERRO_STEP * 9; f.modes.push({ m: 7, a: v.wobble, amp: 7 * v.spark * s.ripple * react }); }
+          peak = Math.max(peak, tight * s.magnet);
+          f.split = held.length;
+          f.magnets = held.length ? [...held, [0, 0.03, pull * 0.12]] : [[0, 0.03, pull]];
+          v.sim.step(FERRO_STEP, f);
+        }
+        v.near = held[0] || [0, 0.03];
+        v.at = v.at ? v.at.map((c, i) => c + (v.near[i] - c) * (1 - Math.exp(-dt / 0.10))) : v.near.slice(0, 2);
+        v.current = ease(v.current, Math.min(1.5, (held.length ? 0.8 : 0) + 0.18 + 0.75 * v.body * react + peak * 0.9), 0.035, 0.24);
+        v.space = sp;
+      };
+      const drawFerro = () => {
+        const v = ferro, sp = v.space || ferroSpace(), rows = 620, cols = Math.min(1500, Math.round(rows * sp.span[0] / sp.span[1])), add = waterFormat && (waterFormat !== gl.FLOAT || gl.getExtension('EXT_float_blend'));
+        gl.activeTexture(gl.TEXTURE0);
+        if (!v.field || v.field.w !== cols) { const keep = new Map(v.touches); freeFerro(); keep.forEach((t, k) => v.touches.set(k, t)); v.field = add ? createWaterTarget(cols, rows, waterFormat) : createTarget(gl, cols, rows); }
+        const { p, u } = programs.ink, n = v.sim ? v.sim.n : 0, at = gl.getAttribLocation(p, 'position');
+        for (let i = 0; i < n; i++) { v.points[i * 2] = (v.sim.x[i] + v.sim.vx[i] * v.owed) * sp.zoom; v.points[i * 2 + 1] = (v.sim.y[i] + v.sim.vy[i] * v.owed) * sp.zoom; }
+        if (!v.buffer) { v.buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v.buffer); gl.bufferData(gl.ARRAY_BUFFER, v.points.byteLength, gl.DYNAMIC_DRAW); }
+        gl.bindBuffer(gl.ARRAY_BUFFER, v.buffer); gl.bufferSubData(gl.ARRAY_BUFFER, 0, v.points.subarray(0, n * 2));
+        gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, v.field.fb); gl.viewport(0, 0, cols, rows); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(p); gl.uniform2f(u('u_scale'), 2 / sp.span[0], 2 / sp.span[1]); gl.uniform1f(u('u_size'), 2 * 0.036 * sp.zoom * rows / sp.span[1]);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArrays(gl.POINTS, 0, n); gl.disable(gl.BLEND);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      };
+
       const setStyleUniforms = {
         1: (u) => {
           const s = state.s1;
@@ -6728,6 +7932,26 @@
           gl.uniform1f(u('u_vxBeat'), v.beat * boost); gl.uniform1f(u('u_vxSpark'), v.spark * boost);
           gl.uniform3fv(u('u_vxWavePos'), [0, 1, 2].map(i => v.waves[i]?.pos ?? -99));
           gl.uniform3fv(u('u_vxWavePow'), [0, 1, 2].map(i => (v.waves[i]?.power ?? 0) * boost));
+        },
+        7: (u) => {
+          const s = state.s7, v = plasma, az = s.lightAngle * Math.PI / 180, el = s.lightHeight * Math.PI / 180;
+          bindTex(3, v.sharp ? v.sharp.tex : null, u('u_pzSharp')); bindTex(4, v.halo ? v.halo.tex : null, u('u_pzGlow'));
+          gl.uniform3fv(u('u_pzCol1'), s.col1); gl.uniform3fv(u('u_pzCol2'), s.col2); gl.uniform3fv(u('u_pzCol3'), s.col3);
+          gl.uniform3f(u('u_pzLight'), Math.cos(az) * Math.cos(el), Math.sin(az) * Math.cos(el), Math.sin(el));
+          gl.uniform3fv(u('u_pzLightCol'), sunColor(s.lightTemp));
+          gl.uniform1f(u('u_pzOrb'), v.orb); gl.uniform1f(u('u_pzSize'), v.size || 0.5);
+          gl.uniform1f(u('u_pzBall'), plasmaRound() ? 1 : 0); gl.uniform1f(u('u_pzGlass'), s.glass ? 1 : 0);
+          gl.uniform4f(u('u_pzLook'), s.glow, s.haze, s.orbLight, v.energy); gl.uniform4f(u('u_pzWall'), s.shine, s.rim, s.wall, s.inner);
+          gl.uniform3f(u('u_pzLamp'), s.lightSize, s.lightSoft, s.stem && plasmaRound() ? 1 : 0);
+          gl.uniform1f(u('u_pzLive'), v.live);
+        },
+        8: (u) => {
+          const s = state.s8, v = ferro, sp = v.space || ferroSpace(), at = v.at || [0, 0.03];
+          bindTex(3, v.field ? v.field.tex : null, u('u_ffTex')); gl.uniform2f(u('u_ffSpan'), sp.span[0], sp.span[1]);
+          gl.uniform3fv(u('u_ffBg'), s.col1); gl.uniform3fv(u('u_ffInk'), s.col2); gl.uniform3fv(u('u_ffTone'), s.col3);
+          gl.uniform4f(u('u_ffLook'), s.gloss, s.light, s.field, 2 * Math.round(s.lines / 2));
+          gl.uniform4f(u('u_ffSpike'), s.spikes * (0.35 + 0.65 * Math.min(1.4, v.current)) * sp.zoom, Math.round(s.spikeCount), v.spark * s.ripple * Math.min(1.5, s.react), sp.zoom);
+          gl.uniform4f(u('u_ffMag'), at[0] * sp.zoom, at[1] * sp.zoom, v.turn, v.current);
         }
       };
       // Uniforms que o programa nao usa voltam como null e o WebGL os ignora.
@@ -6930,6 +8154,8 @@
         const useWater = style === 3 && waterFormat && !state.isGrid;
         if (useWater) { stepWater(dt); drawSwell(phaseFade); }
         if (style === 6 && !state.isGrid) { stepVortexMap(dt); stepTrails(dt); }
+        if (style === 7 && !state.isGrid) drawPlasma();
+        if (style === 8 && !state.isGrid) drawFerro();
         const useOscTrail = (style === 2 && !state.isGrid && state.s2.decay > 0.01);
         const usePersistTrail = (!state.isGrid && state.persistence > 0.01);
         const useTrail = useOscTrail || usePersistTrail;
@@ -6940,7 +8166,7 @@
         gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, audioTex);
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 128, 1, gl.RGBA, gl.UNSIGNED_BYTE, audioTexBytes);
 
-        gl.bindFramebuffer(gl.FRAMEBUFFER, scene ? scene.fb : null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, scene ? scene.fb : screenFb);
         gl.viewport(0, 0, cvs.width, cvs.height);
         const prog = programs[`style${style}`];
         gl.useProgram(prog.p);
@@ -6951,7 +8177,7 @@
           drawWithPhase(prog.u, ph, phaseFade);
           if (useWater) { // a segunda imagem da fusao tem a propria ondulacao
             drawSwell();
-            gl.bindFramebuffer(gl.FRAMEBUFFER, scene ? scene.fb : null);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, scene ? scene.fb : screenFb);
             gl.viewport(0, 0, cvs.width, cvs.height);
             gl.useProgram(prog.p);
           }
@@ -6966,7 +8192,7 @@
         }
 
         if (useLens) {
-          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, screenFb);
           gl.useProgram(programs.lens.p);
           setCommonUniforms(programs.lens.u);
           gl.uniform1f(programs.lens.u('u_kdZoom'), state.zoom);
@@ -6984,7 +8210,7 @@
           gl.uniform1f(programs.compose.u('u_mixTrail'), Math.pow(decayBase, dt * 144));
           gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, screenFb);
           gl.useProgram(programs.fade.p);
           bindTex(0, targets.trailB.tex, programs.fade.u('u_prev'));
           gl.uniform1f(programs.fade.u('u_decay'), 1.0);
@@ -6993,6 +8219,227 @@
           [targets.trailA, targets.trailB] = [targets.trailB, targets.trailA];
         }
         warmupNextProgram();
+      };
+
+      // TRANSICAO EM PARTICULAS. A ultima imagem do modo antigo se desfaz em graos que carregam a cor dela; eles voam em
+      // correntes, trocam de cor e pousam onde o modo novo (ja rodando por tras) tem luz.
+      const MORPH_GRID = 128, MORPH_MEET = 0.10; // em que ponto o destino dos graos e decidido
+      let hilbert = null;
+      const hilbertWalk = () => { // percorre a grade sem saltos: graos vizinhos seguem para lugares vizinhos
+        if (hilbert) return hilbert;
+        hilbert = new Uint16Array(MORPH_GRID * MORPH_GRID);
+        for (let i = 0; i < hilbert.length; i++) {
+          let x = 0, y = 0, t = i;
+          for (let n = 1; n < MORPH_GRID; n *= 2) {
+            const rx = 1 & (t >> 1), ry = 1 & (t ^ rx);
+            if (!ry) { if (rx) { x = n - 1 - x; y = n - 1 - y; } [x, y] = [y, x]; }
+            x += n * rx; y += n * ry; t >>= 2;
+          }
+          hilbert[i] = y * MORPH_GRID + x;
+        }
+        return hilbert;
+      };
+      // Fila de lugares conforme a luz da imagem: 16 mil posicoes numa textura; cada particula le a sua direto na placa
+      const scatterGrains = (tex) => {
+        const n = MORPH_GRID, rt = createTarget(gl, n, n), px = new Uint8Array(n * n * 4), { p, u } = programs.shrink;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, rt.fb); gl.viewport(0, 0, n, n); gl.useProgram(p);
+        bindTex(0, tex, u('u_texA')); gl.drawArrays(gl.TRIANGLES, 0, 6);
+        gl.readPixels(0, 0, n, n, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(rt.fb);
+        const walk = hilbertWalk(), weight = (i) => { const v = px[walk[i] * 4] / 255; return Math.pow(v, 1.5) + 0.006; }, out = new Uint8Array(n * n * 4);
+        let total = 0;
+        for (let i = 0; i < walk.length; i++) total += weight(i);
+        for (let i = 0, k = 0, sum = weight(0); k < walk.length; k++) {
+          const goal = (k + Math.random()) * total / walk.length;
+          while (sum < goal && i < walk.length - 1) sum += weight(++i);
+          out[k * 4] = walk[i] % n; out[k * 4 + 1] = Math.floor(walk[i] / n);
+        }
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, rt.tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, out);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        return rt.tex;
+      };
+      // A poeira e sempre a mesma: criada uma vez e reaproveitada em toda troca
+      const dust = { buffer: null, count: 0 };
+      const forgetFerro = onContextReady;
+      onContextReady = () => { forgetFerro?.(); dust.buffer = null; };
+      const getDust = () => {
+        const count = document.body.classList.contains('layout-mobile') || matchMedia('(pointer: coarse)').matches ? 110000 : 420000;
+        if (dust.buffer && dust.count === count) return dust;
+        if (dust.buffer) gl.deleteBuffer(dust.buffer);
+        const data = new Float32Array(count * 3);
+        for (let i = 0; i < count; i++) { data[i * 3] = (i + 0.5) / count; data[i * 3 + 1] = Math.random(); data[i * 3 + 2] = Math.random(); }
+        dust.buffer = gl.createBuffer(); dust.count = count;
+        gl.bindBuffer(gl.ARRAY_BUFFER, dust.buffer); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
+        return dust;
+      };
+      const dropTarget = (rt) => { if (rt) { gl.deleteFramebuffer(rt.fb); gl.deleteTexture(rt.tex); } };
+      const endMorph = () => {
+        if (!morph) return;
+        const m = morph; morph = null;
+        dropTarget(m.old); dropTarget(m.live); gl.deleteTexture(m.fromMap); if (m.toMap) gl.deleteTexture(m.toMap);
+        applyTransform();
+      };
+      const morphReady = () => ['morph', 'grain', 'shrink'].map(requestProgram).every(e => programReady(gl, e, parallelExt));
+      const beginMorph = (style) => {
+        if (style === state.style || state.isGrid || contextLost) return false;
+        const ready = [morphReady(), styleProgramsReady(style)];
+        if (!ready.every(Boolean)) return false;
+        gl.activeTexture(gl.TEXTURE0);
+        const old = createTarget(gl, cvs.width, cvs.height), before = morph;
+        if (before) drawMorph(old.fb); // troca no meio de outra: parte do que esta na tela
+        else { screenFb = old.fb; try { renderFrame(0.001); } finally { screenFb = null; } }
+        const from = { corners: shownCorners().map(c => ({ ...c })), sat: state.sat, ring: state.circleEnable && [state.circleCenter.x, state.circleCenter.y, state.circleRadius] };
+        endMorph();
+        commitWheel();
+        saveCurrentModeProfile(state.style);
+        const fromMap = scatterGrains(old.tex);
+        getDust();
+        showStyle(style);
+        morph = { old, live: null, fromMap, toMap: null, from, go: 0, clock: Math.random() * 20, held: 0, met: false, beat: 0, seed: [Math.random(), Math.random(), Math.random() * 50], spin: Math.random() < 0.5 ? -1 : 1 };
+        applyTransform();
+        return true;
+      };
+      const drawMorph = (fb) => {
+        const m = morph, a = state.auto, minRes = Math.min(cvs.width, cvs.height);
+        const common = (u) => {
+          bindTex(0, m.old.tex, u('u_texA')); bindTex(1, m.live ? m.live.tex : m.old.tex, u('u_texB'));
+          gl.uniform1f(u('u_go'), m.go); gl.uniform1f(u('u_aspect'), cvs.width / cvs.height); gl.uniform1f(u('u_clock'), m.clock);
+          gl.uniform3fv(u('u_seed'), m.seed);
+        };
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, cvs.width, cvs.height);
+        gl.useProgram(programs.morph.p); common(programs.morph.u);
+        gl.uniform2f(programs.morph.u('u_res'), cvs.width, cvs.height); gl.uniform1f(programs.morph.u('u_cell'), Math.max(1, Math.round(minRes / 1080 * a.grain)));
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+        const { p, u } = programs.grain;
+        gl.useProgram(p); common(u);
+        const was = m.from.ring, c = state.circleCenter; // dos dois lados ha circulo: nada escapa para fora dele
+        gl.uniform4f(u('u_ring'), c.x * cvs.width, c.y * cvs.height, was ? Math.max(was[2], state.circleRadius) * minRes : 0, was && state.circleEnable ? 1 : 0);
+        gl.uniform1f(u('u_wild'), a.wild); gl.uniform1f(u('u_spin'), m.spin * Math.min(1.6, a.wild)); gl.uniform1f(u('u_beat'), m.beat);
+        bindTex(3, m.fromMap, u('u_fromMap')); bindTex(4, m.toMap || m.fromMap, u('u_toMap')); gl.uniform1f(u('u_met'), m.toMap ? 1 : 0);
+        gl.uniform1f(u('u_dot'), Math.max(1, minRes / 1080 * a.grain * 1.15));
+        gl.bindBuffer(gl.ARRAY_BUFFER, dust.buffer); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.drawArrays(gl.POINTS, 0, dust.count);
+        gl.disable(gl.BLEND);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      };
+      const renderMorph = (dt) => {
+        const m = morph;
+        if (state.isGrid) { endMorph(); renderFrame(dt); return; }
+        m.clock += dt; m.beat += (Math.min(1, audio.energy.bass) - m.beat) * (1 - Math.exp(-dt / 0.12));
+        const next = m.go + dt / state.auto.time;
+        // O destino so e sorteado quando o modo novo ja tem imagem (o Vortex monta o mapa aos poucos)
+        const waiting = !m.met && next >= MORPH_MEET && state.style === 6 && !vortex.map && m.held < 1.2;
+        if (waiting) m.held += dt; else m.go = next;
+        if (m.go >= 1) { endMorph(); renderFrame(dt); return; }
+        if (!m.live || m.live.w !== cvs.width || m.live.h !== cvs.height) {
+          dropTarget(m.live); gl.activeTexture(gl.TEXTURE0); m.live = createTarget(gl, cvs.width, cvs.height);
+        }
+        screenFb = m.live.fb;
+        try { renderFrame(dt); } finally { screenFb = null; }
+        if (!m.met && m.go >= MORPH_MEET) {
+          m.met = true;
+          m.toMap = scatterGrains(m.live.tex);
+        }
+        applyTransform();
+        drawMorph(null);
+      };
+      const paintFrame = (dt) => { if (morph) renderMorph(dt); else renderFrame(dt); };
+
+      // TROCA AUTOMATICA: sempre comeca desligada
+      const autoRun = { time: 0, beats: 0, rest: 0, due: false, shown: 0, fast: null, slow: null, last: 0 };
+      const resetAutoRun = () => Object.assign(autoRun, { time: 0, beats: 0, due: false, slow: autoRun.fast ? autoRun.fast.slice() : null });
+      const nextStyle = () => {
+        const list = MODE_ORDER.filter(k => state.auto.modes[k] || k === state.style), others = list.filter(k => k !== state.style);
+        if (!others.length) return null;
+        if (!state.auto.shuffle) return list[(list.indexOf(state.style) + 1) % list.length];
+        const fresh = others.length > 1 ? others.filter(k => k !== autoRun.last) : others;
+        return fresh[Math.floor(Math.random() * fresh.length)];
+      };
+      const goNextMode = () => {
+        const next = nextStyle(), now = state.style;
+        if (next === null) return true;
+        if (!beginMorph(next)) return false;
+        autoRun.last = now; resetAutoRun();
+        return true;
+      };
+      // Botao e tecla N: se o proximo modo ainda esta carregando, tenta de novo por alguns segundos
+      const askNextMode = (tries = 25) => {
+        clearTimeout(askNextMode.timer);
+        if (!morph && !state.isGrid && !goNextMode() && tries > 0) askNextMode.timer = setTimeout(() => askNextMode(tries - 1), 200);
+      };
+      const stepAuto = (dt) => {
+        const a = state.auto, r = autoRun;
+        if (!a.on) return;
+        // Estes modos ja leram as batidas neste quadro; ler de novo estragaria a deteccao
+        const hits = state.style >= 6 || (state.style === 3 && waterFormat) ? audio.hits || audio.readHits(dt) : audio.readHits(dt);
+        const [low, mid] = hits.bands.map(b => b.hit), loud = hits.bands.map(b => Math.max(-90, b.avg)), live = audio.life > 0.5;
+        r.rest = Math.max(0, r.rest - dt);
+        const beat = low > 0 && r.rest === 0;
+        if (beat) { r.rest = 0.25; r.beats++; }
+        // Virada: o som dos ultimos 2 s ficou bem diferente do som dos ultimos 15 s
+        if (live) {
+          if (!r.fast) { r.fast = loud.slice(); r.slow = loud.slice(); }
+          if (!r.slow) r.slow = r.fast.slice();
+          loud.forEach((v, i) => { r.fast[i] += (v - r.fast[i]) * (1 - Math.exp(-dt / 2)); r.slow[i] += (v - r.slow[i]) * (1 - Math.exp(-dt / 15)); });
+        }
+        if (morph || state.isGrid || pop.classList.contains('open') || activePinIdx !== -1 || activeEdge || draggingStage) return;
+        r.time += dt;
+        const shift = r.fast && r.slow ? r.fast.reduce((s, v, i) => s + Math.abs(v - r.slow[i]), 0) / 3 : 0;
+        if (a.by === 'time') r.due = r.due || r.time >= a.every;
+        else if (a.by === 'timebeat') r.due = r.due || (r.time >= a.every && (beat || (!live && r.time >= a.every + 4)));
+        else if (a.by === 'beats') r.due = r.due || r.beats >= a.beats;
+        else r.due = r.due || (live && r.time >= a.every && shift > 4.5 && (low > 0 || mid > 0));
+        if (r.due) goNextMode();
+        const now = performance.now();
+        if (now - r.shown > 400) {
+          r.shown = now;
+          const left = Math.max(0, Math.ceil(a.every - r.time));
+          setTxtAll('auto-status', nextStyle() === null ? 'Marque pelo menos dois modos'
+            : a.by === 'beats' ? `Batidas: ${Math.min(r.beats, a.beats)} de ${a.beats}`
+            : left > 0 ? `${a.by === 'time' ? 'Próxima troca em' : 'Livre para trocar em'} ${left} s`
+            : a.by === 'drop' ? 'Esperando a virada da música' : 'Trocando...');
+        }
+      };
+      const syncAutoUI = () => {
+        const a = state.auto;
+        for (const el of getByIdAllRoots('btn-auto-mode')) { el.classList.toggle('active', a.on); el.textContent = a.on ? 'TROCA AUTOMÁTICA: ON' : 'TROCA AUTOMÁTICA: OFF'; }
+        for (const [id, k, fmt] of AUTO_SLIDERS) { setValAll(id, a[k]); setTxtAll(`v-${id}`, fmt(a[k])); }
+        setValAll('auto-by', a.by); setValAll('auto-order', a.shuffle ? 'shuffle' : 'line'); setCheckedAll('auto-manual', a.manual);
+        for (const el of getByIdAllRoots('auto-every-row')) el.style.display = a.by === 'beats' ? 'none' : 'flex';
+        for (const el of getByIdAllRoots('auto-beats-row')) el.style.display = a.by === 'beats' ? 'flex' : 'none';
+        setTxtAll('auto-every-label', a.by === 'drop' ? 'Tempo Mínimo' : 'Trocar a Cada');
+        for (const el of queryAllRoots('.auto-chip')) el.classList.toggle('active', !!a.modes[el.dataset.style]);
+        if (!a.on) setTxtAll('auto-status', 'Desligada. Tecla N: ir para o próximo modo agora');
+      };
+      const setAuto = (on) => { state.auto.on = Boolean(on); resetAutoRun(); syncAutoUI(); };
+
+      // QUALIDADE AUTOMATICA: baixa um degrau quando a placa nao acompanha e tenta voltar depois. A escolha do menu e o teto.
+      const stepQuality = (ms) => {
+        const q = quality, k = state.style;
+        if (!q.on || morph || contextLost || ms > 400) { q.frames = q.time = 0; return; }
+        if (q.style !== k || q.height !== cvs.height) { q.style = k; q.height = cvs.height; q.settle = 3000; q.frames = q.time = 0; }
+        if (q.settle > 0) { q.settle -= ms; return; }
+        q.frames++; q.time += ms;
+        if (q.time < 2500) return;
+        const fps = q.frames * 1000 / q.time, now = performance.now(), mode = q.modes[k] || (q.modes[k] = { cap: 9999, wait: 30000, retry: 0, good: 0, stuck: false, trial: 0 });
+        q.frames = q.time = 0;
+        if (mode.trial) { // acabou de baixar: valeu a pena?
+          const before = mode.trial; mode.trial = 0;
+          if (fps < before * 1.12 && fps < 40) { mode.stuck = true; mode.cap = mode.was; applyResolution(state.resHeight); return; } // o gargalo nao e a resolucao
+        }
+        if (fps < 40 && !mode.stuck) {
+          const lower = QUALITY_STEPS.find(h => h < cvs.height);
+          if (!lower) return;
+          if (mode.raised && now - mode.raised < 20000) mode.wait = Math.min(600000, mode.wait * 3); // subiu cedo demais
+          Object.assign(mode, { was: mode.cap, cap: lower, trial: fps, good: 0, retry: now + mode.wait, raised: 0 });
+          applyResolution(state.resHeight);
+        } else if (fps > 54 && cvs.height < state.resHeight && now > mode.retry) {
+          if (++mode.good < 4) return;
+          Object.assign(mode, { cap: QUALITY_STEPS.slice().reverse().find(h => h > cvs.height) || 9999, good: 0, raised: now });
+          applyResolution(state.resHeight);
+        }
       };
 
       const specCanvas = document.getElementById('spectrum-canvas');
@@ -7034,7 +8481,7 @@
         if (now - pipPace.last < PIP_FRAME_GAP - PIP_TICK_SLACK) return;
         const elapsed = Math.min(pipPace.skipped, 0.05); // o rastro conta tambem o tempo dos quadros pulados
         pipPace.last = now; pipPace.skipped = 0;
-        renderFrame(elapsed);
+        paintFrame(elapsed);
       };
 
       // DIAGNOSTICO. O navegador nao informa o uso total da placa e do processador; os numeros sao o que o
@@ -7117,7 +8564,7 @@
       })();
       let lastTime = performance.now();
       function loop() {
-        const now = performance.now(), dt = Math.min((now - lastTime)/1000, 0.05); lastTime = now;
+        const now = performance.now(), gap = now - lastTime, dt = Math.min(gap / 1000, 0.05); lastTime = now;
         audio.update(dt, state.style);
         state.ripple.frameDt = dt;
         advancePhase(state.style);
@@ -7148,8 +8595,10 @@
         // calculado sem ninguem ver, disputando a maquina com a musica. O audio e o painel continuam ativos.
         const unseenBehindPip = pipWin && document.visibilityState === 'hidden';
         if (!contextLost && !unseenBehindPip) {
-          diag.draw(() => { if (pipWin) renderFrameInPip(now, dt); else renderFrame(dt); });
+          diag.draw(() => { if (pipWin) renderFrameInPip(now, dt); else paintFrame(dt); });
+          stepAuto(dt);
         }
+        stepQuality(gap);
         if (!pipWin) drawSpectrum();
         else if (now - pipPace.specLast >= PIP_SPEC_GAP - PIP_TICK_SLACK) { pipPace.specLast = now; drawSpectrum(); }
         diag.frame(performance.now() - now);
