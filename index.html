@@ -1258,10 +1258,9 @@
           <button type="button" class="preset-chip auto-chip active" data-style="7">Plasma</button>
           <button type="button" class="preset-chip auto-chip active" data-style="8">Ferrofluid</button>
         </div>
-        <div class="band-eq-title">Transição em partículas</div>
-        <div class="ctrl-row"><label>Duração</label><input type="range" id="auto-time" min="0.5" max="2" step="0.1" value="1.3"><span class="ctrl-val" id="v-auto-time">1.3 s</span></div>
-        <div class="ctrl-row"><label title="1.00 = um pixel em Full HD">Tamanho das Partículas</label><input type="range" id="auto-grain" min="0.5" max="4" step="0.25" value="1"><span class="ctrl-val" id="v-auto-grain">1.00</span></div>
-        <div class="ctrl-row"><label title="Quanto os grãos giram e se espalham no caminho">Turbulência</label><input type="range" id="auto-wild" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v-auto-wild">1.00</span></div>
+        <div class="band-eq-title">Transformação de um modo no outro</div>
+        <div class="ctrl-row"><label>Duração</label><input type="range" id="auto-time" min="0.5" max="1.5" step="0.05" value="1"><span class="ctrl-val" id="v-auto-time">1.00 s</span></div>
+        <div class="ctrl-row"><label title="Quanto as formas ondulam e se torcem no caminho. 0 deixa a passagem mais direta">Movimento</label><input type="range" id="auto-wild" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v-auto-wild">1.00</span></div>
         <label class="check-row">
           <input type="checkbox" id="auto-manual">
           <span>Usar também ao trocar de modo na mão</span>
@@ -1614,27 +1613,27 @@
                 <button type="button" class="swatch-btn" id="p7-col3" data-palette-sel="p7-palette" style="background:#ff4242;" title="Cor 3 (Centro)"></button>
               </div>
             </div>
-            <div class="ctrl-row"><label>Intensidade dos Raios</label><input type="range" id="p7-power" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-power">1.00</span></div>
-            <div class="ctrl-row"><label title="Em 0 sobra só o raio que o clique ou o dedo puxa">Quantidade de Raios</label><input type="range" id="p7-count" min="0" max="60" step="1" value="26"><span class="ctrl-val" id="v7-count">26</span></div>
-            <div class="ctrl-row"><label>Espessura</label><input type="range" id="p7-thick" min="0.3" max="3" step="0.05" value="1"><span class="ctrl-val" id="v7-thick">1.00</span></div>
-            <div class="ctrl-row"><label title="Quanto cada raio se divide no caminho até o vidro">Ramificações</label><input type="range" id="p7-fork" min="0" max="2" step="0.05" value="1"><span class="ctrl-val" id="v7-fork">1.00</span></div>
-            <div class="ctrl-row"><label title="0 deixa os raios quase retos">Ondulação</label><input type="range" id="p7-wavy" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-wavy">1.00</span></div>
+            <div class="ctrl-row"><label>Intensidade dos Raios</label><input type="range" id="p7-power" min="0" max="2.5" step="0.05" value="2.5"><span class="ctrl-val" id="v7-power">2.50</span></div>
+            <div class="ctrl-row"><label title="Em 0 sobra só o raio que o clique ou o dedo puxa">Quantidade de Raios</label><input type="range" id="p7-count" min="0" max="60" step="1" value="16"><span class="ctrl-val" id="v7-count">16</span></div>
+            <div class="ctrl-row"><label>Espessura</label><input type="range" id="p7-thick" min="0.3" max="3" step="0.05" value="0.3"><span class="ctrl-val" id="v7-thick">0.30</span></div>
+            <div class="ctrl-row"><label title="Quanto cada raio se divide no caminho até o vidro">Ramificações</label><input type="range" id="p7-fork" min="0" max="2" step="0.05" value="0.3"><span class="ctrl-val" id="v7-fork">0.30</span></div>
+            <div class="ctrl-row"><label title="0 deixa os raios quase retos">Ondulação</label><input type="range" id="p7-wavy" min="0" max="2.5" step="0.05" value="1.3"><span class="ctrl-val" id="v7-wavy">1.30</span></div>
             <div class="ctrl-row"><label title="Até onde os raios chegam, do centro para fora">Alcance</label><input type="range" id="p7-reach" min="0.2" max="1.2" step="0.01" value="1"><span class="ctrl-val" id="v7-reach">100%</span></div>
-            <div class="ctrl-row"><label>Velocidade</label><input type="range" id="p7-speed" min="0" max="3" step="0.05" value="1"><span class="ctrl-val" id="v7-speed">1.00</span></div>
-            <div class="ctrl-row"><label title="Quanto a música acende, multiplica e agita os raios. 0 ignora o som">Reação ao Som</label><input type="range" id="p7-react" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-react">1.00</span></div>
-            <div class="ctrl-row"><label title="Baixo: responde seco a cada batida. Alto: a luz sobe e desce em ondas largas">Fluidez do Som</label><input type="range" id="p7-fluid" min="0" max="1" step="0.01" value="0.5"><span class="ctrl-val" id="v7-fluid">50%</span></div>
+            <div class="ctrl-row"><label>Velocidade</label><input type="range" id="p7-speed" min="0" max="3" step="0.05" value="0.3"><span class="ctrl-val" id="v7-speed">0.30</span></div>
+            <div class="ctrl-row"><label title="Quanto a música acende, multiplica e agita os raios. 0 ignora o som">Reação ao Som</label><input type="range" id="p7-react" min="0" max="2.5" step="0.05" value="2.3"><span class="ctrl-val" id="v7-react">2.30</span></div>
+            <div class="ctrl-row"><label title="Baixo: responde seco a cada batida. Alto: a luz sobe e desce em ondas largas">Fluidez do Som</label><input type="range" id="p7-fluid" min="0" max="1" step="0.01" value="0.96"><span class="ctrl-val" id="v7-fluid">96%</span></div>
             <label class="check-row" title="Desligado: a bola fica sempre acesa, como a de verdade. Ligado: sem som ela apaga">
-              <input type="checkbox" id="p7-only-sound">
+              <input type="checkbox" id="p7-only-sound" checked>
               <span>Funcionar só com som</span>
             </label>
             <div class="ctrl-row"><label title="Clique ou toque e segure: o raio vai até ali e segue. Até 5 dedos. 0 desliga a interação">Força do Toque</label><input type="range" id="p7-touch" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-touch">1.00</span></div>
-            <div class="ctrl-row"><label title="O raio se abre e se espalha onde encosta no vidro. 0% desliga">Contato no Vidro</label><input type="range" id="p7-contact" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-contact">100%</span></div>
-            <div class="ctrl-row"><label title="O quanto os raios vizinhos também se inclinam para o toque">Atração dos Vizinhos</label><input type="range" id="p7-pull" min="0" max="1" step="0.01" value="0.3"><span class="ctrl-val" id="v7-pull">30%</span></div>
-            <div class="ctrl-row"><label title="O brilho colorido onde o raio encosta no vidro">Brilho das Pontas</label><input type="range" id="p7-tips" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-tips">1.00</span></div>
-            <div class="ctrl-row"><label title="0 some com a bolinha do centro">Tamanho do Centro</label><input type="range" id="p7-orb" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-orb">1.00</span></div>
-            <div class="ctrl-row"><label>Brilho do Centro</label><input type="range" id="p7-orbLight" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-orbLight">1.00</span></div>
-            <div class="ctrl-row"><label title="A luz em volta de cada raio">Brilho / Glow</label><input type="range" id="p7-glow" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-glow">1.00</span></div>
-            <div class="ctrl-row"><label title="Gás levemente aceso que preenche o fundo">Névoa do Gás</label><input type="range" id="p7-haze" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-haze">1.00</span></div>
+            <div class="ctrl-row"><label title="O raio se abre e se espalha onde encosta no vidro. 0% desliga">Contato no Vidro</label><input type="range" id="p7-contact" min="0" max="2.5" step="0.05" value="0.7"><span class="ctrl-val" id="v7-contact">70%</span></div>
+            <div class="ctrl-row"><label title="O quanto os raios vizinhos também se inclinam para o toque">Atração dos Vizinhos</label><input type="range" id="p7-pull" min="0" max="1" step="0.01" value="0.16"><span class="ctrl-val" id="v7-pull">16%</span></div>
+            <div class="ctrl-row"><label title="O brilho colorido onde o raio encosta no vidro">Brilho das Pontas</label><input type="range" id="p7-tips" min="0" max="2.5" step="0.05" value="2.05"><span class="ctrl-val" id="v7-tips">2.05</span></div>
+            <div class="ctrl-row"><label title="0 some com a bolinha do centro">Tamanho do Centro</label><input type="range" id="p7-orb" min="0" max="2.5" step="0.05" value="0.55"><span class="ctrl-val" id="v7-orb">0.55</span></div>
+            <div class="ctrl-row"><label>Brilho do Centro</label><input type="range" id="p7-orbLight" min="0" max="2.5" step="0.05" value="1.15"><span class="ctrl-val" id="v7-orbLight">1.15</span></div>
+            <div class="ctrl-row"><label title="A luz em volta de cada raio">Brilho / Glow</label><input type="range" id="p7-glow" min="0" max="2.5" step="0.05" value="0"><span class="ctrl-val" id="v7-glow">0.00</span></div>
+            <div class="ctrl-row"><label title="Gás levemente aceso que preenche o fundo">Névoa do Gás</label><input type="range" id="p7-haze" min="0" max="2.5" step="0.05" value="0.65"><span class="ctrl-val" id="v7-haze">0.65</span></div>
           </div>
         </details>
         <details open>
@@ -1645,15 +1644,15 @@
               <span>Vidro ao redor da esfera</span>
             </label>
             <div id="p7-glass-hint" style="font-size:9.5px; font-family:var(--font-mono); color:var(--accent-cyan);">Aparece com o Círculo (C) ou o Olho de Peixe (O) ligado</div>
-            <div class="ctrl-row"><label>Reflexo da Luz</label><input type="range" id="p7-shine" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-shine">100%</span></div>
-            <div class="ctrl-row"><label title="De que lado a luz bate no vidro">Direção da Luz</label><input type="range" id="p7-lightAngle" min="0" max="360" step="1" value="38"><span class="ctrl-val" id="v7-lightAngle">↗ 38°</span></div>
-            <div class="ctrl-row"><label title="Baixo: reflexo perto da borda. Alto: reflexo perto do centro">Altura da Luz</label><input type="range" id="p7-lightHeight" min="5" max="85" step="1" value="40"><span class="ctrl-val" id="v7-lightHeight">40°</span></div>
-            <div class="ctrl-row"><label>Tamanho do Reflexo</label><input type="range" id="p7-lightSize" min="0.2" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-lightSize">1.00</span></div>
-            <div class="ctrl-row"><label title="0% nítido como janela, 100% difuso">Suavidade do Reflexo</label><input type="range" id="p7-lightSoft" min="0" max="1" step="0.01" value="0.35"><span class="ctrl-val" id="v7-lightSoft">35%</span></div>
-            <div class="ctrl-row"><label title="Esquerda: luz quente. Direita: luz fria">Temperatura da Luz</label><input type="range" id="p7-lightTemp" min="2500" max="11000" step="100" value="6500"><span class="ctrl-val" id="v7-lightTemp">6500K</span></div>
-            <div class="ctrl-row"><label title="O contorno aceso da esfera">Borda do Vidro</label><input type="range" id="p7-rim" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-rim">100%</span></div>
-            <div class="ctrl-row"><label title="Quanto o vidro entorta a imagem perto da borda">Espessura do Vidro</label><input type="range" id="p7-wall" min="0" max="1" step="0.01" value="0.4"><span class="ctrl-val" id="v7-wall">40%</span></div>
-            <div class="ctrl-row"><label title="Os raios refletidos na parede de dentro">Reflexo dos Raios</label><input type="range" id="p7-inner" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v7-inner">100%</span></div>
+            <div class="ctrl-row"><label>Reflexo da Luz</label><input type="range" id="p7-shine" min="0" max="2.5" step="0.05" value="2.5"><span class="ctrl-val" id="v7-shine">250%</span></div>
+            <div class="ctrl-row"><label title="De que lado a luz bate no vidro">Direção da Luz</label><input type="range" id="p7-lightAngle" min="0" max="360" step="1" value="10"><span class="ctrl-val" id="v7-lightAngle">→ 10°</span></div>
+            <div class="ctrl-row"><label title="Baixo: reflexo perto da borda. Alto: reflexo perto do centro">Altura da Luz</label><input type="range" id="p7-lightHeight" min="5" max="85" step="1" value="35"><span class="ctrl-val" id="v7-lightHeight">35°</span></div>
+            <div class="ctrl-row"><label>Tamanho do Reflexo</label><input type="range" id="p7-lightSize" min="0.2" max="2.5" step="0.05" value="0.85"><span class="ctrl-val" id="v7-lightSize">0.85</span></div>
+            <div class="ctrl-row"><label title="0% nítido como janela, 100% difuso">Suavidade do Reflexo</label><input type="range" id="p7-lightSoft" min="0" max="1" step="0.01" value="0.85"><span class="ctrl-val" id="v7-lightSoft">85%</span></div>
+            <div class="ctrl-row"><label title="Esquerda: luz quente. Direita: luz fria">Temperatura da Luz</label><input type="range" id="p7-lightTemp" min="2500" max="11000" step="100" value="9100"><span class="ctrl-val" id="v7-lightTemp">9100K</span></div>
+            <div class="ctrl-row"><label title="O contorno aceso da esfera">Borda do Vidro</label><input type="range" id="p7-rim" min="0" max="2.5" step="0.05" value="0.5"><span class="ctrl-val" id="v7-rim">50%</span></div>
+            <div class="ctrl-row"><label title="Quanto o vidro entorta a imagem perto da borda">Espessura do Vidro</label><input type="range" id="p7-wall" min="0" max="1" step="0.01" value="0.5"><span class="ctrl-val" id="v7-wall">50%</span></div>
+            <div class="ctrl-row"><label title="Os raios refletidos na parede de dentro">Reflexo dos Raios</label><input type="range" id="p7-inner" min="0" max="2.5" step="0.05" value="0.9"><span class="ctrl-val" id="v7-inner">90%</span></div>
             <label class="check-row">
               <input type="checkbox" id="p7-stem">
               <span>Haste do centro (como na bola de verdade)</span>
@@ -1676,33 +1675,33 @@
                 </select>
                 <button type="button" class="swatch-btn" id="p8-col1" data-palette-sel="p8-palette" style="background:#c6d0d2;" title="Cor do Fundo"></button>
                 <button type="button" class="swatch-btn" id="p8-col2" data-palette-sel="p8-palette" style="background:#06080a;" title="Cor do Líquido"></button>
-                <button type="button" class="swatch-btn" id="p8-col3" data-palette-sel="p8-palette" style="background:#3b6b8c;" title="Cor do Campo Magnético"></button>
+                <button type="button" class="swatch-btn" id="p8-col3" data-palette-sel="p8-palette" style="background:#12799d;" title="Cor do Campo Magnético"></button>
               </div>
             </div>
             <div class="band-eq-title">Reação</div>
-            <div class="ctrl-row"><label title="Força geral da música sobre o líquido. 0 ignora o som">Reação ao Som</label><input type="range" id="p8-react" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v8-react">1.00</span></div>
-            <div class="ctrl-row"><label title="O puxão para o centro a cada batida do grave">Força do Ímã</label><input type="range" id="p8-magnet" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v8-magnet">1.00</span></div>
-            <div class="ctrl-row"><label title="O quanto o líquido se abre em braços quando o ímã solta">Estiramento</label><input type="range" id="p8-stretch" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v8-stretch">1.00</span></div>
-            <div class="ctrl-row"><label title="Quebra o contorno e solta mais gotas">Respingos</label><input type="range" id="p8-splash" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v8-splash">1.00</span></div>
-            <div class="ctrl-row"><label title="Ondinhas rápidas na borda">Tremor dos Agudos</label><input type="range" id="p8-ripple" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v8-ripple">1.00</span></div>
-            <div class="ctrl-row"><label title="Pulsos lentos quando não há música. 0% deixa parado">Movimento Sem Som</label><input type="range" id="p8-idle" min="0" max="1" step="0.01" value="0.3"><span class="ctrl-val" id="v8-idle">30%</span></div>
+            <div class="ctrl-row"><label title="Força geral da música sobre o líquido. 0 ignora o som">Reação ao Som</label><input type="range" id="p8-react" min="0" max="2.5" step="0.05" value="1.5"><span class="ctrl-val" id="v8-react">1.50</span></div>
+            <div class="ctrl-row"><label title="O puxão para o centro a cada batida do grave">Força do Ímã</label><input type="range" id="p8-magnet" min="0" max="2.5" step="0.05" value="2.15"><span class="ctrl-val" id="v8-magnet">2.15</span></div>
+            <div class="ctrl-row"><label title="O quanto o líquido se abre em braços quando o ímã solta">Estiramento</label><input type="range" id="p8-stretch" min="0" max="2.5" step="0.05" value="1.05"><span class="ctrl-val" id="v8-stretch">1.05</span></div>
+            <div class="ctrl-row"><label title="Quebra o contorno e solta mais gotas">Respingos</label><input type="range" id="p8-splash" min="0" max="2.5" step="0.05" value="0.6"><span class="ctrl-val" id="v8-splash">0.60</span></div>
+            <div class="ctrl-row"><label title="Ondinhas rápidas na borda">Tremor dos Agudos</label><input type="range" id="p8-ripple" min="0" max="2.5" step="0.05" value="2.35"><span class="ctrl-val" id="v8-ripple">2.35</span></div>
+            <div class="ctrl-row"><label title="Pulsos lentos quando não há música. 0% deixa parado">Movimento Sem Som</label><input type="range" id="p8-idle" min="0" max="1" step="0.01" value="0.09"><span class="ctrl-val" id="v8-idle">9%</span></div>
             <div class="ctrl-row"><label title="Clique ou toque e segure: o líquido vai até ali. Até 5 dedos. 0 desliga">Ímã do Toque</label><input type="range" id="p8-touch" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v8-touch">1.00</span></div>
             <div class="band-eq-title">Líquido</div>
-            <div class="ctrl-row"><label title="Quanto líquido há no recipiente">Quantidade</label><input type="range" id="p8-amount" min="0.2" max="2" step="0.05" value="1"><span class="ctrl-val" id="v8-amount">1.00</span></div>
-            <div class="ctrl-row"><label>Zoom</label><input type="range" id="p8-zoom" min="0.4" max="2.5" step="0.02" value="1.1"><span class="ctrl-val" id="v8-zoom">1.10</span></div>
-            <div class="ctrl-row"><label title="Alta: gotas redondas e coesas. Baixa: o líquido se espalha">Tensão Superficial</label><input type="range" id="p8-tension" min="0.4" max="1.6" step="0.02" value="1"><span class="ctrl-val" id="v8-tension">1.00</span></div>
-            <div class="ctrl-row"><label title="Baixa: solto como água. Alta: grosso como mel">Viscosidade</label><input type="range" id="p8-visc" min="0" max="3" step="0.05" value="0.6"><span class="ctrl-val" id="v8-visc">0.60</span></div>
-            <div class="ctrl-row"><label title="O quanto ele escorre para baixo entre uma batida e outra">Gravidade</label><input type="range" id="p8-gravity" min="0" max="3" step="0.05" value="0.8"><span class="ctrl-val" id="v8-gravity">0.80</span></div>
-            <div class="ctrl-row"><label>Velocidade</label><input type="range" id="p8-speed" min="0.2" max="2" step="0.05" value="1"><span class="ctrl-val" id="v8-speed">1.00</span></div>
+            <div class="ctrl-row"><label title="Quanto líquido há no recipiente">Quantidade</label><input type="range" id="p8-amount" min="0.2" max="2" step="0.05" value="2"><span class="ctrl-val" id="v8-amount">2.00</span></div>
+            <div class="ctrl-row"><label>Zoom</label><input type="range" id="p8-zoom" min="0.4" max="2.5" step="0.02" value="0.54"><span class="ctrl-val" id="v8-zoom">0.54</span></div>
+            <div class="ctrl-row"><label title="Alta: gotas redondas e coesas. Baixa: o líquido se espalha">Tensão Superficial</label><input type="range" id="p8-tension" min="0.4" max="1.6" step="0.02" value="1.36"><span class="ctrl-val" id="v8-tension">1.36</span></div>
+            <div class="ctrl-row"><label title="Baixa: solto como água. Alta: grosso como mel">Viscosidade</label><input type="range" id="p8-visc" min="0" max="3" step="0.05" value="1.1"><span class="ctrl-val" id="v8-visc">1.10</span></div>
+            <div class="ctrl-row"><label title="O quanto ele escorre para baixo entre uma batida e outra">Gravidade</label><input type="range" id="p8-gravity" min="0" max="3" step="0.05" value="3"><span class="ctrl-val" id="v8-gravity">3.00</span></div>
+            <div class="ctrl-row"><label>Velocidade</label><input type="range" id="p8-speed" min="0.2" max="2" step="0.05" value="0.6"><span class="ctrl-val" id="v8-speed">0.60</span></div>
             <div class="band-eq-title">Campo eletromagnético</div>
             <div class="ctrl-row"><label title="Os picos que o ferrofluido forma perto do ímã. 0% deixa liso">Espinhos</label><input type="range" id="p8-spikes" min="0" max="1.5" step="0.01" value="0"><span class="ctrl-val" id="v8-spikes">0%</span></div>
-            <div class="ctrl-row"><label>Quantidade de Espinhos</label><input type="range" id="p8-spikeCount" min="8" max="72" step="1" value="34"><span class="ctrl-val" id="v8-spikeCount">34</span></div>
+            <div class="ctrl-row"><label>Quantidade de Espinhos</label><input type="range" id="p8-spikeCount" min="8" max="72" step="1" value="18"><span class="ctrl-val" id="v8-spikeCount">18</span></div>
             <div class="ctrl-row"><label title="Desenha as linhas do ímã no fundo, desviando no líquido. 0% desliga">Linhas do Campo</label><input type="range" id="p8-field" min="0" max="1.5" step="0.01" value="0"><span class="ctrl-val" id="v8-field">0%</span></div>
-            <div class="ctrl-row"><label>Densidade das Linhas</label><input type="range" id="p8-lines" min="6" max="48" step="2" value="22"><span class="ctrl-val" id="v8-lines">22</span></div>
-            <div class="ctrl-row"><label title="O campo roda e arrasta o líquido. Esquerda e direita mudam o lado">Giro do Campo</label><input type="range" id="p8-spin" min="-1" max="1" step="0.01" value="0"><span class="ctrl-val" id="v8-spin">0%</span></div>
+            <div class="ctrl-row"><label>Densidade das Linhas</label><input type="range" id="p8-lines" min="6" max="48" step="2" value="16"><span class="ctrl-val" id="v8-lines">16</span></div>
+            <div class="ctrl-row"><label title="O campo roda e arrasta o líquido. Esquerda e direita mudam o lado">Giro do Campo</label><input type="range" id="p8-spin" min="-1" max="1" step="0.01" value="-0.07"><span class="ctrl-val" id="v8-spin">-7%</span></div>
             <div class="band-eq-title">Aparência</div>
-            <div class="ctrl-row"><label title="Reflexos na superfície">Brilho do Líquido</label><input type="range" id="p8-gloss" min="0" max="2" step="0.05" value="0.6"><span class="ctrl-val" id="v8-gloss">0.60</span></div>
-            <div class="ctrl-row"><label title="Fundo mais claro no meio e sombra leve do líquido. 0 deixa a cor chapada">Luz do Fundo</label><input type="range" id="p8-light" min="0" max="2" step="0.05" value="0.8"><span class="ctrl-val" id="v8-light">0.80</span></div>
+            <div class="ctrl-row"><label title="Reflexos na superfície">Brilho do Líquido</label><input type="range" id="p8-gloss" min="0" max="2" step="0.05" value="2"><span class="ctrl-val" id="v8-gloss">2.00</span></div>
+            <div class="ctrl-row"><label title="Fundo mais claro no meio e sombra leve do líquido. 0 deixa a cor chapada">Luz do Fundo</label><input type="range" id="p8-light" min="0" max="2" step="0.05" value="2"><span class="ctrl-val" id="v8-light">2.00</span></div>
           </div>
         </details>
       </div>
@@ -2906,76 +2905,138 @@
     }
     #endif
     #if STYLE == 8
-    // FERROFLUIDO. O liquido vem simulado (particulas somadas numa textura); aqui o contorno, os espinhos, a luz e o campo.
-    uniform sampler2D u_ffTex;
+    // FERROFLUIDO. O liquido vem simulado (particulas somadas numa textura). Aqui ele ganha volume, espinhos e o reflexo
+    // de um estudio: uma caixa de luz grande, uma lateral estreita e a propria chapa iluminada atras dele.
+    uniform sampler2D u_ffTex, u_ffBody; // contorno nitido / volume suavizado (altura e inclinacao)
     uniform vec2 u_ffSpan;
     uniform vec3 u_ffBg, u_ffInk, u_ffTone;
     uniform vec4 u_ffLook;  // brilho, luz do fundo, linhas do campo, densidade delas
     uniform vec4 u_ffSpike; // tamanho, quantidade, ondinhas da borda, zoom
     uniform vec4 u_ffMag;   // onde esta o ima, angulo do campo, corrente
+    uniform float u_ffMatte; // 1 = so o liquido, com transparencia (usado nas transicoes)
+    float ffCover;
     float ffRaw(vec2 p) {
       vec2 t = texture2D(u_ffTex, p / u_ffSpan + 0.5).rg;
       return t.r + t.g * (1.0 - smoothstep(0.16, 0.40, t.r)); // a gota solta conta inteira; no meio do liquido vale so a parte lisa
     }
+    vec3 ffBody(vec2 p) { vec3 t = texture2D(u_ffBody, p / u_ffSpan + 0.5).rgb; return vec3(t.r, (t.gb - 0.5) * 40.0); }
     float ffAt(vec2 p) {
-      vec2 d = p - u_ffMag.xy;
-      float r = length(d), a = atan(d.y, d.x) / TAU;
-      if (u_ffSpike.x > 0.002) { // instabilidade de Rosensweig: o contorno se levanta em picos na direcao do campo
-        float k = a * u_ffSpike.y, i = floor(k), w = 1.0 - abs(2.0 * fract(k) - 1.0);
-        float tall = (0.40 + 0.60 * hash21(vec2(i, 3.0))) * (0.85 + 0.15 * sin(u_t * 5.0 + i * 2.4));
-        p -= d / max(r, 1e-4) * u_ffSpike.x * tall * pow(w, 1.9) * 0.105 * smoothstep(0.02, 0.13, r);
+      if (u_ffSpike.z > 0.002) {
+        vec2 d = p - u_ffMag.xy;
+        float r = length(d), a = atan(d.y, d.x);
+        p -= d / max(r, 1e-4) * u_ffSpike.z * 0.0040 * (sin(a * 17.0 + u_t * 21.0) + 0.7 * sin(a * 29.0 - u_t * 27.0)) * smoothstep(0.02, 0.10, r);
       }
-      if (u_ffSpike.z > 0.002) p -= d / max(r, 1e-4) * u_ffSpike.z * 0.0055 * (sin(a * TAU * 17.0 + u_t * 21.0) + 0.7 * sin(a * TAU * 29.0 - u_t * 27.0)) * smoothstep(0.02, 0.10, r);
       return ffRaw(p);
     }
-    // Picos vistos de cima, em colmeia: altura (x) e inclinacao (yz)
-    vec3 ffCones(vec2 p) {
-      vec2 s = vec2(1.0, 1.7320508), a = mod(p, s) - s * 0.5, b = mod(p - s * 0.5, s) - s * 0.5, g = dot(a, a) < dot(b, b) ? a : b;
-      float d = length(g), k = clamp(1.0 - d / 0.52, 0.0, 1.0);
-      return vec3(pow(k, 1.6), d > 1e-4 ? g / d * pow(k, 0.6) * smoothstep(0.0, 0.12, d) : vec2(0.0));
+    vec3 ffStudio(vec3 r, vec3 plate) {
+      vec3 c = plate * mix(0.05, 0.30, smoothstep(-0.7, 0.9, r.y)) * (0.55 + 0.45 * smoothstep(1.0, 0.2, r.z));
+      vec3 L = normalize(vec3(-0.42, 0.60, 0.68)), T = normalize(vec3(L.y, -L.x, 0.0)), B = cross(L, T);
+      float k = max(dot(r, L), 0.05);
+      vec2 q = vec2(dot(r, T), dot(r, B)) / k;
+      vec2 box = 1.0 - smoothstep(vec2(0.46, 0.27) - 0.07, vec2(0.46, 0.27) + 0.07, abs(q));
+      c += vec3(1.0, 0.985, 0.96) * box.x * box.y * step(0.06, dot(r, L)) * (1.35 + 0.65 * q.y / 0.3);
+      vec3 S = normalize(vec3(0.80, -0.22, 0.56));
+      float s = max(dot(r, S), 0.05);
+      vec2 w = vec2(r.x * S.z - r.z * S.x, r.y - S.y * dot(r, S)) / s;
+      c += vec3(0.80, 0.90, 1.0) * (1.0 - smoothstep(0.05, 0.15, abs(w.x))) * (1.0 - smoothstep(0.45, 0.85, abs(w.y))) * step(0.06, dot(r, S)) * 0.75;
+      return mix(c, plate * 0.55, smoothstep(-0.30, -0.92, r.z)); // de raspao, a borda espelha a chapa clara
     }
+    float ffMin(float a, float b, float k) { float h = max(k - abs(a - b), 0.0) / k; return min(a, b) - h * h * k * 0.25; }
+    // Cone inclinado visto de cima (a base larga no liquido, a ponta deslocada por l)
+    float ffConeEdge(vec2 d, vec2 l, float R) {
+      float h = length(l), r2 = R * 0.05;
+      if (h < R - r2) return length(d) - R;
+      vec2 u = l / h, q = vec2(abs(d.x * u.y - d.y * u.x), dot(d, u));
+      float b = (R - r2) / h, a = sqrt(1.0 - b * b), k = dot(q, vec2(-b, a));
+      if (k < 0.0) return length(q) - R;
+      if (k > a * h) return length(q - vec2(0.0, h)) - r2;
+      return dot(q, vec2(a, b)) - R;
+    }
+    // Espinhos de Rosensweig: nascem numa colmeia presa ao ima e se inclinam para fora seguindo a propria superficie do
+    // liquido. Os da borda sao os mesmos do meio, so que deitados: por isso o contorno e o relevo combinam.
+    void ffThorns(vec2 p, vec3 body, out vec2 tilt, out float edge, out float high) {
+      float z = u_ffSpike.w, pitch = 34.0 / max(8.0, u_ffSpike.y) * 0.032 * z, amp = u_ffSpike.x, sum = 1.0;
+      vec2 out1 = -body.yz / (length(body.yz) + 0.6 / z), q = (p - u_ffMag.xy) / pitch - out1 * smoothstep(1.0, 0.5, body.x) * 0.95 * amp;
+      vec2 home = floor(vec2(q.x - q.y * 0.57735, q.y * 1.1547) + 0.5);
+      tilt = vec2(0.0); edge = 1.0; high = 0.0; sum = 0.02;
+      for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) {
+        if (i + j > 2 || i + j < -2) continue;
+        vec2 id = home + vec2(float(i), float(j)), rnd = vec2(hash21(id + 7.3), hash21(id + 31.7));
+        vec2 c = u_ffMag.xy + (vec2(id.x + id.y * 0.5, id.y * 0.8660254) + (rnd - 0.5) * 0.20) * pitch, m = c - u_ffMag.xy;
+        vec3 b = ffBody(c);
+        float there = smoothstep(0.42, 0.62, b.x);
+        if (there < 0.01) continue;
+        float s = there * amp * exp(-dot(m, m) / (0.13 * z * z)) * (0.82 + 0.36 * rnd.x + 0.07 * sin(u_t * 4.0 + rnd.y * 40.0));
+        vec2 l = (-b.yz / (length(b.yz) + 0.6 / z) * 2.15 * smoothstep(1.02, 0.60, b.x) + m / (0.26 * z) * 0.45) * pitch * s;
+        float R = pitch * 0.70 * (0.70 + 0.30 * min(1.0, s)) * mix(0.55, 1.0, smoothstep(0.50, 0.90, b.x));
+        vec2 d = p - c;
+        edge = ffMin(edge, ffConeEdge(d, l, R), pitch * 0.22);
+        float A = dot(l, l) - R * R, Bq = 2.0 * (R * R - dot(d, l)), C = dot(d, d) - R * R, D = Bq * Bq - 4.0 * A * C;
+        if (D < 0.0) continue;
+        float t = Bq > 0.0 ? 2.0 * C / (-Bq - sqrt(D)) : (sqrt(D) - Bq) / (2.0 * A);
+        if (!(t > 0.0) || t > 1.0) continue;
+        vec2 e = d - l * t;
+        float steep = dot(l, e) - R * R * (1.0 - t), tall = pow(t, 1.55) * s, w = exp(9.0 * tall) - 0.98;
+        vec2 rise = e / min(steep, -0.10 * R * R); // quanto a altura cai ao andar para fora
+        tilt -= rise * 1.55 * pow(t, 0.55) * s * pitch * 1.55 * w; high += tall * w; sum += w;
+      }
+      tilt /= sum; high /= sum;
+      tilt *= min(1.0, 1.9 / max(length(tilt), 1e-4));
+    }
+    vec3 ffPlate(vec2 p) { return u_ffBg * (1.0 + u_ffLook.y * (0.05 - 0.27 * (1.0 - exp(-1.5 * dot(p, p))))); }
     vec3 renderStyle8(vec2 p) {
-      float z = u_ffSpike.w, h = 0.0036 * max(0.7, z), minRes = min(u_resolution.x, u_resolution.y);
+      float z = u_ffSpike.w, h = 0.0034 * max(0.7, z), minRes = min(u_resolution.x, u_resolution.y);
       float f = ffAt(p);
       vec2 g = vec2(ffAt(p + vec2(h, 0.0)) - ffAt(p - vec2(h, 0.0)), ffAt(p + vec2(0.0, h)) - ffAt(p - vec2(0.0, h))) / (2.0 * h);
-      float slope = length(g), dist = (f - 0.42) / max(slope, 5.0 / z), a = clamp(dist * minRes / 1.3 + 0.5, 0.0, 1.0);
+      vec3 body = ffBody(p);
+      float edge = (0.42 - f) / max(length(g), 5.0 / z), high = 0.0;
+      vec2 thorn = vec2(0.0);
+      if (u_ffSpike.x > 0.004 && body.x > 0.004) {
+        float e2;
+        ffThorns(p, body, thorn, e2, high);
+        edge = ffMin(edge, e2, 34.0 / max(8.0, u_ffSpike.y) * 0.032 * z * 0.85);
+      }
+      float a = clamp(0.5 - edge * minRes / 1.4, 0.0, 1.0);
       a = a * a * (3.0 - 2.0 * a);
 
-      vec3 col = u_ffBg;
+      vec3 plate = ffPlate(p), over = vec3(0.0); // camada sobre a chapa: cor ja multiplicada pela cobertura
+      float cover = 0.0;
       if (a < 1.0) {
-        float lit = u_ffLook.y;
-        col *= 1.0 + lit * (0.06 - 0.36 * (1.0 - exp(-1.5 * dot(p, p))));
-        col *= 1.0 - 0.20 * min(lit, 1.5) * smoothstep(0.05, 0.75, ffRaw(p + vec2(-0.007, 0.012) * z)); // sombra no fundo
+        // Sombra larga do volume mais a de contato, e a luz que a gota concentra do lado oposto
+        float lit = min(u_ffLook.y, 2.0), wide = ffBody(p + vec2(-0.016, 0.026) * z).x, near = ffRaw(p + vec2(-0.005, 0.008) * z);
+        cover = clamp(lit * (0.15 * smoothstep(0.02, 0.85, wide) + 0.12 * smoothstep(0.05, 0.80, near)), 0.0, 0.75);
         if (u_ffLook.z > 0.002) {
           // Linhas de forca entre dois polos: cada linha e um arco, e perto do liquido elas correm para ele
           vec2 pole = vec2(cos(u_ffMag.z), sin(u_ffMag.z)) * 0.30 * z, q = p + g * 0.0011 * z * z, d1 = q - u_ffMag.xy - pole, d2 = q - u_ffMag.xy + pole;
           float r1 = max(length(d1), 1e-3), r2 = max(length(d2), 1e-3), n = u_ffLook.w;
           float psi = (atan(d1.y, d1.x) - atan(d2.y, d2.x)) / TAU * n, along = log(r1 / r2), dense = n / TAU * 0.60 * z / (r1 * r2);
-          float off = abs(fract(psi) - 0.5) / dense, wide = 0.0009 + 0.0011 * u_ffMag.w, soft = 1.0 / minRes;
-          float line = (1.0 - smoothstep(wide, wide + 1.5 * soft + 0.0012, off)) * smoothstep(0.0, 1.0, 45.0 / dense);
+          float off = abs(fract(psi) - 0.5) / dense, thin = 0.0009 + 0.0011 * u_ffMag.w, soft = 1.0 / minRes;
+          float line = (1.0 - smoothstep(thin, thin + 1.5 * soft + 0.0012, off)) * smoothstep(0.0, 1.0, 45.0 / dense);
           line *= 0.35 + 0.65 * smoothstep(0.30, 0.75, vnoise(vec2(along * 7.0 - u_t * 1.6, floor(psi) * 7.3))); // limalha que corre pela linha
-          col = mix(col, u_ffTone, clamp(line * u_ffLook.z * (0.45 + 0.75 * u_ffMag.w), 0.0, 1.0));
+          line = clamp(line * u_ffLook.z * (0.45 + 0.75 * u_ffMag.w), 0.0, 1.0);
+          over = u_ffTone * line; cover = line + cover * (1.0 - line);
         }
       }
       if (a > 0.0) {
-        float body = smoothstep(0.42, 0.98, f);
-        vec2 tilt = -g * 0.050 * z * (1.0 - body);
-        float peak = 0.0;
-        if (u_ffSpike.x > 0.002) {
-          vec2 d = p - u_ffMag.xy;
-          float pitch = 34.0 / max(8.0, u_ffSpike.y) * 0.032 * z, near = exp(-dot(d, d) / (0.030 * z * z)) * smoothstep(0.35, 0.95, f);
-          vec3 cone = ffCones(d / pitch + 40.0);
-          float up = min(1.4, u_ffSpike.x * 1.5) * near;
-          tilt += cone.yz * up * 1.5; peak = cone.x * up;
-        }
-        vec3 n = normalize(vec3(tilt, 1.0)), L = normalize(vec3(-0.45, 0.62, 0.66));
-        float shade = dot(n, L) / 0.66, spec = pow(max(dot(n, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0), 70.0), edge = 1.0 - n.z;
-        vec3 ink = u_ffInk * clamp(0.70 + 0.30 * shade + 0.25 * peak, 0.25, 1.35);
-        vec3 room = mix(vec3(0.80, 0.88, 0.95), max(u_ffBg, vec3(0.35)), 0.5);
-        ink += room * u_ffLook.x * (spec * 0.55 + edge * 0.16 + 0.016 * smoothstep(-0.5, 0.6, p.y / z) + peak * 0.10);
-        col = mix(col, ink, a);
+        float inside = clamp(-edge / (0.0125 * max(z, 0.7)), 0.0, 1.0), wall = 1.0 - inside;
+        // Volume: a barriga larga do liquido, a curva justa da borda e ondas lentas que mexem o reflexo
+        vec2 tilt = -body.yz * 0.115 * z * (1.0 - 0.5 * high) + normalize(-g + 1e-5) * smoothstep(0.0, 6.0 / z, length(g)) * wall * wall * wall * 1.10;
+        vec3 w1 = waterNoise(p / z * 5.0 + vec2(u_t * 0.22, -u_t * 0.17)), w2 = waterNoise(p / z * 12.0 - vec2(u_t * 0.30, u_t * 0.21) + w1.yz * 0.2 + 9.0);
+        tilt += (w1.yz * 0.085 + w2.yz * 0.030) * (0.55 + 0.75 * min(1.3, u_ffMag.w)) * inside;
+        if (high > 0.0 || u_ffSpike.x > 0.004) tilt = mix(tilt, thorn + tilt * 0.35, smoothstep(0.0, 0.10, high));
+        vec3 n = normalize(vec3(tilt, 1.0)), R = vec3(2.0 * n.z * n.xy, 2.0 * n.z * n.z - 1.0), room = max(plate, vec3(0.16, 0.17, 0.19));
+        float graze = pow(1.0 - n.z, 3.0), gloss = u_ffLook.x, lum = dot(u_ffInk, vec3(0.30, 0.59, 0.11));
+        float day = dot(n, normalize(vec3(-0.42, 0.60, 0.68))) / 0.68;
+        vec3 ink = u_ffInk * mix(1.0, clamp(0.56 + 0.46 * day, 0.10, 1.12), 0.55 + 0.45 * lum) * (1.0 - 0.35 * (1.0 - high) * smoothstep(0.004, 0.2, u_ffSpike.x) * step(0.02, body.x) * smoothstep(0.5, 0.9, body.x));
+        vec3 mirror = ffStudio(R, room);
+        ink += mirror * gloss * (0.17 + 0.62 * graze + 0.26 * min(1.0, high * 1.6)) * mix(1.0, 0.45, lum);
+        ink = mix(ink, 1.0 - exp(-ink * 1.35), smoothstep(0.95, 1.8, max(ink.r, max(ink.g, ink.b)))); // brilho forte nao estoura chapado
+        over = ink * a + over * (1.0 - a); cover = a + cover * (1.0 - a);
       }
-      col *= clamp(u_masterBright, 0.2, 2.5) / 1.35;
+      float bright = clamp(u_masterBright, 0.2, 2.5) / 1.35;
+      over = min(over * bright, vec3(cover)); ffCover = cover;
+      if (u_ffMatte > 0.5) return over;
+      vec3 col = min(plate * bright, vec3(1.0)) * (1.0 - cover) + over;
       return clamp(col + (hash21(gl_FragCoord.xy * 0.37 + fract(u_t)) - 0.5) / 255.0 * step(0.002, max(col.r, max(col.g, col.b))), 0.0, 1.0);
     }
     #endif
@@ -3166,7 +3227,11 @@
         if (circleMask(max(0.0, length(uv) - 0.02)) <= 0.0) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
         #elif STYLE != 7
         mask = circleMask(length(uv));
+        #if STYLE == 8
+        if (mask <= 0.0) { gl_FragColor = vec4(0.0, 0.0, 0.0, u_ffMatte > 0.5 ? 0.0 : 1.0); return; }
+        #else
         if (mask <= 0.0) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
+        #endif
         #endif
       }
 
@@ -3277,7 +3342,11 @@
       #if STYLE != 3 && STYLE != 4 && STYLE != 7 && STYLE != 8
       outCol *= mix(0.03, 1.0, u_life); // sem som sobra um brilho distante, parado
       #endif
+      #if STYLE == 8
+      gl_FragColor = vec4(outCol * mask, u_ffMatte > 0.5 ? ffCover * mask : 1.0);
+      #else
       gl_FragColor = vec4(outCol * mask, 1.0);
+      #endif
     }
     #endif
   </script>
@@ -3570,104 +3639,207 @@
     }
   </script>
 
-  <!-- Troca de modo em poeira. MORPH_LIB: em que momento cada ponto da imagem se solta (ou se encaixa) -->
-  <script id="morph-lib" type="x-shader/x-fragment">
+  <!-- Ferrofluid: suaviza o contorno em duas direcoes e guarda altura + inclinacao -->
+  <script id="fs-thick" type="x-shader/x-fragment">
     precision highp float;
-    uniform float u_go, u_aspect;
-    uniform vec3 u_seed; // origem da onda e semente do ruido
+    varying vec2 vUv;
+    uniform sampler2D u_from;
+    uniform vec2 u_step, u_px, u_span;
+    uniform float u_last;
+    float at(vec2 uv) {
+      if (u_last > 0.5) return texture2D(u_from, uv).r;
+      vec2 t = texture2D(u_from, uv).rg;
+      return smoothstep(0.20, 0.62, t.r + t.g * (1.0 - smoothstep(0.16, 0.40, t.r)));
+    }
+    float line(vec2 uv) {
+      float s = 0.0, w = 0.0;
+      for (int i = -7; i <= 7; i++) { float k = float(i), g = exp(-k * k / 18.0); s += at(uv + u_step * k) * g; w += g; }
+      return s / w;
+    }
+    void main() {
+      float b = line(vUv);
+      if (abs(u_last - 1.0) > 0.5) { gl_FragColor = vec4(b, b, b, 1.0); return; }
+      vec2 g = vec2(line(vUv + vec2(u_px.x, 0.0)) - line(vUv - vec2(u_px.x, 0.0)), line(vUv + vec2(0.0, u_px.y)) - line(vUv - vec2(0.0, u_px.y))) / (2.0 * u_px * u_span);
+      gl_FragColor = vec4(b, clamp(g / 40.0, -0.5, 0.5) + 0.5, 1.0);
+    }
+  </script>
+
+  <!-- TRANSICAO ENTRE MODOS. Os dois modos continuam vivos. fs-look resume cada imagem (cor e desenho) em tamanho pequeno;
+       fs-flow descobre para onde cada parte do desenho antigo precisa andar para virar o novo; fs-morph junta tudo. -->
+  <script id="fs-look" type="x-shader/x-fragment">
+    precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D u_from;
+    uniform vec2 u_step;
+    uniform float u_first, u_matte;
+    vec4 at(vec2 uv) {
+      vec4 c = texture2D(u_from, uv);
+      if (u_first > 0.5) c.a = u_matte > 0.5 ? c.a : max(c.r, max(c.g, c.b));
+      return c;
+    }
+    void main() {
+      vec4 s = vec4(0.0); float w = 0.0;
+      if (u_first > 0.5) { // primeira passada: media de 6 x 6 pontos dentro de cada celula
+        for (int y = 0; y < 6; y++) for (int x = 0; x < 6; x++) s += at(vUv + (vec2(float(x), float(y)) - 2.5) / 6.0 * u_step);
+        gl_FragColor = s / 36.0; return;
+      }
+      for (int i = -5; i <= 5; i++) { float k = float(i), g = exp(-k * k / 9.0); s += at(vUv + u_step * k) * g; w += g; }
+      gl_FragColor = s / w;
+    }
+  </script>
+  <script id="fs-flow" type="x-shader/x-fragment">
+    precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D u_lookA, u_lookB, u_flow;
+    uniform vec2 u_px;
+    float ink(sampler2D t, vec2 uv) { float a = texture2D(t, uv).a; return a / (a + 0.16); }
+    vec2 v(vec2 o) { return texture2D(u_flow, vUv + o * u_px).rg; }
+    void main() {
+      // Media dos vizinhos (o movimento tem que ser liso) e um passo na direcao que aproxima os dois desenhos
+      vec2 m = (v(vec2(2.0, 0.0)) + v(vec2(-2.0, 0.0)) + v(vec2(0.0, 2.0)) + v(vec2(0.0, -2.0))) * 0.17 + (v(vec2(2.0, 2.0)) + v(vec2(-2.0, 2.0)) + v(vec2(2.0, -2.0)) + v(vec2(-2.0, -2.0))) * 0.08;
+      vec2 q = vUv - m, dx = vec2(u_px.x * 1.5, 0.0), dy = vec2(0.0, u_px.y * 1.5);
+      vec2 g = vec2(ink(u_lookA, q + dx) - ink(u_lookA, q - dx), ink(u_lookA, q + dy) - ink(u_lookA, q - dy)) / 3.0;
+      float gap = ink(u_lookB, vUv) - ink(u_lookA, q);
+      vec2 push = -gap * g / (dot(g, g) + 0.12 * gap * gap + 0.0012);
+      m += clamp(push, -1.5, 1.5) * u_px * 0.9;
+      gl_FragColor = vec4(clamp(m, -0.16, 0.16), 0.0, 1.0);
+    }
+  </script>
+  <script id="fs-morph" type="x-shader/x-fragment">
+    precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D u_texA, u_texB, u_lookA, u_lookB, u_flow;
+    uniform vec2 u_res, u_center;
+    uniform float u_go, u_clock, u_wild, u_beat, u_kindA, u_kindB, u_flowOn, u_reach;
+    uniform vec4 u_toneA, u_toneB;   // cor media de cada modo
+    uniform vec4 u_plateA, u_plateB; // cor de fundo de cada modo e luz dela
+    uniform vec4 u_ring;             // mascara do circulo: raio, suavidade, ligado, lente
+    uniform float u_clip;            // os dois modos estao em circulo: nada escapa para fora dele
+    uniform vec4 u_rows0, u_rows1;   // altura das linhas do Oscilloscope; .z e .w de rows1 = quantas e meia distancia entre elas
+    const float TAU = 6.28318530718;
     float mHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     float mNoise(vec2 p) {
       vec2 i = floor(p), f = fract(p);
       f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
       return mix(mix(mHash(i), mHash(i + vec2(1.0, 0.0)), f.x), mix(mHash(i + vec2(0.0, 1.0)), mHash(i + 1.0), f.x), f.y);
     }
-    // Uma unica frente varre a tela: na frente dela o modo antigo vira poeira, logo atras o novo ja aparece
-    float mOrder(vec2 uv) {
-      vec2 q = uv * vec2(u_aspect, 1.0) + 20.0 + u_seed.z;
-      q += (vec2(mNoise(q * 2.3 + 7.0), mNoise(q.yx * 2.3 + 51.0)) - 0.5) * 0.45;
-      mat2 tilt = mat2(0.80, 0.60, -0.60, 0.80);
-      float n = 0.68 * mNoise(tilt * q * 2.4) + 0.32 * mNoise(tilt * tilt * q * 7.0);
-      float far = length((uv - u_seed.xy) * vec2(u_aspect, 1.0)) / length(vec2(u_aspect, 1.0));
-      return clamp((n - 0.5) * 0.75 + 0.42 + (far - 0.42) * 0.95, 0.0, 1.0);
+    float ss(float a, float b, float x) { x = clamp((x - a) / (b - a), 0.0, 1.0); return x * x * x * (x * (x * 6.0 - 15.0) + 10.0); }
+    bool is(float k, float v) { return abs(k - v) < 0.5; }
+    vec2 toUv(vec2 p) { return u_center + p * min(u_res.x, u_res.y) / u_res; }
+    vec2 spin(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
+    // Uma camada: so o efeito, com transparencia. Fundo preto nao conta; a agua cobre tudo; o ferrofluido ja vem recortado
+    vec4 layer(sampler2D t, vec2 p, float kind) {
+      vec2 uv = toUv(p), in1 = smoothstep(vec2(-0.002), vec2(0.0), uv) * smoothstep(vec2(-0.002), vec2(0.0), 1.0 - uv);
+      if (is(kind, 3.0) || is(kind, 0.0)) { vec2 m = abs(uv); uv = 1.0 - abs(1.0 - m); vec4 c = texture2D(t, uv); float seen = u_ring.z > 0.5 ? smoothstep(0.0, 0.02, max(c.r, max(c.g, c.b))) : 1.0; return vec4(c.rgb, seen); }
+      if (is(kind, 2.0)) uv.x = 1.0 - abs(1.0 - abs(uv.x)); else if (!is(kind, 8.0)) uv = 1.0 - abs(1.0 - abs(uv)); // passou da borda: espelha, para ela nunca aparecer
+      vec4 c = texture2D(t, clamp(uv, 0.0, 1.0));
+      if (is(kind, 2.0)) c *= in1.y; else if (is(kind, 8.0)) c *= in1.x * in1.y;
+      if (!is(kind, 8.0)) c.a = clamp(max(c.r, max(c.g, c.b)) * 1.15, 0.0, 1.0);
+      return c;
     }
-    float mLeave(vec2 uv) { return 0.54 * mOrder(uv); }
-    float mLand(vec2 uv) { return 0.17 + 0.60 * mOrder(uv); }
-  </script>
-  <script id="fs-morph" type="x-shader/x-fragment">
-    varying vec2 vUv;
-    uniform sampler2D u_texA, u_texB;
-    uniform vec2 u_res;
-    uniform float u_cell, u_clock;
+    vec3 plate(vec4 c, vec2 p) {
+      if (u_ring.w > 0.001) { float k = u_ring.w * 1.65, m = u_ring.z > 0.5 ? max(u_ring.x, 0.15) : 0.72; p *= (1.0 + k * dot(p, p) / (m * m)) / (1.0 + k * 0.42); }
+      return min(c.rgb * (1.0 + c.a * (0.05 - 0.27 * (1.0 - exp(-1.5 * dot(p, p))))), vec3(1.0));
+    }
+    float mask(float d) {
+      if (u_ring.z < 0.5) return 1.0;
+      float R = clamp(u_ring.x, 0.05, 0.495), f = clamp(u_ring.y, 0.002, R * 0.45);
+      if (d >= R) return 0.0;
+      float x = pow(clamp((d - R + f) / f, 0.0, 1.0), 1.7);
+      return 1.0 - x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
+    }
+    float row(float i) { return i < 0.5 ? u_rows0.x : i < 1.5 ? u_rows0.y : i < 2.5 ? u_rows0.z : i < 3.5 ? u_rows0.w : i < 4.5 ? u_rows1.x : u_rows1.y; }
+    // Espreme a imagem em faixas ate cada faixa caber numa linha (k = 1 inteira, 0 linha)
+    vec3 squeeze(vec2 p, float k) {
+      float best = 1e3, y0 = 0.0, top = -1e3, low = 1e3;
+      for (int i = 0; i < 6; i++) { if (float(i) > u_rows1.z - 0.5) break; float y = row(float(i)); top = max(top, y); low = min(low, y); if (abs(p.y - y) < abs(best)) { best = p.y - y; y0 = y; } }
+      float s = best / max(k, 0.012), half1 = u_rows1.w;
+      if (best > 0.0 && y0 >= top - 1e-4 || best < 0.0 && y0 <= low + 1e-4) half1 = max(half1, 0.62 - abs(y0)); // as linhas de fora recolhem tudo o que sobra ate a beirada
+      return vec3(p.x, y0 + s, mix(1.0, 1.0 - smoothstep(half1 * 0.72, half1 * 1.02, abs(s)), smoothstep(1.0, 0.86, k)));
+    }
+    // Entorta linhas horizontais ate virarem aneis em volta do centro
+    vec2 curl(vec2 p, float k) {
+      if (k < 0.002) return p;
+      float rho = 0.30 / k;
+      vec2 d = p - vec2(0.0, rho - 0.30 * k);
+      return vec2(atan(d.x, -d.y) * rho, rho - length(d));
+    }
+    float melt(vec2 p) { vec2 uv = toUv(p), m = smoothstep(vec2(-0.02), vec2(0.16), uv) * smoothstep(vec2(-0.02), vec2(0.16), 1.0 - uv); return m.x * m.y; }
+    vec4 tinted(vec4 c, vec3 tone, float k) { return vec4(mix(c.rgb, max(c.r, max(c.g, c.b)) * tone, k), c.a); }
     void main() {
-      vec2 cell = floor(vUv * u_res / u_cell);
-      float h1 = mHash(cell + 3.0), h2 = mHash(cell + 91.0), off = mLeave(vUv), on = mLand(vUv);
-      float a = smoothstep(off, off + 0.20, u_go), b = smoothstep(on, on + 0.23, u_go);
-      // A imagem antiga escorre um pouco antes de se soltar; a nova chega assentando
-      vec2 flow = vec2(mNoise(vUv * 4.0 + u_clock * 0.6), mNoise(vUv * 4.0 + 30.0 - u_clock * 0.6)) - 0.5;
-      vec3 col = vec3(0.0);
-      if (h2 < b) col = texture2D(u_texB, vUv + flow * 0.035 * (1.0 - b) * (1.0 - b)).rgb;
-      else if (h1 >= a) col = texture2D(u_texA, vUv + flow * 0.060 * a).rgb;
-      gl_FragColor = vec4(col, 1.0);
-    }
-  </script>
-  <script id="vs-grain" type="x-shader/x-vertex">
-    attribute vec3 position; // posicao na fila (0 a 1) e dois sorteios
-    uniform sampler2D u_fromMap, u_toMap;
-    uniform float u_dot, u_clock, u_wild, u_spin, u_beat, u_met;
-    varying vec4 v_way;
-    varying vec3 v_look; // mistura das cores, opacidade, faisca
-    vec2 mCurl(vec2 p) {
-      const float e = 0.12;
-      return vec2(mNoise(p + vec2(0.0, e)) - mNoise(p - vec2(0.0, e)), mNoise(p - vec2(e, 0.0)) - mNoise(p + vec2(e, 0.0))) / (2.0 * e);
-    }
-    vec2 place(sampler2D map, float slip) { // slip mistura um pouco os destinos: sem ele a fila deixa uma costura reta no meio
-      float n = floor(clamp(position.x + slip, 0.0, 1.0) * 16383.99), y = floor(n / 128.0);
-      vec2 c = texture2D(map, (vec2(n - y * 128.0, y) + 0.5) / 128.0).rg;
-      return (floor(c * 255.0 + 0.5) + vec2(fract(position.y * 113.0), fract(position.z * 131.0))) / 128.0;
-    }
-    void main() {
-      vec2 wide = vec2(u_aspect, 1.0), from = place(u_fromMap, 0.0), to = u_met > 0.5 ? place(u_toMap, (position.y + position.z - 1.0) * 0.11) : from;
-      float off = mLeave(from) + 0.16 * position.y, start = max(off, 0.12), on = max(mLand(to) + 0.10 + 0.10 * position.z, start + 0.24);
-      float e = clamp((u_go - start) / (on - start), 0.0, 1.0);
-      e = e * e * (3.0 - 2.0 * e);
-      float lift = smoothstep(0.0, 0.16, u_go - off) * (1.0 - e * e);
-      vec2 at = mix((from - 0.5) * wide, (to - 0.5) * wide, e);
-      float turn = u_spin * lift * (0.30 + 0.25 * position.y) * 0.40 / (0.30 + length(at));
-      at = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * at;
-      vec2 flow = mCurl(at * 1.8 + 40.0 + u_clock * 0.25) * 0.070 + mCurl(at * 5.0 + 70.0 - u_clock * 0.40) * 0.024;
-      at += (flow + (position.yz - 0.5) * 0.018) * lift * u_wild * (1.0 + 0.45 * u_beat);
-      float seen = smoothstep(0.0, 0.03, u_go - off) * (1.0 - smoothstep(0.0, 0.07, u_go - on));
-      v_way = vec4(from, to);
-      v_look = vec3(smoothstep(0.15, 0.75, e), seen, lift * step(0.93, fract(position.z * 57.0)));
-      gl_PointSize = u_dot * (1.0 + 0.6 * step(0.90, position.y));
-      gl_Position = seen <= 0.0 ? vec4(2.0, 2.0, 0.0, 1.0) : vec4(at / wide * 2.0, 0.0, 1.0);
-    }
-  </script>
-  <script id="fs-grain" type="x-shader/x-fragment">
-    precision highp float;
-    varying vec4 v_way;
-    varying vec3 v_look;
-    uniform sampler2D u_texA, u_texB;
-    uniform vec4 u_ring; // circulo do projetor: centro e raio em pixels
-    void main() {
-      float a = v_look.y * 0.92;
-      if (u_ring.w > 0.5) a *= 1.0 - smoothstep(u_ring.z * 0.965, u_ring.z, length(gl_FragCoord.xy - u_ring.xy));
-      vec3 col = mix(texture2D(u_texA, v_way.xy).rgb, texture2D(u_texB, v_way.zw).rgb, v_look.x);
-      gl_FragColor = vec4(min(col * (1.10 + 0.7 * v_look.z), 1.0) * a, a);
-    }
-  </script>
-  <!-- Resumo da imagem em 128 x 128: diz onde ha luz, para os graos nascerem e pousarem ali -->
-  <script id="fs-shrink" type="x-shader/x-fragment">
-    precision highp float;
-    varying vec2 vUv;
-    uniform sampler2D u_texA;
-    void main() {
-      float sum = 0.0;
-      for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) {
-        vec3 c = texture2D(u_texA, vUv + (vec2(float(x), float(y)) - 3.5) / 1024.0).rgb;
-        sum += dot(c, vec3(0.34, 0.42, 0.24));
+      vec2 p = (vUv - u_center) * u_res / min(u_res.x, u_res.y), wide = u_res / min(u_res.x, u_res.y);
+      float r = length(p), t = u_go, e = ss(0.0, 1.0, t), bell = 4.0 * t * (1.0 - t); bell *= bell;
+      vec4 lookA = texture2D(u_lookA, vUv), lookB = texture2D(u_lookB, vUv);
+      vec2 flow = texture2D(u_flow, vUv).rg * wide * u_flowOn;
+      vec2 pa = p - flow * e, pb = p + flow * (1.0 - e);
+      float wa = 1.0 - ss(0.30, 0.86, t), wb = ss(0.10, 0.70, t), gainA = 1.0, tintA = 0.75 * ss(0.05, 0.65, t), tintB = 0.75 * (1.0 - ss(0.25, 0.85, t));
+      vec3 toneA = mix(u_toneA.rgb, lookA.rgb / max(max(lookA.r, max(lookA.g, lookA.b)), 0.02), smoothstep(0.02, 0.15, lookA.a) * 0.6);
+      vec3 toneB = mix(u_toneB.rgb, lookB.rgb / max(max(lookB.r, max(lookB.g, lookB.b)), 0.02), smoothstep(0.02, 0.15, lookB.a) * 0.6);
+      float wave = (sin(p.x * 7.0 + u_clock * 5.0) * 0.6 + sin(p.x * 13.0 - u_clock * 7.0 + p.y * 3.0) * 0.4) * 0.040 * u_wild * (1.0 + 0.6 * u_beat);
+      float rim = 0.0, solid = -1.0;
+      vec3 rimTone = vec3(1.0);
+
+      bool a8 = is(u_kindA, 8.0), b8 = is(u_kindB, 8.0), a3 = is(u_kindA, 3.0), b3 = is(u_kindB, 3.0);
+      if (a3 || b3) {
+        // Agua: o desenho do outro modo incha, vira poca e se junta (ou a agua escorre ate sobrar so ele)
+        float s = b3 ? lookA.a : lookB.a, go = b3 ? t : 1.0 - t;
+        s = a8 || b8 ? smoothstep(0.02, 0.95, s) : s / (s + 0.14);
+        vec2 q = p * 2.6 + vec2(u_clock * 0.35, -u_clock * 0.28);
+        float n = mNoise(q + mNoise(q * 1.7 + 9.0)) * 0.62 + mNoise(q * 2.7 - u_clock * 0.5) * 0.24;
+        float level = s * 0.95 + n * 0.55 - mix(a8 || b8 ? 1.12 : 1.62, -0.16, mix(go, ss(0.0, 1.0, go), 0.35));
+        solid = ss(-0.012, 0.030, level); rim = exp(-level * level / 0.0032) * bell;
+        vec2 lens = p / max(r, 0.02) * rim * 0.030 * u_wild + vec2(mNoise(q * 3.0), mNoise(q * 3.0 + 40.0)) * bell * 0.022 * u_wild;
+        if (b3) { pb = p - lens; pa = p + flow * 0.0 + lens * 1.6 * e; wb = solid * (a8 ? ss(0.06, 0.46, t) : 1.0); wa = 1.0 - ss(0.72, 0.98, t); tintB = 0.80 * (1.0 - ss(0.35, 0.95, t)); tintA *= 0.6; rimTone = mix(toneA, vec3(1.0), 0.45); }
+        else { pa = p - lens; pb = p + lens * 1.6 * (1.0 - e); wa = solid * (b8 ? 1.0 - ss(0.50, 0.90, t) : 1.0); // a agua escurece ate ser o proprio ferrofluido
+          wb = ss(0.02, 0.28, t); tintA = (b8 ? 0.0 : 0.80) * ss(0.05, 0.65, t); tintB *= 0.6; rimTone = mix(toneB, vec3(1.0), 0.45); }
+      } else if (b8) {
+        // Tudo e puxado pelo ima: as particulas do liquido ja nasceram em cima do desenho antigo
+        float k = ss(0.0, 0.85, t);
+        pa = spin(p - flow * e * 0.4, 0.9 * k * u_wild * exp(-r * 2.0)) * (1.0 + 1.25 * k);
+        wa = 1.0 - ss(0.12, 0.72, t); wb = ss(0.02, 0.34, t); tintA *= 0.4; tintB = 0.0; gainA = mix(1.0, melt(pa), ss(0.0, 0.25, t)); // encolhe sem repetir a imagem na beirada
+      } else if (a8) {
+        // O liquido corre para o lugar do desenho novo e acende com as cores dele
+        pb = spin(p, -0.5 * (1.0 - e) * u_wild * exp(-r * 2.0)) * (1.0 + 0.30 * (1.0 - e));
+        wa = 1.0 - ss(0.42, 0.88, t); wb = ss(0.28, 0.85, t);
+      } else if (is(u_kindB, 2.0)) {
+        // O desenho ondula, se espreme em faixas e cada faixa vira uma linha
+        float k = 1.0 - ss(0.02, 0.62, t), sway = wave * ss(0.0, 0.35, t);
+        vec3 q = squeeze(p + vec2(0.0, sway * (1.0 - 0.5 * ss(0.6, 1.0, t))), mix(0.045, 1.0, k * k));
+        pa = q.xy - flow * 0.0; gainA = q.z * (1.0 + 1.5 * (1.0 - k)); wa = 1.0 - ss(0.50, 0.86, t);
+        pb = p + vec2(0.0, sway * (1.0 - ss(0.45, 1.0, t))); wb = ss(0.28, 0.66, t); tintA = 0.92 * ss(0.10, 0.55, t); tintB *= 0.5;
+      } else if (is(u_kindA, 2.0)) {
+        // As linhas se curvam em aneis e o desenho novo se abre a partir delas
+        float k = ss(0.0, 0.80, t);
+        pa = curl(p + vec2(0.0, wave * bell), k); wa = 1.0 - ss(0.45, 0.90, t);
+        float open1 = ss(0.15, 0.95, t), a = atan(p.y, p.x);
+        pb = p * (1.0 + 0.22 * (1.0 - open1)) + p / max(r, 0.02) * sin(r * 34.0 - u_clock * 6.0) * 0.022 * (1.0 - open1) * u_wild;
+        wb = ss(0.18, 0.80, t); tintA = 0.9 * ss(0.10, 0.70, t);
+      } else if (is(u_kindA, 6.0) || is(u_kindB, 6.0)) {
+        // Vortex: dois redemoinhos enrolam o antigo e desenrolam o novo
+        vec2 c1 = vec2(0.0, 0.30), d1 = pa - c1, d2 = pa + c1;
+        float s = 3.0 * u_wild * e * e;
+        pa = c1 + spin(d1, s * exp(-dot(d1, d1) * 7.0)); d2 = pa + c1; pa = -c1 + spin(d2, s * exp(-dot(d2, d2) * 7.0));
+        s = -3.0 * u_wild * (1.0 - e) * (1.0 - e); d2 = pb + c1; pb = -c1 + spin(d2, s * exp(-dot(d2, d2) * 7.0)); d1 = pb - c1; pb = c1 + spin(d1, s * exp(-dot(d1, d1) * 7.0));
+      } else if (!is(u_kindA, 0.0)) {
+        // Entre desenhos que saem do centro: os raios ganham onda, giram e assentam no novo; a mudanca corre de dentro para fora
+        float tl = clamp(t * 1.45 - 0.45 * min(r / max(u_reach, 0.1), 1.0), 0.0, 1.0), el = ss(0.0, 1.0, tl);
+        float curve = (sin(r * 15.0 - u_clock * 6.0) * 0.65 + sin(r * 27.0 - u_clock * 8.0) * 0.35) * 0.20 * u_wild * (1.0 + 0.5 * u_beat) * smoothstep(0.0, 0.25, r);
+        pa = spin(p - flow * el, curve * el + 0.45 * el * el * u_wild) * (1.0 - 0.22 * el);
+        pb = spin(p + flow * (1.0 - el), curve * (1.0 - el) - 0.45 * (1.0 - el) * (1.0 - el) * u_wild) * (1.0 + 0.28 * (1.0 - el));
+        wa = 1.0 - ss(0.34, 0.90, tl); wb = ss(0.10, 0.72, tl); tintA = 0.75 * ss(0.05, 0.65, tl); tintB = 0.75 * (1.0 - ss(0.25, 0.85, tl));
       }
-      gl_FragColor = vec4(sqrt(sum / 64.0));
+
+      vec4 A = tinted(layer(u_texA, pa, u_kindA), toneB, a8 ? 0.0 : tintA) * vec4(vec3(gainA), min(gainA, 1.0)), B = tinted(layer(u_texB, pb, u_kindB), toneA, b8 ? 0.0 : tintB);
+      if (b8) B.rgb = mix(B.rgb, B.a * toneA * (0.35 + 0.9 * lookA.a) + B.rgb, 1.0 - ss(0.12, 0.62, t)); // o liquido nasce com a cor do que ele era
+      if (a8 && !b3) A.rgb = mix(A.rgb, A.a * toneB * 0.85 + A.rgb, ss(0.12, 0.60, t));
+      A *= clamp(wa, 0.0, 1.0); B *= clamp(wb, 0.0, 1.0);
+      vec3 ground = mix(plate(u_plateA, p), plate(u_plateB, p), ss(0.0, 0.92, t)) * mask(r);
+      vec3 col;
+      if (a3) { col = ground * (1.0 - B.a) + B.rgb; col = col * (1.0 - A.a) + A.rgb; } // a agua que recua fica por cima
+      else { col = ground * (1.0 - A.a) + A.rgb; col = col * (1.0 - B.a) + B.rgb; }
+      col += rimTone * rim * (a8 || b8 ? 0.06 : 0.16) * mask(r);
+      if (u_clip > 0.0) col *= 1.0 - smoothstep(u_clip - 0.003, u_clip, r);
+      gl_FragColor = vec4(min(col, 1.0), 1.0);
     }
   </script>
 
@@ -3723,20 +3895,19 @@
       3: [[1.00, 0.44, 0.08], [1.00, 0.12, 0.06], [1.00, 0.74, 0.22]]
     };
     const PLASMA_LOOK = {
-      palette: 0, power: 1, count: 26, thick: 1, fork: 1, wavy: 1, reach: 1, speed: 1, react: 1, fluid: 0.5, contact: 1, onlySound: false, touch: 1, pull: 0.3,
-      tips: 1, orb: 1, orbLight: 1, glow: 1, haze: 1, glass: true, shine: 1, lightAngle: 38, lightHeight: 40, lightSize: 1, lightSoft: 0.35,
-      lightTemp: 6500, rim: 1, wall: 0.4, inner: 1, stem: false,
+      palette: 0, power: 2.5, count: 16, thick: 0.3, fork: 0.3, wavy: 1.3, reach: 1, speed: 0.3, react: 2.3, fluid: 0.96, contact: 0.7, onlySound: true, touch: 1, pull: 0.16,
+      tips: 2.05, orb: 0.55, orbLight: 1.15, glow: 0, haze: 0.65, glass: true, shine: 2.5, lightAngle: 10, lightHeight: 35, lightSize: 0.85, lightSoft: 0.85,
+      lightTemp: 9100, rim: 0.5, wall: 0.5, inner: 0.9, stem: false,
       autoFish: false, fishOff: false // olho de peixe ligado pelo Circulo / desligado de proposito com o Circulo ligado
     };
     const newPlasmaLook = () => ({ ...PLASMA_LOOK, col1: PLASMA_PALETTES[0][0].slice(), col2: PLASMA_PALETTES[0][1].slice(), col3: PLASMA_PALETTES[0][2].slice() });
     // Ferrofluid: fundo, liquido e linhas do campo
     const FERRO_PALETTES = {
-      0: [[0.776, 0.816, 0.824], [0.022, 0.030, 0.040], [0.23, 0.42, 0.55]],
+      0: [[0.776, 0.816, 0.824], [0.024, 0.031, 0.039], [0.071, 0.475, 0.616]],
       1: [[0.0, 0.0, 0.0], [0.90, 0.93, 0.95], [0.30, 0.50, 1.00]]
     };
     const FERRO_LOOK = {
-      palette: 0, react: 1, magnet: 1, stretch: 1, splash: 1, ripple: 1, idle: 0.3, touch: 1, amount: 1, zoom: 1.1, tension: 1, visc: 0.6,
-      gravity: 0.8, speed: 1, spikes: 0, spikeCount: 34, field: 0, lines: 22, spin: 0, gloss: 0.6, light: 0.8
+      palette: 0, react: 1.5, magnet: 2.15, stretch: 1.05, splash: 0.6, ripple: 2.35, idle: 0.09, touch: 1, amount: 2, zoom: 0.54, tension: 1.36, visc: 1.1, gravity: 3, speed: 0.6, spikes: 0, spikeCount: 18, field: 0, lines: 16, spin: -0.07, gloss: 2, light: 2
     };
     const newFerroLook = () => ({ ...FERRO_LOOK, col1: FERRO_PALETTES[0][0].slice(), col2: FERRO_PALETTES[0][1].slice(), col3: FERRO_PALETTES[0][2].slice() });
     // Preset de fabrica do Liquid: cores e todos os controles. "Personalizado" comeca igual a ele.
@@ -3864,6 +4035,8 @@
       // Batidas por faixa. Compara cada instante com a media recente em dB, entao funciona igual com
       // qualquer Ganho, Sensibilidade ou Suavizacao. drive (0 a 1) = quao cheia a musica esta agora.
       readHits(dt) {
+        if (this.hits && this.hitsFresh) return this.hits;
+        this.hitsFresh = true;
         const h = this.hits || (this.hits = { drive: 0, peak: -120, bands: [[40, 140, 0.34], [300, 2600, 0.40], [5000, 12000, 0.26]].map(([lo, hi, rest]) => ({ lo, hi, rest, avg: -120, dev: 2, wait: 0, hit: 0 })) });
         for (const b of h.bands) { b.hit = 0; b.wait = Math.max(0, b.wait - dt); }
         if (!this.isReady || this.isMuted || !this.hitAnalyser) { h.drive *= Math.exp(-dt / 0.8); return h; }
@@ -3916,6 +4089,7 @@
 
       update(dt, activeStyle = 4) {
         const safeDt = Math.min(dt, 0.05);
+        this.hitsFresh = false;
         this.waveStep = safeDt * 0.9;
         this.spinStep = safeDt * 0.35;
         this.feelSound(safeDt);
@@ -4077,10 +4251,11 @@
         style7: () => fsForStyle(7),
         style8: () => fsForStyle(8),
         ink: () => ({ vs: document.getElementById('vs-ink').text, fs: document.getElementById('fs-ink').text }),
+        thick: () => document.getElementById('fs-thick').text,
         bolts: () => ({ vs: document.getElementById('vs-bolt').text, fs: document.getElementById('fs-bolt').text }),
-        morph: () => document.getElementById('morph-lib').text + document.getElementById('fs-morph').text,
-        grain: () => ({ vs: document.getElementById('morph-lib').text + document.getElementById('vs-grain').text, fs: document.getElementById('fs-grain').text }),
-        shrink: () => document.getElementById('fs-shrink').text,
+        morph: () => document.getElementById('fs-morph').text,
+        look: () => document.getElementById('fs-look').text,
+        flow: () => document.getElementById('fs-flow').text,
         vortexMap: () => fsForStyle(6, '#define PASS_VORTEX\n'),
         terrain: () => document.getElementById('fs-terrain').text,
         spread: () => document.getElementById('fs-spread').text,
@@ -4104,9 +4279,9 @@
         5: ['style5'],
         6: ['style6', 'vortexMap', 'terrain', 'spread', 'fade'],
         7: ['style7', 'bolts'],
-        8: ['style8', 'ink']
+        8: ['style8', 'ink', 'thick']
       };
-      const warmupOrder = [4, 1, 2, 3, 5, 6, 7, 8].flatMap(k => programsByStyle[k]).concat('morph', 'grain', 'shrink');
+      const warmupOrder = [4, 1, 2, 3, 5, 6, 7, 8].flatMap(k => programsByStyle[k]).concat('morph', 'look', 'flow');
       let programs = {};
       let parallelExt = null;
       let audioTex = null;
@@ -4229,7 +4404,7 @@
       let contextLost = false;
       cvs.addEventListener('webglcontextlost', (e) => {
         e.preventDefault(); // sem isto o navegador nunca devolve o contexto
-        contextLost = true; morph = null; // as texturas da transicao se perderam junto
+        contextLost = true; morph = null; morphHold = 0; // as texturas da transicao se perderam junto
         onContextLost?.();
         if (state.style === 3 && !state.s3.perf) { state.s3.perf = true; syncWaterPerf(); } // a placa nao aguentou: volta mais leve
         showDiag('A placa de vídeo reiniciou. Recuperando a imagem...');
@@ -4241,15 +4416,17 @@
       });
 
       const MODE_ORDER = [4, 1, 2, 3, 5, 6, 7, 8]; // a ordem dos botoes
-      const newAuto = () => ({ on: false, by: 'time', every: 60, beats: 64, shuffle: false, time: 1.3, grain: 1, wild: 1, manual: false, modes: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true } });
+      const newAuto = () => ({ on: false, by: 'time', every: 60, beats: 64, shuffle: false, time: 1, wild: 1, manual: false, modes: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true } });
       const AUTO_SLIDERS = [
         ['auto-every', 'every', x => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, '0')}`], ['auto-beats', 'beats', x => String(Math.round(x))],
-        ['auto-time', 'time', x => x.toFixed(1) + ' s'], ['auto-grain', 'grain', x => x.toFixed(2)], ['auto-wild', 'wild', x => x.toFixed(2)]
+        ['auto-time', 'time', x => x.toFixed(2) + ' s'], ['auto-wild', 'wild', x => x.toFixed(2)]
       ];
       const QUALITY_STEPS = [2160, 1440, 1080, 720];
       const quality = { on: true, modes: {}, style: 0, height: 0, settle: 3000, frames: 0, time: 0 };
       let morph = null;      // transicao em andamento
+      let morphHold = 0;     // modo antigo que ainda esta na tela: as texturas dele nao podem ser soltas
       let screenFb = null;   // para onde vai a imagem final: null = tela
+      let screenMatte = false; // true: o Ferrofluid sai sem fundo, com transparencia
       const state = {
         style: 4,
         resApplyAll: false,
@@ -4830,9 +5007,11 @@
       // Plasma: mesma area e mesmos ajustes de som de fabrica do Solar
       perModeProfiles["7"] = JSON.parse(JSON.stringify({ ...perModeProfiles["5"], s5: undefined }));
       perModeProfiles["7"].s7 = { ...newPlasmaLook(), own: PLASMA_PALETTES[0].map(c => c.slice()) };
+      Object.assign(perModeProfiles["7"].audio, { sens: 8, gain: 2.1, gate: 0.03, smoothing: 0.06, antiFlicker: 1, bassAtt: 1.5, bandBass: 2.30, bandMid: 2.25, bandTreb: 2.30, presetKey: 'manual' });
       // Ferrofluid: mesma area e mesmos ajustes de som de fabrica do Solar
       perModeProfiles["8"] = JSON.parse(JSON.stringify({ ...perModeProfiles["5"], s5: undefined }));
       perModeProfiles["8"].s8 = { ...newFerroLook(), own: FERRO_PALETTES[0].map(c => c.slice()) };
+      Object.assign(perModeProfiles["8"].audio, { bandBass: 2.15, bandMid: 1.40, bandTreb: 1.90, presetKey: 'manual' });
       const perModeFormat = {
         4: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08,
         circleBlur: 0.0, fisheye: 0.0 },
@@ -5770,12 +5949,13 @@
         return targets[name];
       };
       const freeUnusedTargets = (style) => {
-        if (style !== 3) freeWater();
-        if (style !== 6) freeVortex();
-        if (style !== 7) freePlasma();
-        if (style !== 8) freeFerro();
-        if (style !== 2 && !(state.persistence > 0.01)) { freeTarget('trailA'); freeTarget('trailB'); }
-        if (style !== 2 && style !== 4 && !(state.persistence > 0.01)) freeTarget('curr');
+        const gone = (k) => style !== k && morphHold !== k;
+        if (gone(3)) freeWater();
+        if (gone(8)) freeFerro();
+        if (gone(7)) freePlasma();
+        if (gone(6)) freeVortex();
+        if (gone(2) && !(state.persistence > 0.01)) { freeTarget('trailA'); freeTarget('trailB'); }
+        if (gone(2) && gone(4) && !(state.persistence > 0.01)) freeTarget('curr');
       };
       const clearTargets = () => {
         gl.clearColor(0, 0, 0, 1);
@@ -6393,7 +6573,7 @@
           const box = root.getElementById(id);
           if (!box || box.dataset.bound) continue;
           box.dataset.bound = '1';
-          box.onchange = (e) => { state.s7[k] = e.target.checked; setCheckedAll(id, e.target.checked); };
+          box.onchange = (e) => { state.s7[k] = e.target.checked; setCheckedAll(id, e.target.checked); if (k === 'glass' && !e.target.checked) cleanScreen(); };
         }
 
         // Ferrofluid
@@ -6711,7 +6891,7 @@
         syncModeMarkersEverywhere(style);
         syncCircleUIEverywhere();
         applyResolution(state.resHeight); // cada modo tem o proprio limite da qualidade automatica
-        clearTargets();
+        if (!morphHold) clearTargets();
       };
 
       // Ajustes e mapeamento ficam salvos neste navegador
@@ -6772,7 +6952,7 @@
         endMorph();
         state.auto = { ...mergeSaved(newAuto(), saved?.auto), on: false }; // sempre volta desligada
         state.auto.modes = { ...state.auto.modes };
-        state.auto.time = state.auto.time > 2 ? 1.3 : Math.max(0.5, state.auto.time); // antes ia ate 12 s
+        state.auto.time = state.auto.time > 1.5 ? 1 : Math.max(0.5, state.auto.time);
         quality.on = saved?.autoQuality !== false; quality.modes = {};
         setCheckedAll('p-auto-quality', quality.on);
         syncAutoUI();
@@ -7700,7 +7880,7 @@
         const M = FERRO_MAX, x = new Float32Array(M), y = new Float32Array(M), px = new Float32Array(M), py = new Float32Array(M), vx = new Float32Array(M), vy = new Float32Array(M);
         const rho = new Float32Array(M), near = new Float32Array(M), next = new Int32Array(M), cell = new Int32Array(4096), pa = new Int32Array(FERRO_PAIRS), pb = new Int32Array(FERRO_PAIRS), pq = new Float32Array(FERRO_PAIRS);
         let last = 0;
-        const sim = { x, y, vx, vy, n: 0 };
+        const sim = { x, y, vx, vy, n: 0, goal: null };
         sim.fill = (n) => { // entra ou sai liquido aos poucos, sem sacudir o que ja esta la
           while (sim.n < n) { const i = sim.n++, r = 0.165 * Math.sqrt(Math.random()), a = Math.random() * Math.PI * 2; x[i] = Math.cos(a) * r; y[i] = Math.sin(a) * r; vx[i] = vy[i] = 0; }
           sim.n = Math.min(sim.n, n);
@@ -7717,6 +7897,11 @@
           }
           for (let i = 0; i < n; i++) {
             const X = x[i], Y = y[i]; let ax = 0, ay = -f.gravity;
+            if (sim.goal) { // transicao: cada gota corre para o seu lugar no desenho seguinte
+              const gx = sim.goal[i * 2] - X, gy = sim.goal[i * 2 + 1] - Y; ax = gx * 420; ay = gy * 420;
+              vx[i] = (vx[i] + ax * dt) * 0.86; vy[i] = (vy[i] + ay * dt) * 0.86; px[i] = X; py[i] = Y; x[i] = X + vx[i] * dt; y[i] = Y + vy[i] * dt; rho[i] = near[i] = 0;
+              continue;
+            }
             let mine = -1; // com varios dedos, cada parte do liquido vai para o mais proximo e a massa se divide
             if (f.split > 1) for (let k = 0, best = 1e9; k < f.split; k++) { const dx = magnets[k][0] - X, dy = magnets[k][1] - Y, d = dx * dx + dy * dy; if (d < best) { best = d; mine = k; } }
             for (let k = 0; k < magnets.length; k++) {
@@ -7748,7 +7933,7 @@
             }
             const k = key(cx, cy); next[i] = cell[k]; cell[k] = i;
           }
-          const s = dt * dt * 240 * 240 * H, K = 0.0085 * f.tension, KN = 0.0165;
+          const s = dt * dt * 240 * 240 * H * (sim.goal ? 0.25 : 1), K = 0.0085 * f.tension, KN = 0.0165;
           for (let k = 0; k < pairs; k++) {
             const i = pa[k], j = pb[k], q = pq[k]; let dx = x[j] - x[i], dy = y[j] - y[i]; const d = Math.hypot(dx, dy) || 1e-6;
             const press = K * (rho[i] + rho[j] - 9.8), pn = KN * (near[i] + near[j]);
@@ -7766,9 +7951,9 @@
         return sim;
       };
       const ferro = { sim: null, touches: new Map(), field: null, buffer: null, points: new Float32Array(FERRO_MAX * 2), owed: 0, kick: null, wait: 1, rest: 0, current: 0, spark: 0, body: 0, turn: 0.6, wobble: 0, look: null };
-      const freeFerro = () => { if (ferro.field) { gl.deleteFramebuffer(ferro.field.fb); gl.deleteTexture(ferro.field.tex); ferro.field = null; } ferro.touches.clear(); };
+      const freeFerro = () => { for (const k of ['field', 'thickA', 'thickB']) if (ferro[k]) { gl.deleteFramebuffer(ferro[k].fb); gl.deleteTexture(ferro[k].tex); ferro[k] = null; } ferro.touches.clear(); };
       const forgetPlasma = onContextReady;
-      onContextReady = () => { forgetPlasma?.(); ferro.field = ferro.buffer = null; };
+      onContextReady = () => { forgetPlasma?.(); ferro.field = ferro.thickA = ferro.thickB = ferro.buffer = null; };
       // Tamanho do recipiente em unidades do liquido: o circulo do projetor ou a tela
       const ferroSpace = () => {
         const minRes = Math.min(cvs.width, cvs.height), zoom = state.s8.zoom, lens = state.fisheye > 0.001 ? 1.5 : 1;
@@ -7807,11 +7992,11 @@
           held.push([x / sp.zoom, y / sp.zoom, 15 * s.touch]);
         }
         const f = { magnets: [], modes: [], gravity: 1.15 * s.gravity, drag: 4.2, visc: s.visc, tension: s.tension, spin: s.spin * (0.8 + 1.4 * v.body), round: sp.round, box: sp.box };
-        v.owed = Math.min(0.06, v.owed + dt * s.speed);
+        v.owed = Math.min(0.06, v.owed + dt * (v.gather > 0 || v.sim.goal ? Math.max(1, s.speed) / Math.max(0.6, Math.min(1.5, state.auto.time)) : s.speed)); // na transicao o liquido acompanha a duracao dela
         let peak = 0;
         while (v.owed >= FERRO_STEP) {
           v.owed -= FERRO_STEP;
-          const k = v.kick; let pull = 1.9 + 5.5 * v.body * react * s.magnet, tight = 0;
+          const k = v.kick; let pull = 1.9 + 1.5 * s.gravity * (1 - life) + 5.5 * v.body * react * s.magnet, tight = 0;
           f.modes.length = 0;
           if (k) {
             k.t += FERRO_STEP;
@@ -7822,6 +8007,7 @@
               f.modes.push({ m: k.m, a: k.a, amp: open * w }, { m: k.m2, a: k.a2, amp: 8 * w * s.splash }, { m: k.m3, a: k.a3, amp: 9 * w * s.splash });
             } else if (k.t > 0.30) pull += 5 * Math.min(1, (k.t - 0.30) / 0.15) * Math.min(1, k.p) * Math.exp(-(k.t - 0.30) / 1.2);
           }
+          if (v.gather > 0) { v.gather -= FERRO_STEP * 2.2; pull += 13 * Math.sin(Math.max(0, v.gather) * Math.PI); }
           if (v.spark > 0.02) { v.wobble += FERRO_STEP * 9; f.modes.push({ m: 7, a: v.wobble, amp: 7 * v.spark * s.ripple * react }); }
           peak = Math.max(peak, tight * s.magnet);
           f.split = held.length;
@@ -7836,7 +8022,7 @@
       const drawFerro = () => {
         const v = ferro, sp = v.space || ferroSpace(), rows = 620, cols = Math.min(1500, Math.round(rows * sp.span[0] / sp.span[1])), add = waterFormat && (waterFormat !== gl.FLOAT || gl.getExtension('EXT_float_blend'));
         gl.activeTexture(gl.TEXTURE0);
-        if (!v.field || v.field.w !== cols) { const keep = new Map(v.touches); freeFerro(); keep.forEach((t, k) => v.touches.set(k, t)); v.field = add ? createWaterTarget(cols, rows, waterFormat) : createTarget(gl, cols, rows); }
+        if (!v.field || v.field.w !== cols) { const keep = new Map(v.touches); freeFerro(); keep.forEach((t, k) => v.touches.set(k, t)); for (const [k, d] of [['field', 1], ['thickA', 2], ['thickB', 2]]) { const w = Math.round(cols / d), h = Math.round(rows / d); v[k] = add ? createWaterTarget(w, h, waterFormat) : createTarget(gl, w, h); } }
         const { p, u } = programs.ink, n = v.sim ? v.sim.n : 0, at = gl.getAttribLocation(p, 'position');
         for (let i = 0; i < n; i++) { v.points[i * 2] = (v.sim.x[i] + v.sim.vx[i] * v.owed) * sp.zoom; v.points[i * 2 + 1] = (v.sim.y[i] + v.sim.vy[i] * v.owed) * sp.zoom; }
         if (!v.buffer) { v.buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v.buffer); gl.bufferData(gl.ARRAY_BUFFER, v.points.byteLength, gl.DYNAMIC_DRAW); }
@@ -7846,6 +8032,13 @@
         gl.useProgram(p); gl.uniform2f(u('u_scale'), 2 / sp.span[0], 2 / sp.span[1]); gl.uniform1f(u('u_size'), 2 * 0.036 * sp.zoom * rows / sp.span[1]);
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArrays(gl.POINTS, 0, n); gl.disable(gl.BLEND);
         gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        const T = programs.thick, reach = 0.0095 * sp.zoom; // volume: o contorno suavizado vira altura
+        gl.useProgram(T.p); gl.viewport(0, 0, v.thickA.w, v.thickA.h);
+        gl.uniform2f(T.u('u_px'), 1 / v.thickA.w, 1 / v.thickA.h); gl.uniform2f(T.u('u_span'), sp.span[0], sp.span[1]);
+        for (const [to, from, dx, dy, last] of [[v.thickA, v.field, reach * 0.3 / sp.span[0], 0, 0], [v.thickB, v.thickA, 0, reach * 0.3 / sp.span[1], 2], [v.thickA, v.thickB, reach / sp.span[0], 0, 2], [v.thickB, v.thickA, 0, reach / sp.span[1], 1]]) {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, to.fb); bindTex(0, from.tex, T.u('u_from'));
+          gl.uniform2f(T.u('u_step'), dx, dy); gl.uniform1f(T.u('u_last'), last); gl.drawArrays(gl.TRIANGLES, 0, 6);
+        }
       };
 
       const setStyleUniforms = {
@@ -7947,10 +8140,10 @@
         },
         8: (u) => {
           const s = state.s8, v = ferro, sp = v.space || ferroSpace(), at = v.at || [0, 0.03];
-          bindTex(3, v.field ? v.field.tex : null, u('u_ffTex')); gl.uniform2f(u('u_ffSpan'), sp.span[0], sp.span[1]);
+          bindTex(3, v.field ? v.field.tex : null, u('u_ffTex')); bindTex(4, v.thickB ? v.thickB.tex : null, u('u_ffBody')); gl.uniform1f(u('u_ffMatte'), screenMatte ? 1 : 0); gl.uniform2f(u('u_ffSpan'), sp.span[0], sp.span[1]);
           gl.uniform3fv(u('u_ffBg'), s.col1); gl.uniform3fv(u('u_ffInk'), s.col2); gl.uniform3fv(u('u_ffTone'), s.col3);
           gl.uniform4f(u('u_ffLook'), s.gloss, s.light, s.field, 2 * Math.round(s.lines / 2));
-          gl.uniform4f(u('u_ffSpike'), s.spikes * (0.35 + 0.65 * Math.min(1.4, v.current)) * sp.zoom, Math.round(s.spikeCount), v.spark * s.ripple * Math.min(1.5, s.react), sp.zoom);
+          gl.uniform4f(u('u_ffSpike'), s.spikes * (0.40 + 0.60 * Math.min(1.4, v.current)), Math.round(s.spikeCount), v.spark * s.ripple * Math.min(1.5, s.react), sp.zoom);
           gl.uniform4f(u('u_ffMag'), at[0] * sp.zoom, at[1] * sp.zoom, v.turn, v.current);
         }
       };
@@ -8157,7 +8350,7 @@
         if (style === 7 && !state.isGrid) drawPlasma();
         if (style === 8 && !state.isGrid) drawFerro();
         const useOscTrail = (style === 2 && !state.isGrid && state.s2.decay > 0.01);
-        const usePersistTrail = (!state.isGrid && state.persistence > 0.01);
+        const usePersistTrail = (!state.isGrid && !morph && state.persistence > 0.01); // na transicao o rastro e de quem tem eco proprio
         const useTrail = useOscTrail || usePersistTrail;
         const useLens = (style === 4 && !state.isGrid);
         const scene = (useTrail || useLens) ? getTarget('curr') : null;
@@ -8221,129 +8414,161 @@
         warmupNextProgram();
       };
 
-      // TRANSICAO EM PARTICULAS. A ultima imagem do modo antigo se desfaz em graos que carregam a cor dela; eles voam em
-      // correntes, trocam de cor e pousam onde o modo novo (ja rodando por tras) tem luz.
-      const MORPH_GRID = 128, MORPH_MEET = 0.10; // em que ponto o destino dos graos e decidido
-      let hilbert = null;
-      const hilbertWalk = () => { // percorre a grade sem saltos: graos vizinhos seguem para lugares vizinhos
-        if (hilbert) return hilbert;
-        hilbert = new Uint16Array(MORPH_GRID * MORPH_GRID);
-        for (let i = 0; i < hilbert.length; i++) {
-          let x = 0, y = 0, t = i;
-          for (let n = 1; n < MORPH_GRID; n *= 2) {
-            const rx = 1 & (t >> 1), ry = 1 & (t ^ rx);
-            if (!ry) { if (rx) { x = n - 1 - x; y = n - 1 - y; } [x, y] = [y, x]; }
-            x += n * rx; y += n * ry; t >>= 2;
-          }
-          hilbert[i] = y * MORPH_GRID + x;
-        }
-        return hilbert;
-      };
-      // Fila de lugares conforme a luz da imagem: 16 mil posicoes numa textura; cada particula le a sua direto na placa
-      const scatterGrains = (tex) => {
-        const n = MORPH_GRID, rt = createTarget(gl, n, n), px = new Uint8Array(n * n * 4), { p, u } = programs.shrink;
-        gl.bindFramebuffer(gl.FRAMEBUFFER, rt.fb); gl.viewport(0, 0, n, n); gl.useProgram(p);
-        bindTex(0, tex, u('u_texA')); gl.drawArrays(gl.TRIANGLES, 0, 6);
-        gl.readPixels(0, 0, n, n, gl.RGBA, gl.UNSIGNED_BYTE, px);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(rt.fb);
-        const walk = hilbertWalk(), weight = (i) => { const v = px[walk[i] * 4] / 255; return Math.pow(v, 1.5) + 0.006; }, out = new Uint8Array(n * n * 4);
-        let total = 0;
-        for (let i = 0; i < walk.length; i++) total += weight(i);
-        for (let i = 0, k = 0, sum = weight(0); k < walk.length; k++) {
-          const goal = (k + Math.random()) * total / walk.length;
-          while (sum < goal && i < walk.length - 1) sum += weight(++i);
-          out[k * 4] = walk[i] % n; out[k * 4 + 1] = Math.floor(walk[i] / n);
-        }
-        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, rt.tex);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, out);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-        return rt.tex;
-      };
-      // A poeira e sempre a mesma: criada uma vez e reaproveitada em toda troca
-      const dust = { buffer: null, count: 0 };
-      const forgetFerro = onContextReady;
-      onContextReady = () => { forgetFerro?.(); dust.buffer = null; };
-      const getDust = () => {
-        const count = document.body.classList.contains('layout-mobile') || matchMedia('(pointer: coarse)').matches ? 110000 : 420000;
-        if (dust.buffer && dust.count === count) return dust;
-        if (dust.buffer) gl.deleteBuffer(dust.buffer);
-        const data = new Float32Array(count * 3);
-        for (let i = 0; i < count; i++) { data[i * 3] = (i + 0.5) / count; data[i * 3 + 1] = Math.random(); data[i * 3 + 2] = Math.random(); }
-        dust.buffer = gl.createBuffer(); dust.count = count;
-        gl.bindBuffer(gl.ARRAY_BUFFER, dust.buffer); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
-        return dust;
-      };
+      // TRANSICAO. O modo antigo e o novo rodam juntos, cada um na propria textura e com os proprios ajustes de imagem.
+      // Enquanto isso um mapa de movimento, refeito a cada quadro, leva o desenho antigo ate o novo (fs-flow).
+      const LOOK_ROWS = 120;
       const dropTarget = (rt) => { if (rt) { gl.deleteFramebuffer(rt.fb); gl.deleteTexture(rt.tex); } };
+      const viewNow = () => ({ style: state.style, bright: state.bright, circleEnable: state.circleEnable, circleCenter: { ...state.circleCenter }, circleRadius: state.circleRadius, circleFeather: state.circleFeather, circleBlur: state.circleBlur, fisheye: state.fisheye });
+      const withView = (view, fn) => { const keep = viewNow(); Object.assign(state, view); try { return fn(); } finally { Object.assign(state, keep); } };
       const endMorph = () => {
         if (!morph) return;
-        const m = morph; morph = null;
-        dropTarget(m.old); dropTarget(m.live); gl.deleteTexture(m.fromMap); if (m.toMap) gl.deleteTexture(m.toMap);
+        const m = morph; morph = null; morphHold = 0;
+        for (const k of ['texA', 'texB', 'lookA', 'lookB', 'spare', 'flowA', 'flowB']) dropTarget(m[k]);
+        if (ferro.sim) ferro.sim.goal = null;
+        freeUnusedTargets(state.style);
         applyTransform();
       };
-      const morphReady = () => ['morph', 'grain', 'shrink'].map(requestProgram).every(e => programReady(gl, e, parallelExt));
+      const morphReady = () => ['morph', 'look', 'flow'].map(requestProgram).every(e => programReady(gl, e, parallelExt));
       const beginMorph = (style) => {
         if (style === state.style || state.isGrid || contextLost) return false;
         const ready = [morphReady(), styleProgramsReady(style)];
         if (!ready.every(Boolean)) return false;
-        gl.activeTexture(gl.TEXTURE0);
-        const old = createTarget(gl, cvs.width, cvs.height), before = morph;
-        if (before) drawMorph(old.fb); // troca no meio de outra: parte do que esta na tela
-        else { screenFb = old.fb; try { renderFrame(0.001); } finally { screenFb = null; } }
-        const from = { corners: shownCorners().map(c => ({ ...c })), sat: state.sat, ring: state.circleEnable && [state.circleCenter.x, state.circleCenter.y, state.circleRadius] };
-        endMorph();
+        const before = morph, old = state.style, from = { view: viewNow(), corners: shownCorners().map(c => ({ ...c })), sat: state.sat };
+        let still = null;
+        if (before) { // troca no meio de outra: a imagem que esta na tela vira o ponto de partida
+          gl.activeTexture(gl.TEXTURE0); still = createTarget(gl, cvs.width, cvs.height); drawMorph(still.fb); endMorph();
+        }
         commitWheel();
-        saveCurrentModeProfile(state.style);
-        const fromMap = scatterGrains(old.tex);
-        getDust();
+        saveCurrentModeProfile(old);
+        morphHold = old;
         showStyle(style);
-        morph = { old, live: null, fromMap, toMap: null, from, go: 0, clock: Math.random() * 20, held: 0, met: false, beat: 0, seed: [Math.random(), Math.random(), Math.random() * 50], spin: Math.random() < 0.5 ? -1 : 1 };
+        morph = { from, texA: still, still: !!still, old, go: 0, clock: Math.random() * 20, held: 0, beat: 0, frames: 0, owedA: 0, owedB: 0, tones: null, seeded: false, turn: 0 };
+        if (style === 7) { // os raios nascem do centro
+          const sp = plasmaSpace(); plasma.axes = sp.axes.map(a => a * 0.12); plasma.orb = sp.orb * 0.2;
+          for (const b of plasma.bolts) { b.head = 0; b.age = 0; }
+        }
         applyTransform();
         return true;
       };
+      const morphTarget = (key, w, h, fine) => {
+        const m = morph;
+        if (m[key] && m[key].w === w && m[key].h === h) return m[key];
+        dropTarget(m[key]); gl.activeTexture(gl.TEXTURE0);
+        m[key] = fine && waterFormat ? createWaterTarget(w, h, waterFormat) : createTarget(gl, w, h);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, m[key].fb); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        return m[key];
+      };
+      const renderInto = (rt, dt) => {
+        screenFb = rt.fb; screenMatte = true;
+        try { renderFrame(dt); } finally { screenFb = null; screenMatte = false; }
+      };
+      const summarize = (tex, key, kind) => {
+        const h = LOOK_ROWS, w = Math.round(h * cvs.width / cvs.height), out = morphTarget(key, w, h, true), spare = morphTarget('spare', w, h, true), { p, u } = programs.look;
+        gl.viewport(0, 0, w, h); gl.useProgram(p); gl.uniform1f(u('u_matte'), kind === 8 ? 1 : 0);
+        for (const [to, from, dx, dy, first] of [[spare, tex, 1 / w, 1 / h, 1], [out, spare.tex, 1 / w, 0, 0], [spare, out.tex, 0, 1 / h, 0], [out, spare.tex, 0, 0, 0]]) {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, to.fb); bindTex(0, from, u('u_from'));
+          gl.uniform2f(u('u_step'), dx, dy); gl.uniform1f(u('u_first'), first); gl.drawArrays(gl.TRIANGLES, 0, 6);
+        }
+        return out;
+      };
+      // Le o resumo uma vez: cor media do modo e, para o ferrofluido, os pontos onde ha desenho
+      const readLook = (rt) => {
+        const { w, h } = rt, px = new Uint8Array(w * h * 4), flat = createTarget(gl, w, h), { p, u } = programs.look;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, flat.fb); gl.viewport(0, 0, w, h); gl.useProgram(p); // copia para 8 bits
+        bindTex(0, rt.tex, u('u_from')); gl.uniform2f(u('u_step'), 0, 0); gl.uniform1f(u('u_first'), 0); gl.drawArrays(gl.TRIANGLES, 0, 6);
+        gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        dropTarget(flat);
+        const sum = [0, 0, 0];
+        for (let i = 0; i < px.length; i += 4) for (let c = 0; c < 3; c++) sum[c] += px[i + c] * px[i + 3];
+        const top = Math.max(...sum, 1);
+        return { w, h, px, tone: sum.map(c => Math.max(0.12, c / top)) };
+      };
+      // Sorteia n pontos do desenho (em unidades do liquido), em ordem de angulo: cada gota anda pouco e sem cruzar as outras
+      const pointsOf = (look, n, zoom, box) => {
+        const { w, h, px } = look, minRes = Math.min(cvs.width, cvs.height), c = state.circleEnable ? state.circleCenter : { x: 0.5, y: 0.5 }, sums = new Float32Array(w * h), out = [];
+        let total = 0, top = 0;
+        for (let i = 3; i < px.length; i += 4) top = Math.max(top, px[i] / 255);
+        const floor = top * 0.52; // so o desenho em si: nevoa e brilho fraco nao contam
+        for (let i = 0; i < w * h; i++) { const a = px[i * 4 + 3] / 255; total += Math.max(0, a - floor); sums[i] = total; }
+        if (total < 1) return null;
+        for (let k = 0, i = 0; k < n; k++) {
+          const goal = (k + Math.random()) / n * total;
+          while (i < w * h - 1 && sums[i] < goal) i++;
+          const x = (((i % w) + Math.random()) / w - c.x) * cvs.width / minRes / zoom, y = ((Math.floor(i / w) + Math.random()) / h - c.y) * cvs.height / minRes / zoom;
+          out.push([x, y]);
+        }
+        return out.sort((a, b) => Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0]));
+      };
+      const seedFerro = (look) => {
+        const v = ferro, sim = v.sim, sp = v.space || ferroSpace(), pts = sim && pointsOf(look, sim.n, sp.zoom);
+        if (!pts) return;
+        pts.forEach(([x, y], i) => { sim.x[i] = x; sim.y[i] = y; sim.vx[i] = -y * 0.8; sim.vy[i] = x * 0.8; });
+        v.gather = 1; // por um instante o ima puxa de longe
+      };
+      const scatterFerro = (look) => {
+        const v = ferro, sim = v.sim, sp = v.space || ferroSpace(), pts = sim && pointsOf(look, sim.n, sp.zoom);
+        if (!pts) return;
+        const order = Array.from({ length: sim.n }, (_, i) => i).sort((a, b) => Math.atan2(sim.y[a], sim.x[a]) - Math.atan2(sim.y[b], sim.x[b]));
+        sim.goal = new Float32Array(sim.n * 2);
+        order.forEach((i, k) => { sim.goal[i * 2] = pts[k][0]; sim.goal[i * 2 + 1] = pts[k][1]; });
+      };
+      const plateOf = (kind, bright, other) => kind === 3 && other === 8 ? plateOf(8, bright) : kind === 8 ? [...state.s8.col1.map(c => c * Math.max(0.2, Math.min(2.5, bright)) / 1.35), state.s8.light] : [0, 0, 0, 0];
       const drawMorph = (fb) => {
-        const m = morph, a = state.auto, minRes = Math.min(cvs.width, cvs.height);
-        const common = (u) => {
-          bindTex(0, m.old.tex, u('u_texA')); bindTex(1, m.live ? m.live.tex : m.old.tex, u('u_texB'));
-          gl.uniform1f(u('u_go'), m.go); gl.uniform1f(u('u_aspect'), cvs.width / cvs.height); gl.uniform1f(u('u_clock'), m.clock);
-          gl.uniform3fv(u('u_seed'), m.seed);
-        };
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, cvs.width, cvs.height);
-        gl.useProgram(programs.morph.p); common(programs.morph.u);
-        gl.uniform2f(programs.morph.u('u_res'), cvs.width, cvs.height); gl.uniform1f(programs.morph.u('u_cell'), Math.max(1, Math.round(minRes / 1080 * a.grain)));
+        const m = morph, { p, u } = programs.morph, minRes = Math.min(cvs.width, cvs.height), c = state.circleEnable ? state.circleCenter : { x: 0.5, y: 0.5 }, s2 = state.s2;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, cvs.width, cvs.height); gl.useProgram(p);
+        bindTex(0, m.texA.tex, u('u_texA')); bindTex(1, (m.texB || m.texA).tex, u('u_texB'));
+        bindTex(3, m.lookA ? m.lookA.tex : null, u('u_lookA')); bindTex(4, m.lookB ? m.lookB.tex : null, u('u_lookB')); bindTex(5, m.flowA ? m.flowA.tex : null, u('u_flow'));
+        gl.uniform2f(u('u_res'), cvs.width, cvs.height); gl.uniform2f(u('u_center'), c.x, c.y);
+        gl.uniform1f(u('u_go'), m.go); gl.uniform1f(u('u_clock'), m.clock); gl.uniform1f(u('u_wild'), state.auto.wild); gl.uniform1f(u('u_beat'), m.beat);
+        gl.uniform1f(u('u_kindA'), m.still ? 0 : m.old); gl.uniform1f(u('u_kindB'), state.style);
+        gl.uniform1f(u('u_flowOn'), waterFormat && m.flowA ? 1 : 0);
+        gl.uniform1f(u('u_reach'), state.circleEnable ? state.circleRadius : Math.hypot(cvs.width, cvs.height) / minRes / 2);
+        const t = m.tones || [[1, 1, 1], [1, 1, 1]];
+        gl.uniform4f(u('u_toneA'), ...t[0], 1); gl.uniform4f(u('u_toneB'), ...t[1], 1);
+        gl.uniform4f(u('u_plateA'), ...(m.still ? [0, 0, 0, 0] : plateOf(m.old, m.from.view.bright, state.style))); gl.uniform4f(u('u_plateB'), ...plateOf(state.style, state.bright, m.old));
+        gl.uniform4f(u('u_ring'), state.circleRadius, state.circleFeather, state.circleEnable ? 1 : 0, state.style === 8 || m.old === 8 ? state.fisheye : 0);
+        gl.uniform1f(u('u_clip'), state.circleEnable && m.from.view.circleEnable ? Math.min(0.5, Math.max(state.circleRadius, m.from.view.circleRadius)) : 0);
+        const n = Math.max(1, Math.min(6, Math.round(s2.lineCount))), span = [0, 0.34, 0.56, 0.72, 0.82, 0.90][n - 1] * Math.max(0, s2.lineSpacing), z = Math.max(0.4, Math.min(2.4, s2.zoom));
+        const rows = Array.from({ length: 6 }, (_, i) => i < n ? z * ((n === 1 ? 0 : span * (0.5 - i / (n - 1))) + (s2.lineOffsets[i] || 0)) : 0);
+        gl.uniform4f(u('u_rows0'), rows[0], rows[1], rows[2], rows[3]); gl.uniform4f(u('u_rows1'), rows[4], rows[5], n, n === 1 ? 0.5 : Math.max(0.05, span * z / (n - 1) / 2));
         gl.drawArrays(gl.TRIANGLES, 0, 6);
-        const { p, u } = programs.grain;
-        gl.useProgram(p); common(u);
-        const was = m.from.ring, c = state.circleCenter; // dos dois lados ha circulo: nada escapa para fora dele
-        gl.uniform4f(u('u_ring'), c.x * cvs.width, c.y * cvs.height, was ? Math.max(was[2], state.circleRadius) * minRes : 0, was && state.circleEnable ? 1 : 0);
-        gl.uniform1f(u('u_wild'), a.wild); gl.uniform1f(u('u_spin'), m.spin * Math.min(1.6, a.wild)); gl.uniform1f(u('u_beat'), m.beat);
-        bindTex(3, m.fromMap, u('u_fromMap')); bindTex(4, m.toMap || m.fromMap, u('u_toMap')); gl.uniform1f(u('u_met'), m.toMap ? 1 : 0);
-        gl.uniform1f(u('u_dot'), Math.max(1, minRes / 1080 * a.grain * 1.15));
-        gl.bindBuffer(gl.ARRAY_BUFFER, dust.buffer); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
-        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        gl.drawArrays(gl.POINTS, 0, dust.count);
-        gl.disable(gl.BLEND);
-        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       };
       const renderMorph = (dt) => {
         const m = morph;
         if (state.isGrid) { endMorph(); renderFrame(dt); return; }
         m.clock += dt; m.beat += (Math.min(1, audio.energy.bass) - m.beat) * (1 - Math.exp(-dt / 0.12));
-        const next = m.go + dt / state.auto.time;
-        // O destino so e sorteado quando o modo novo ja tem imagem (o Vortex monta o mapa aos poucos)
-        const waiting = !m.met && next >= MORPH_MEET && state.style === 6 && !vortex.map && m.held < 1.2;
-        if (waiting) m.held += dt; else m.go = next;
+        if (!m.still) withView(m.from.view, () => advancePhase(m.old));
+        // Um modo por quadro, alternando: o custo fica parecido com o de um modo so. Sobrando placa, os dois
+        const both = m.frames < 2 || dt < 0.0135, turnA = both || m.frames % 2 === 0;
+        m.frames++; m.owedA += dt; m.owedB += dt;
+        if (!m.still && turnA) {
+          const rt = morphTarget('texA', cvs.width, cvs.height);
+          withView(m.from.view, () => renderInto(rt, Math.min(0.05, m.owedA))); m.owedA = 0;
+        }
+        if (both || !turnA) { renderInto(morphTarget('texB', cvs.width, cvs.height), Math.min(0.05, m.owedB)); m.owedB = 0; }
+        // Comeca a andar quando o modo novo ja tem imagem (o Vortex monta o mapa aos poucos); ate la o antigo segue normal
+        const waiting = m.go === 0 && state.style === 6 && !vortex.map && m.held < 3;
+        if (waiting) m.held += dt; else if (m.frames > 2) m.go += dt / state.auto.time;
         if (m.go >= 1) { endMorph(); renderFrame(dt); return; }
-        if (!m.live || m.live.w !== cvs.width || m.live.h !== cvs.height) {
-          dropTarget(m.live); gl.activeTexture(gl.TEXTURE0); m.live = createTarget(gl, cvs.width, cvs.height);
+        summarize(m.texA.tex, 'lookA', m.still ? 0 : m.old); summarize(m.texB.tex, 'lookB', state.style);
+        if (waterFormat) {
+          const { w, h } = m.lookA, { p, u } = programs.flow; morphTarget('flowA', w, h, true); morphTarget('flowB', w, h, true);
+          gl.viewport(0, 0, w, h); gl.useProgram(p); gl.uniform2f(u('u_px'), 1 / w, 1 / h);
+          bindTex(3, m.lookA.tex, u('u_lookA')); bindTex(4, m.lookB.tex, u('u_lookB'));
+          for (let i = 0; i < (m.frames < 4 ? 14 : 5); i++) {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, m.flowB.fb); bindTex(5, m.flowA.tex, u('u_flow')); gl.drawArrays(gl.TRIANGLES, 0, 6);
+            [m.flowA, m.flowB] = [m.flowB, m.flowA];
+          }
         }
-        screenFb = m.live.fb;
-        try { renderFrame(dt); } finally { screenFb = null; }
-        if (!m.met && m.go >= MORPH_MEET) {
-          m.met = true;
-          m.toMap = scatterGrains(m.live.tex);
+        if (!m.tones && !waiting) {
+          const a = readLook(m.lookA), b = readLook(m.lookB);
+          m.tones = [a.tone, b.tone];
+          if (state.style === 8 && m.old !== 3) seedFerro(a);
         }
+        if (m.old === 8 && !m.still && !m.seeded && state.style !== 3 && m.go > 0.10) { m.seeded = true; const b = readLook(m.lookB); m.tones[1] = b.tone; scatterFerro(b); }
         applyTransform();
         drawMorph(null);
+        warmupNextProgram();
       };
       const paintFrame = (dt) => { if (morph) renderMorph(dt); else renderFrame(dt); };
 
