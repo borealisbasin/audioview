@@ -1284,6 +1284,8 @@
                 <button type="button" class="osc-line-chip" data-lines="2">2</button>
                 <button type="button" class="osc-line-chip" data-lines="3">3</button>
                 <button type="button" class="osc-line-chip active" data-lines="4">4</button>
+                <button type="button" class="osc-line-chip" data-lines="5">5</button>
+                <button type="button" class="osc-line-chip" data-lines="6">6</button>
               </div>
             </div>
 
@@ -1294,7 +1296,7 @@
                 <span class="ctrl-val" id="v2-line-spacing">100%</span>
               </div>
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:9.5px; font-family:var(--font-mono); color:var(--accent-cyan);">
-                <span id="p2-drag-hint">Ctrl + Clique na tela: mover linha</span>
+                <span id="p2-drag-hint">Arraste na tela: mover linha</span>
                 <button type="button" id="btn-osc-reset-offsets" class="drawer-mini-btn" style="padding:2px 6px;">Resetar</button>
               </div>
             </div>
@@ -1315,6 +1317,7 @@
               </div>
             </div>
 
+            <div class="ctrl-row"><label title="Neste modo o Anti-Flicker geral fica sempre em 100%. O boost suaviza além disso">Boost Anti-Flicker</label><input type="range" id="p2-af-boost" min="0" max="1" step="0.01" value="0.50"><span class="ctrl-val" id="v2-af-boost">50%</span></div>
             <div class="ctrl-row"><label>Decay / Eco (Vulto)</label><input type="range" id="p2-decay" min="0.00" max="0.94" step="0.02" value="0.72"><span class="ctrl-val" id="v2-decay">72%</span></div>
             <div class="ctrl-row"><label>Amplitude</label><input type="range" id="p2-amp" min="0.20" max="2.50" step="0.05" value="1.25"><span class="ctrl-val" id="v2-amp">1.25</span></div>
             <div class="ctrl-row"><label>Frequência Base</label><input type="range" id="p2-freq" min="0.50" max="6.00" step="0.10" value="1.80"><span class="ctrl-val" id="v2-freq">1.80</span></div>
@@ -1407,43 +1410,36 @@
         <details open>
           <summary>Liquid Pro (Área Ativa)</summary>
           <div class="section-body">
-            <div class="ctrl-row"><label>Paleta de Cores</label>
-              <div style="display:flex; align-items:center; gap:5px; max-width:60%; flex:1; justify-content:flex-end;">
-                <select id="p3-palette" style="max-width:106px; padding:5px 6px;">
-                  <option value="5" selected>Ocean</option>
-                  <option value="4">Seu</option>
-                  <option value="0">Neon</option>
-                  <option value="1">Cyber</option>
-                  <option value="2">Fogo Vulcão</option>
-                  <option value="3">Acid</option>
+            <div class="ctrl-row"><label>Preset</label>
+              <div style="display:flex; align-items:center; gap:5px; max-width:72%; flex:1; justify-content:flex-end;">
+                <select id="p3-palette" style="max-width:138px; padding:5px 6px;">
+                  <option value="5" selected>Caribbean</option>
+                  <option value="4">Personalizado</option>
                 </select>
-                <button type="button" class="swatch-btn" id="p3-col1" data-palette-sel="p3-palette" style="background:#062e42;" title="Cor 1"></button>
+                <button type="button" class="swatch-btn" id="p3-col1" data-palette-sel="p3-palette" style="background:#00c7ff;" title="Cor 1"></button>
                 <button type="button" class="swatch-btn" id="p3-col2" data-palette-sel="p3-palette" style="background:#014453;" title="Cor 2"></button>
-                <button type="button" class="swatch-btn" id="p3-col3" data-palette-sel="p3-palette" style="background:#00ccd6;" title="Cor 3"></button>
+                <button type="button" class="swatch-btn" id="p3-col3" data-palette-sel="p3-palette" style="background:#0d1f59;" title="Cor 3"></button>
               </div>
             </div>
-            <div class="ctrl-row"><label>Reatividade</label><input type="range" id="p3-react" min="0.2" max="2.5" step="0.05" value="1.40"><span class="ctrl-val" id="v3-react">1.40</span></div>
-            <div class="ctrl-row"><label>Distorção / Warp</label><input type="range" id="p3-warp" min="0.4" max="3.0" step="0.05" value="1.55"><span class="ctrl-val" id="v3-warp">1.55</span></div>
-            <div class="ctrl-row"><label>Velocidade</label><input type="range" id="p3-speed" min="0.1" max="2.5" step="0.05" value="0.95"><span class="ctrl-val" id="v3-speed">0.95</span></div>
-            <div class="ctrl-row"><label>Escala</label><input type="range" id="p3-scale" min="0.8" max="4.0" step="0.05" value="2.10"><span class="ctrl-val" id="v3-scale">2.10</span></div>
-            <div class="ctrl-row"><label>Reflexo Specular</label><input type="range" id="p3-spec" min="0.2" max="2.5" step="0.05" value="1.35"><span class="ctrl-val" id="v3-spec">1.35</span></div>
-            <div class="ctrl-row"><label>Raio Toque</label><input type="range" id="p3-touch-radius" min="0.08" max="1.00" step="0.02" value="1.00"><span class="ctrl-val" id="v3-touch-radius">100%</span></div>
-            <div class="ctrl-row"><label>Força do Toque</label><input type="range" id="p3-touch-force" min="0.10" max="3.00" step="0.05" value="1.00"><span class="ctrl-val" id="v3-touch-force">1.00</span></div>
-            <div class="ctrl-row"><label>Gravidade</label><input type="range" id="p3-gravity" min="0.10" max="3.00" step="0.05" value="1.00"><span class="ctrl-val" id="v3-gravity">1.00</span></div>
-            <div class="ctrl-row"><label>Viscosidade</label><input type="range" id="p3-viscosity" min="0" max="1" step="0.01" value="0.25"><span class="ctrl-val" id="v3-viscosity">25%</span></div>
-            <div class="ctrl-row"><label title="Reflexos miúdos das ondas pequenas: 0% remove">Ondinhas</label><input type="range" id="p3-fine-waves" min="0" max="1" step="0.01" value="0.35"><span class="ctrl-val" id="v3-fine-waves">35%</span></div>
-            <div class="ctrl-row"><label>Luz Natural</label><input type="range" id="p3-sun" min="0" max="2.5" step="0.05" value="1.00"><span class="ctrl-val" id="v3-sun">100%</span></div>
-            <div class="ctrl-row"><label title="Esquerda: luz quente. Direita: luz fria">Temperatura da Luz</label><input type="range" id="p3-sun-temp" min="2500" max="11000" step="100" value="6500"><span class="ctrl-val" id="v3-sun-temp">6500K</span></div>
-            <div class="ctrl-row"><label>Reflexos da Luz</label><input type="range" id="p3-glint" min="0" max="3" step="0.05" value="1.00"><span class="ctrl-val" id="v3-glint">100%</span></div>
-            <label class="check-row" title="Traça raios de sombra, reflexo e luz dentro da água. Pesa mais na placa de vídeo">
-              <input type="checkbox" id="p3-rtx">
-              <span>RTX (raios de luz detalhados, mais pesado)</span>
-            </label>
-            <label class="check-row">
-              <input type="checkbox" id="p3-pin-mode">
-              <span>Fixar</span>
-            </label>
-            <button type="button" id="btn-p3-clear-pins" class="btn-sub" title="Solta todos os pontos fixos e deixa a água acalmar">Limpar pontos</button>
+            <div class="ctrl-row"><label>Reatividade</label><input type="range" id="p3-react" min="0.2" max="2.5" step="0.05" value="1.45"><span class="ctrl-val" id="v3-react">1.45</span></div>
+            <div class="ctrl-row"><label>Distorção / Warp</label><input type="range" id="p3-warp" min="0.33" max="1" step="0.01" value="0.33"><span class="ctrl-val" id="v3-warp">0.33</span></div>
+            <div class="ctrl-row"><label>Velocidade</label><input type="range" id="p3-speed" min="0.1" max="2.5" step="0.05" value="0.45"><span class="ctrl-val" id="v3-speed">0.45</span></div>
+            <div class="ctrl-row"><label>Escala</label><input type="range" id="p3-scale" min="0.8" max="4.0" step="0.05" value="4.0"><span class="ctrl-val" id="v3-scale">4.00</span></div>
+            <div class="ctrl-row"><label>Reflexo Specular</label><input type="range" id="p3-spec" min="0.2" max="2.5" step="0.05" value="2.5"><span class="ctrl-val" id="v3-spec">2.50</span></div>
+            <div class="ctrl-row"><label>Raio Toque</label><input type="range" id="p3-touch-radius" min="0.08" max="1.00" step="0.02" value="0.1"><span class="ctrl-val" id="v3-touch-radius">10%</span></div>
+            <div class="ctrl-row"><label>Força do Toque</label><input type="range" id="p3-touch-force" min="0.10" max="3.00" step="0.05" value="2.25"><span class="ctrl-val" id="v3-touch-force">2.25</span></div>
+            <div class="ctrl-row"><label>Gravidade</label><input type="range" id="p3-gravity" min="0.10" max="3.00" step="0.05" value="2.7"><span class="ctrl-val" id="v3-gravity">2.70</span></div>
+            <div class="ctrl-row"><label>Viscosidade</label><input type="range" id="p3-viscosity" min="0" max="1" step="0.01" value="0.09"><span class="ctrl-val" id="v3-viscosity">9%</span></div>
+            <div class="ctrl-row"><label title="Quantidade de ondas: 0% deixa a água quase lisa">Ondas</label><input type="range" id="p3-fine-waves" min="0" max="1" step="0.01" value="0.32"><span class="ctrl-val" id="v3-fine-waves">32%</span></div>
+            <div class="ctrl-row"><label title="Distância entre as ondas">Espaçamento das Ondas</label><input type="range" id="p3-wave-space" min="1" max="15" step="0.5" value="1.5"><span class="ctrl-val" id="v3-wave-space">1.5x</span></div>
+            <div class="ctrl-row"><label>Luz Natural</label><input type="range" id="p3-sun" min="0" max="1" step="0.05" value="0.4"><span class="ctrl-val" id="v3-sun">40%</span></div>
+            <div class="ctrl-row"><label title="De que lado da tela o sol ilumina">Direção do Sol</label><input type="range" id="p3-sun-angle" min="0" max="360" step="1" value="194"><span class="ctrl-val" id="v3-sun-angle">← 194°</span></div>
+            <div class="ctrl-row"><label title="Baixo: fim de tarde, reflexos longos. Alto: meio-dia">Altura do Sol</label><input type="range" id="p3-sun-height" min="12" max="85" step="1" value="47"><span class="ctrl-val" id="v3-sun-height">47°</span></div>
+            <div class="ctrl-row"><label title="Esquerda: luz quente. Direita: luz fria">Temperatura da Luz</label><input type="range" id="p3-sun-temp" min="2500" max="11000" step="100" value="6000"><span class="ctrl-val" id="v3-sun-temp">6000K</span></div>
+            <div class="ctrl-row"><label>Reflexos da Luz</label><input type="range" id="p3-glint" min="0" max="3" step="0.05" value="3.0"><span class="ctrl-val" id="v3-glint">300%</span></div>
+            <div class="ctrl-row"><label title="0% deixa a água limpa">Espuma</label><input type="range" id="p3-foam" min="0" max="1" step="0.01" value="0.16"><span class="ctrl-val" id="v3-foam">16%</span></div>
+            <div class="ctrl-row"><label title="Quanta espuma a música solta sozinha. A do toque não muda">Espuma com o Som</label><input type="range" id="p3-foam-sound" min="0" max="1" step="0.01" value="0.68"><span class="ctrl-val" id="v3-foam-sound">68%</span></div>
+            <button type="button" id="btn-p3-perf" class="btn-sub" title="Calcula ondas e luz em mapas menores. A resolução da tela não muda">DESEMPENHO: OFF</button>
           </div>
         </details>
       </div>
@@ -1576,28 +1572,33 @@
     uniform float u_oscLineCount;
     uniform float u_oscLineSpacing;
     uniform vec4 u_oscLineOffsets;
+    uniform vec2 u_oscLineOffsets2;
 
     uniform vec3 u_neonCol1, u_neonCol2, u_neonCol3;
     uniform float u_neonReact, u_neonWarp, u_neonScale, u_neonSpec;
     uniform float u_neonTouchRadius;
     uniform vec3 u_sunCol;
-    uniform float u_sunPower, u_glint, u_fineWaves, u_waterGrav;
-    #ifdef RTX
-    const bool u_rtx = true;
-    #else
-    const bool u_rtx = false; // sem RTX nada disso entra no programa
-    #endif
+    uniform vec3 u_sunDir;
+    uniform float u_sunPower, u_glint, u_fineWaves, u_waveSpace, u_waterGrav, u_foamAmt, u_waveLive;
+    uniform vec3 u_waveSound; // grave, medio e agudo ja amaciados: o som muda o mar aos poucos, sem tremer
     uniform vec2 u_rippleCenter;
     uniform float u_rippleStrength, u_rippleTime;
     uniform vec4 u_trail0, u_trail1, u_trail2, u_trail3;
     uniform vec4 u_trail4, u_trail5, u_trail6, u_trail7;
-    uniform vec4 u_pin0, u_pin1, u_pin2, u_pin3;
     #ifdef FLUID
     uniform sampler2D u_water, u_drift; // simulacao: correnteza (rg), altura (b), espuma (a) / deslocamento da agua
     uniform vec2 u_waterSpan, u_waterPx;
     // Parte larga e suave da agua, calculada antes em tamanho pequeno: ondulacao (r) e feixes de luz (g)
-    uniform sampler2D u_swell;
-    uniform vec2 u_swellSpan;
+    uniform sampler2D u_swell; // e inclinacao da agua ja sem os degraus da grade (ba)
+    uniform sampler2D u_foam, u_light; // u_light: luz do sol que chegou ao fundo
+    uniform vec2 u_foamPx, u_lightPx;
+    uniform vec2 u_swellSpan, u_swellPx;
+    vec2 wSlope;
+    // Altura com filtro suave: a media de quatro leituras apaga o vaivem de celula em celula
+    float waterTap(vec2 q, vec2 o) {
+      return 0.25 * (texture2D(u_water, q + o).b + texture2D(u_water, q - o).b + texture2D(u_water, q + vec2(o.x, -o.y)).b + texture2D(u_water, q + vec2(-o.x, o.y)).b);
+    }
+    float waterLevel(vec2 q) { return 0.65 * waterTap(q, u_waterPx * 0.5) + 0.35 * waterTap(q, u_waterPx * 1.5); }
     #endif
 
     uniform int u_kdMode, u_kdPalette;
@@ -1689,6 +1690,15 @@
         if (bandIdx == 0) { bandEnergy = u_bass * 1.15; bandFreqMult = 0.65; }
         else if (bandIdx == 1) { bandEnergy = u_mid * 1.15; bandFreqMult = 1.45; }
         else { bandEnergy = u_treb * 1.25; bandFreqMult = 2.6; }
+      } else if (lineCount > 4) {
+        // 5 e 6 linhas: de cima (mexe menos) para baixo (mexe mais). A mais calma so entra com 6.
+        int k = lineCount == 5 ? bandIdx + 1 : bandIdx;
+        if (k == 0) { bandEnergy = (u_bass * 0.30 + u_mid * 0.45) * 0.55; bandFreqMult = 0.40; }
+        else if (k == 1) { bandEnergy = (u_bass * 0.45 + u_mid * 0.85) * 0.75; bandFreqMult = 0.70; }
+        else if (k == 2) { bandEnergy = u_bass * 1.10; bandFreqMult = 1.15; }
+        else if (k == 3) { bandEnergy = (u_mid * 0.85 + u_treb * 0.45); bandFreqMult = 1.95; }
+        else if (k == 4) { bandEnergy = (u_treb + u_fuzz * 0.5) * 1.25; bandFreqMult = 3.1; }
+        else { bandEnergy = (u_treb + u_fuzz * 0.7) * 1.55; bandFreqMult = 4.6; }
       } else {
         if (bandIdx == 0) { bandEnergy = u_bass * 1.25; bandFreqMult = 0.55; }
         else if (bandIdx == 1) { bandEnergy = (u_bass * 0.45 + u_mid * 0.85); bandFreqMult = 1.1; }
@@ -1717,7 +1727,9 @@
       if (idx == 0) return u_oscLineOffsets.x;
       if (idx == 1) return u_oscLineOffsets.y;
       if (idx == 2) return u_oscLineOffsets.z;
-      return u_oscLineOffsets.w;
+      if (idx == 3) return u_oscLineOffsets.w;
+      if (idx == 4) return u_oscLineOffsets2.x;
+      return u_oscLineOffsets2.y;
     }
 
     vec3 renderStyle2(vec2 uv) {
@@ -1747,11 +1759,11 @@
 
       {
         float xNorm = clamp((pView.x / max(aspect, 0.5)) * 0.56 + 0.5, 0.0, 1.0);
-        int count = int(clamp(u_oscLineCount, 1.0, 4.0) + 0.5);
-        float baseSpan = (count == 1) ? 0.0 : (count == 2 ? 0.34 : (count == 3 ? 0.56 : 0.72));
+        int count = int(clamp(u_oscLineCount, 1.0, 6.0) + 0.5);
+        float baseSpan = (count == 1) ? 0.0 : (count == 2 ? 0.34 : (count == 3 ? 0.56 : (count == 4 ? 0.72 : (count == 5 ? 0.82 : 0.90))));
         float spanY = baseSpan * max(0.0, u_oscLineSpacing);
 
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 6; i++) {
           if (i >= count) break;
           float tLine = (count == 1) ? 0.5 : float(i) / float(count - 1);
           float yBase = mix(spanY * 0.5, -spanY * 0.5, tLine) + getOscOffset(i);
@@ -1875,7 +1887,7 @@
       wLight = darkFirst ? u_neonCol3 : u_neonCol2;
       wDeep = darkFirst ? u_neonCol1 : u_neonCol3;
     }
-    // ---- Agua fotorrealista: ruido com derivada exata (valor, d/dx, d/dy), sem amostras extras ----
+    // Ruido com derivada exata (valor, d/dx, d/dy)
     vec2 waterDir(vec2 i) {
       vec3 q = fract(vec3(i.xyx) * vec3(0.1031, 0.1030, 0.0973));
       q += dot(q, q.yzx + 33.33);
@@ -1893,57 +1905,35 @@
       vec2 g = ga + w.x * (gb - ga) + w.y * (gc - ga) + w.x * w.y * (ga - gb - gc + gd) + dw * (vec2(b - a, c - a) + m * w.yx);
       return vec3(clamp(0.5 + 0.72 * (a + (b - a) * w.x + (c - a) * w.y + m * w.x * w.y), 0.0, 1.0), g * 0.72);
     }
-    // Uma familia de ondas com crista fina e vale largo. Devolve (altura, inclinacao)
-    vec3 waterTrain(vec2 p, vec2 dir, float freq, float travel, float seed) {
-      vec2 side = vec2(-dir.y, dir.x);
-      vec3 n = waterNoise(vec2(dot(p, dir) * freq - travel, dot(p, side) * freq * 0.48) + seed);
-      float c = 2.0 * n.x - 1.0, soft = sqrt(c * c + 0.035);
-      vec2 dq = -2.0 * c / soft * n.yz;
-      return vec3(1.0 - soft, (dir * dq.x + side * dq.y * 0.48) * freq);
-    }
-    // Micro-ondulacao sem direcao preferida: duas camadas giradas, para nao formar trama
-    vec2 waterRipple(vec2 p, float t) {
-      vec3 a = waterNoise(mat2(0.83, 0.56, -0.56, 0.83) * p * 6.5 + vec2(t * 1.1, -t * 0.8));
-      vec2 q = p + a.yz * 0.045;
-      vec3 b = waterNoise(mat2(0.36, -0.93, 0.93, 0.36) * q * 11.3 + vec2(-t * 1.5, t * 1.2) + 31.0);
-      return a.yz * mat2(0.83, 0.56, -0.56, 0.83) + b.yz * mat2(0.36, -0.93, 0.93, 0.36) * 0.75;
-    }
-    // Ondas de vento: soma de trens com crista fina, cada um empurrado pelo anterior. Devolve (altura, inclinacao)
-    vec3 waterChop(vec2 p, float t, float detail) {
+    // ---- A superficie: UMA so forma de agua. Tudo o que se ve (refracao, luz no fundo, reflexo) sai daqui ----
+    // Ondas senoidais de direcoes variadas; cada tamanho anda na sua velocidade, como em agua de verdade.
+    vec3 waterChop(vec2 p, float t) {
+      vec3 bendN = waterNoise(p * 0.55 / u_waveSpace * 3.0 + vec2(t * 0.020, -t * 0.015));
+      vec2 q = p + bendN.yz * 0.16 * u_waveSpace / 3.0;
+      float k = 5.4 / u_waveSpace, ang = 0.35;
+      float amount = u_fineWaves / 0.35, lift = pow(3.0 / u_waveSpace, 0.65);
       vec3 sum = vec3(0.0);
-      float freq = 1.9, amp = 1.0, total = 0.0, ang = 0.4;
-      // Cristas curvas e em grupos: retas longas cruzadas pareceriam trama de tecido
-      vec3 g1 = waterNoise(p * 0.75 + vec2(t * 0.10, -t * 0.07)), g2 = waterNoise(p * 1.9 - vec2(t * 0.13, t * 0.09) + 13.0);
-      vec2 q = p + g1.yz * 0.20 + g2.yz * 0.075;
-      for (int i = 0; i < 18; i++) {
-        float fi = float(i);
-        float keep = 1.0 - smoothstep(0.9, 2.4, freq * detail); // some antes de virar serrilhado
+      for (int i = 0; i < 13; i++) {
+        float fi = float(i), x = fi / 12.0;
+        // Quanto cada tamanho dobra a luz: as medias mandam; grave empurra as largas, agudo as miudas
+        float e = exp(-(x - 0.36) * (x - 0.36) / 0.085);
+        e *= x < 0.33 ? 0.80 + 0.45 * u_waveSound.x : (x < 0.70 ? 0.85 + 0.30 * u_waveSound.y : 0.60 + 0.60 * u_waveSound.z);
         vec2 dir = vec2(cos(ang), sin(ang));
-        float ph = dot(q, dir) * freq + t * sqrt(freq) * 1.55 + fi * 1.9;
-        float wave = exp(sin(ph) - 1.0);
-        float dw = wave * cos(ph);
-        // "Ondinhas": em 0% sobram so as ondas largas (e o laco para antes, mais leve)
-        float fine = smoothstep(3.0, 8.0, fi);
-        if (fine >= 1.0 && u_fineWaves < 0.01) break;
-        float group = mix(1.0, u_fineWaves, fine) * mix(1.0, 0.25 + 1.5 * (mod(fi, 2.0) < 0.5 ? g2.x : 1.0 - g2.x), smoothstep(3.0, 9.0, fi));
-        sum += vec3(wave, dir * dw * freq) * amp * keep * group;
-        q -= dir * dw * amp * 0.42 / freq; // crista mais aguda que o vale
-        total += amp;
-        freq *= 1.205; amp *= 0.815; ang += 2.399963; // angulo aureo: sem direcao repetida
+        float ph = dot(q, dir) * k - t * sqrt(k) * 0.62 + fi * 2.7;
+        // Marola larga que nunca para e cresce com a musica, mesmo com "Ondas" em zero
+        float swell = exp(-(x - 0.24) * (x - 0.24) / 0.022) * (0.18 + 0.60 * u_waveLive);
+        float a = (e * amount + swell) * lift * 1.22 / (k * k);
+        sum += vec3(a * sin(ph), dir * (a * k * cos(ph)));
+        k *= 1.225; ang += 2.399963; // angulo aureo: sem direcao repetida
       }
-      return vec3(sum.x / total * 2.0 - 0.85, sum.yz / 5.27);
+      return sum;
     }
     // Ceu refletido, tingido pela paleta
     vec3 waterSky(vec3 rd, float t) {
-      float up = clamp(rd.z, 0.0, 1.0);
-      vec3 zenith = mix(vec3(0.10, 0.24, 0.48), wBody, 0.45);
-      vec3 horizon = mix(vec3(0.74, 0.85, 0.95), wLight, 0.30);
-      vec3 sky = mix(horizon, zenith, pow(up, 0.75));
-      vec2 q = rd.xy / (up + 0.35);
-      float cloud = vnoise(q * 1.7 + t * 0.03) * 0.65 + vnoise(q * 4.1 - t * 0.02) * 0.35;
-      return mix(sky, vec3(0.92, 0.95, 0.98), smoothstep(0.45, 0.95, cloud) * 0.30);
+      vec3 zenith = mix(vec3(0.34, 0.50, 0.58), wLight, 0.25), horizon = mix(vec3(0.78, 0.87, 0.93), wLight, 0.18);
+      return mix(horizon, zenith, pow(clamp(rd.z, 0.0, 1.0), 0.8));
     }
-    // Rede de luz no fundo: raios dobrados pelas ondas se juntam em linhas curvas
+    // Rede de luz calculada por formula: so para placas sem a simulacao
     float waterCaustic(vec2 q, float t) {
       vec2 a = q;
       for (int i = 0; i < 4; i++) {
@@ -1951,76 +1941,78 @@
         a += vec2(sin(a.y * 1.35 + t * 0.9 + fi * 1.7), cos(a.x * 1.45 - t * 0.8 + fi * 2.3)) * 0.62;
         a = mat2(0.80, 0.60, -0.60, 0.80) * a * 1.12;
       }
-      float net = abs(sin(a.x) + sin(a.y)) * 0.5;
-      float glow = 1.0 - net;
-      return pow(glow, 8.0) * 0.32 + pow(glow, 3.0) * 0.24;
-    }
-    // Feixe de luz sob a superficie: claro onde a onda abre passagem para o sol
-    float waterBeam(vec2 q, float t) {
-      vec2 a = q * 1.55;
-      a += vec2(sin(a.y * 1.35 + t * 0.55), cos(a.x * 1.45 - t * 0.48)) * 0.75;
-      a = mat2(0.80, 0.60, -0.60, 0.80) * a * 1.25;
-      a += vec2(sin(a.y * 1.6 - t * 0.40), cos(a.x * 1.5 + t * 0.52)) * 0.50;
       float glow = 1.0 - abs(sin(a.x) + sin(a.y)) * 0.5;
-      return glow * glow * glow * glow;
+      return 0.45 + pow(glow, 12.0) * 4.5 + pow(glow, 3.0) * 0.6;
     }
-    // Soma dos feixes que o olhar atravessa ate o fundo
-    float waterBeams(vec2 p, vec2 bend, vec2 sunIn, float deep, float scale, float t, float marks, float grain) {
-      float beams = 0.0, reach = min(deep * 1.5 + 0.35, 2.4);
-      for (int i = 0; i < 14; i++) {
-        if (float(i) >= marks) break;
-        float d = (float(i) + grain) / marks * reach;
-        beams += waterBeam(p + bend * (d * 0.23 * scale) + sunIn * (d * 0.62), t) * exp(-d * 1.05);
-      }
-      return beams * reach / marks;
+    // Areia do fundo: marolas de areia que ondulam e deslizam devagar, como vistas por agua viva
+    vec3 waterSand(vec2 b, float zoom, float t) {
+      vec2 s = b + vec2(sin(b.y * 4.6 + t * 0.34) + 0.5 * sin(b.y * 9.1 - t * 0.27), cos(b.x * 4.1 - t * 0.29)) * 0.016 + t * vec2(0.0065, -0.0030);
+      vec3 big = waterNoise(s * 1.3 * zoom + vec2(4.0, 4.0 + t * 0.008)), mid = waterNoise(s * 4.1 * zoom + big.yz * 0.10 + 17.0);
+      float line = (s.x * 0.94 + s.y * 0.34) * 36.0 * zoom + (big.x - 0.5) * 13.0 + (mid.x - 0.5) * 6.0;
+      float patchy = smoothstep(0.32, 0.70, mid.x * 0.55 + big.x * 0.45);
+      float dunes = smoothstep(-0.55, 1.0, sin(line)) * patchy + 0.14 * smoothstep(-0.2, 1.0, sin(line * 2.3 + mid.x * 5.0)) * (1.0 - patchy);
+      float grain = hash21(floor(mod(b * 620.0, 4096.0)));
+      vec3 sand = mix(vec3(0.74, 0.72, 0.64), vec3(0.90, 0.87, 0.78), big.x);
+      return sand * (1.0 - 0.21 * dunes) * (0.93 + 0.14 * mid.x) * (0.965 + 0.07 * grain);
     }
-    // Espuma em rendas: paredes finas de bolhas, que fecham conforme a espuma acumula
+    // Luz e sombra que passam devagar pelo fundo, como nuvens sobre o mar
+    float waterClouds(vec2 b, float zoom, float t) {
+      vec3 a = waterNoise(b * vec2(0.95, 1.35) * zoom + vec2(t * 0.060, t * 0.022));
+      float c = waterNoise(mat2(0.80, 0.60, -0.60, 0.80) * b * 2.1 * zoom + a.yz * 0.22 - vec2(t * 0.036, -t * 0.050) + 40.0).x;
+      float m = a.x * 0.62 + c * 0.38;
+      return 1.0 - 0.46 * smoothstep(0.50, 0.74, m) + 0.24 * smoothstep(0.46, 0.24, m);
+    }
+    // Espuma: filamentos com furos. O desenho anda preso na agua; so a quantidade muda, devagar
     float waterLace(vec2 q, float amount, float t) {
-      vec2 warp = (waterNoise(q * 0.55 + 3.1).yz) * 0.35;
-      vec2 big = dgVoronoi(q + warp, t * 0.30);
-      vec2 fine = dgVoronoi(q * 2.7 - warp * 1.6 + 4.3, t * 0.42);
-      float web = 1.0 - smoothstep(0.0, 0.05 + 0.22 * amount, big.y);
-      float bubbles = 1.0 - smoothstep(0.0, 0.08 + 0.30 * amount, fine.y);
-      float grain = 0.72 + 0.28 * vnoise(q * 13.0);
-      return clamp(web * (0.30 + 0.70 * bubbles) + bubbles * amount * amount * 0.40, 0.0, 1.0) * grain * smoothstep(0.10, 0.62, amount);
+      vec3 a = waterNoise(q * 2.7 + 3.0);
+      vec2 w = q + a.yz * 0.07;
+      vec3 b = waterNoise(mat2(0.80, 0.60, -0.60, 0.80) * w * 6.5 + 11.0);
+      w += b.yz * 0.022;
+      float c = waterNoise(mat2(0.28, -0.96, 0.96, 0.28) * w * 15.0 + t * 0.02).x;
+      float d = waterNoise(w * 34.0 + 5.0).x;
+      float body = (1.0 - abs(2.0 * a.x - 1.0)) * 0.26 + (1.0 - abs(2.0 * b.x - 1.0)) * 0.36 + (1.0 - abs(2.0 * c - 1.0)) * 0.26 + d * 0.20;
+      float edge = 0.99 - amount * 0.27;
+      float strands = smoothstep(edge - 0.06, edge + 0.20, body);
+      float haze = smoothstep(edge - 0.34, edge + 0.10, body) * 0.16 * amount; // microbolhas em volta
+      return strands * (0.55 + 0.60 * d) + haze;
     }
 
     vec3 renderStyle3(vec2 uv) {
       waterTones();
       float aDrive = clamp(u_audio, 0.0, 1.0);
-      float react = clamp(u_neonReact, 0.2, 2.5), warpAmt = clamp(u_neonWarp, 0.4, 3.0);
-      float t = u_t;
-      vec2 p = uv * clamp(u_neonScale, 0.8, 4.0);
-      float rScale = clamp(u_neonTouchRadius, 0.08, 1.0);
-      float radBase = mix(0.14, 0.56, rScale);
-      vec4 water = vec4(0.0);
-      vec2 slope = vec2(0.0);
-      float ripples = 0.0, curve = 0.0;
-      vec2 carried = vec2(0.0);
-      #ifdef FLUID
+      float react = clamp(u_neonReact, 0.2, 2.5), focus = 0.115 * clamp(u_neonWarp, 0.4, 3.0) / 0.9;
+      float t = u_flow, scale = clamp(u_neonScale, 0.8, 4.0), zoom = 0.45 + 0.55 * scale / 4.0;
+      vec2 slope = vec2(0.0), carried = vec2(0.0);
+      float foam = 0.0, touchGlow = 0.0;
+      vec3 sunBed = vec3(1.0);
+
+      #ifdef PASS_SWELL
+      // Mapa da superficie: ondas de vento + agua da simulacao (toque e som)
+      vec3 wind = waterChop(uv * scale, t);
+      wind.yz *= scale;
       vec2 wUv = uv / u_waterSpan + 0.5;
-      vec2 wIn = smoothstep(vec2(-0.04), vec2(0.02), wUv) * smoothstep(vec2(-0.04), vec2(0.02), 1.0 - wUv);
-      float wFade = wIn.x * wIn.y;
-      water = texture2D(u_water, wUv) * wFade;
-      float hE = texture2D(u_water, wUv + vec2(u_waterPx.x, 0.0)).b, hW = texture2D(u_water, wUv - vec2(u_waterPx.x, 0.0)).b;
-      float hN = texture2D(u_water, wUv + vec2(0.0, u_waterPx.y)).b, hS = texture2D(u_water, wUv - vec2(0.0, u_waterPx.y)).b;
-      vec2 cellSize = u_waterPx * u_waterSpan;
-      slope = vec2(hE - hW, hN - hS) / (2.0 * cellSize) * wFade;
-      slope /= 1.0 + 0.85 * length(slope); // crista ingreme sem virar parede
-      curve = clamp((hE + hW + hN + hS - 4.0 * water.b / max(wFade, 0.001)) * 6.0, -1.0, 1.0) * wFade;
-      // A agua carrega o desenho com ela
-      vec4 drift = texture2D(u_drift, wUv) * wFade;
-      ripples = drift.b;
-      carried = drift.rg;
-      p += drift.rg * clamp(u_neonScale, 0.8, 4.0);
-      vec2 dispFluid = vec2(0.0);
-      float fluidGlow = 0.0;
+      vec2 wIn = smoothstep(vec2(0.0), vec2(0.05), wUv) * smoothstep(vec2(0.0), vec2(0.05), 1.0 - wUv);
+      vec2 cell = u_waterPx * u_waterSpan;
+      vec2 sim = vec2(waterLevel(wUv + vec2(u_waterPx.x, 0.0)) - waterLevel(wUv - vec2(u_waterPx.x, 0.0)),
+                      waterLevel(wUv + vec2(0.0, u_waterPx.y)) - waterLevel(wUv - vec2(0.0, u_waterPx.y))) / (2.0 * cell) * (wIn.x * wIn.y);
+      sim *= 0.42 / (1.0 + 0.55 * length(sim));
+      wSlope = wind.yz / scale + sim;
+      return vec3(wind.x + waterLevel(wUv) * 0.2, waterNoise(uv * 0.9 * zoom + vec2(t * 0.020, -t * 0.014) + 3.0).x, 0.0);
       #else
+
+      #ifdef FLUID
+      vec2 sUv = uv / u_swellSpan + 0.5, o = u_swellPx * 0.5;
+      vec4 sA = texture2D(u_swell, sUv + o * 3.0), sB = texture2D(u_swell, sUv - o * 3.0);
+      float curl = length(sA.ba - sB.ba) / length(3.0 * u_swellPx * u_swellSpan);
+      vec4 surf = 0.25 * (texture2D(u_swell, sUv + o) + texture2D(u_swell, sUv - o) + texture2D(u_swell, sUv + vec2(o.x, -o.y)) + texture2D(u_swell, sUv + vec2(-o.x, o.y)));
+      slope = surf.ba;
+      float murk = surf.g, spark = mix(0.05, 1.0, smoothstep(1.0, 7.0, curl));
+      #else
+      float fluidGlow = 0.0, radBase = mix(0.14, 0.56, clamp(u_neonTouchRadius, 0.08, 1.0));
+      vec2 dispFluid = vec2(0.0);
       vec4 trArr[8];
       trArr[0] = u_trail0; trArr[1] = u_trail1; trArr[2] = u_trail2; trArr[3] = u_trail3;
       trArr[4] = u_trail4; trArr[5] = u_trail5; trArr[6] = u_trail6; trArr[7] = u_trail7;
-      vec2 dispFluid = vec2(0.0);
-      float fluidGlow = 0.0;
       for (int i = 0; i < 8; i++) {
         vec4 tr = trArr[i];
         if (tr.z > 0.002) {
@@ -2059,163 +2051,75 @@
         dispFluid += (dirRip * waveRip * 0.48 + tangRip * 0.62) * envRip * u_rippleStrength * 0.36;
         fluidGlow += envRip * u_rippleStrength * 0.18;
       }
-      vec4 pinArr[4];
-      pinArr[0] = u_pin0; pinArr[1] = u_pin1; pinArr[2] = u_pin2; pinArr[3] = u_pin3;
-      for (int j = 0; j < 4; j++) {
-        vec4 pn = pinArr[j];
-        if (pn.z > 0.002) {
-          vec2 dP = uv - pn.xy;
-          float distP = length(dP);
-          float envP = exp(-sq(distP / max(0.05, radBase * 0.92)));
-          vec2 dirP = dP / (distP + 0.035);
-          vec2 tangP = vec2(-dirP.y, dirP.x);
-          float pulseP = 0.72 + 0.28 * sin(u_rippleTime * 3.6 - distP * 16.0 + pn.w);
-          dispFluid += (tangP * 0.85 + dirP * sin(distP * 20.0 - u_rippleTime * 6.0) * 0.38) * envP * pn.z * pulseP * 0.46;
-          fluidGlow += envP * pn.z * pulseP * 0.24;
-        }
-      }
+      slope = waterChop(uv * scale, t).yz + dispFluid * 0.8;
+      touchGlow = fluidGlow;
+      float murk = 0.5, spark = 0.6;
       #endif
-      // Reatividade global do campo líquido: corrente de advecção + ondas de propagação em toda a tela
-      float bassL = softSat(u_bass * react * 1.45, 1.55);
-      float midL  = softSat(u_mid  * react * 1.50, 1.55);
-      float trebL = softSat((u_treb + u_fuzz) * react * 1.60, 1.65);
-      float rUv = length(uv);
-      vec2 radialUv = uv / (rUv + 0.08);
-      vec2 tangUv = vec2(-radialUv.y, radialUv.x);
-      float fieldWave = sin(rUv * 7.5 - t * 2.1 + midL * 2.2) * (0.045 + bassL * 0.09);
-      float fieldCurl = cos(uv.x * 3.1 + t * 0.85) * sin(uv.y * 2.9 - t * 0.72) * (0.05 + midL * 0.11);
-      vec2 globalAdvect = tangUv * (0.06 + midL * 0.14) + radialUv * fieldWave + vec2(fieldCurl, -fieldCurl * 0.85);
-      float farWake = exp(-rUv * 0.65) * (0.22 + 0.35 * bassL);
-      p += (dispFluid * (1.0 + farWake) + globalAdvect * (0.55 + 0.65 * warpAmt)) * clamp(u_neonWarp, 0.4, 3.0) * 1.15;
-      float ang = 0.20 * sin(t * 0.32) + u_rot;
-      mat2 turn = mat2(cos(ang), -sin(ang), sin(ang), cos(ang));
-      p = turn * p;
-      float scale = clamp(u_neonScale, 0.8, 4.0);
 
-      // ---- Relevo: ondulacao larga + ondas de vento + ondas da simulacao + capilares ----
-      vec2 pSwell = p * 0.42;
-      vec4 broad = vec4(0.0);
-      #if defined(FLUID) && !defined(PASS_SWELL)
-      broad = texture2D(u_swell, uv / u_swellSpan + 0.5);
-      float h = broad.r;
+      // ---- Olhar atraves da superficie: a mesma inclinacao entorta a areia e a luz que esta nela ----
+      vec2 bend = -slope * focus * 0.42;
+      bend /= 1.0 + 1.6 * length(bend);
+      vec2 bed = uv + bend;
+      #ifdef FLUID
+      vec2 prism = bend * 0.028 + slope * 0.0010; // a luz se separa um tiquinho nas dobras
+      vec2 lUv = bed / u_swellSpan + 0.5, dl = prism / u_swellSpan;
+      sunBed = vec3(texture2D(u_light, lUv + dl).r, texture2D(u_light, lUv).r, texture2D(u_light, lUv - dl).r);
       #else
-      float h = neonHeight(pSwell, t, react, warpAmt);
+      sunBed = vec3(waterCaustic(bed * scale * 1.6, t * 0.5));
       #endif
-      vec3 L = normalize(vec3(0.42 * cos(t * 0.05 + 0.7), 0.50 + 0.12 * sin(t * 0.04), 0.80));
-      vec2 sunIn = turn * (L.xy / 1.333 / sqrt(1.0 - dot(L.xy, L.xy) / 1.777));
-      vec3 V = normalize(vec3(-uv.x * 0.62, -0.42 - uv.y * 0.42, 1.0)); // quase de cima no centro, rasante nas bordas
-      #ifdef PASS_SWELL
-      vec3 Tf = refract(-V, vec3(0.0, 0.0, 1.0), 0.7502);
-      return vec3(h, waterBeams(p, turn * (Tf.xy / max(0.25, -Tf.z)), sunIn, clamp(1.52 - 1.16 * smoothstep(0.20, 0.84, h), 0.10, 2.0), scale, t, 6.0, 0.5), 0.0);
-      #endif
-      vec3 roll = waterNoise(pSwell * 1.7 + vec2(t * 0.16, -t * 0.12)); // inclinacao larga com derivada exata
-      vec2 swell = roll.yz * 1.1;
-      swell /= 1.0 + 0.55 * length(swell);
-      float minRes = min(u_resolution.x, u_resolution.y);
-      // A onda viaja pela agua: a correnteza so a arrasta em parte, senao a crista se desfaz
-      vec2 chopP = turn * ((uv + carried * 0.40) * scale) + swell * 0.05;
-      float windT = u_flow * 1.15, detail = scale / minRes * 6.0; // u_flow anda mais rapido com mais gravidade
-      vec3 chop = waterChop(chopP, windT, detail);
-      chop.yz *= pow(max(u_waterGrav, 0.05), -0.16); // pouca gravidade: ondas altas e preguicosas
-      float gust = smoothstep(0.30, 0.72, h); // rajadas: trechos lisos e trechos encrespados
-      vec2 tilt = chop.yz * (0.95 + 0.25 * midL + 0.18 * bassL) * (0.70 + 0.45 * gust) + swell * (0.10 + 0.04 * bassL);
+      sunBed = sunBed / (1.0 + 0.085 * sunBed);
 
-      // Capilares levadas pela correnteza em duas fases alternadas: andam com a agua sem esticar
-      float cyc = fract(u_rippleTime / 1.7), cyc2 = fract(cyc + 0.5);
-      float capAmp = u_fineWaves * (0.030 + 0.050 * gust + 0.075 * trebL + 0.13 * ripples) * (1.0 - smoothstep(0.10, 0.34, 15.0 * scale / minRes * 6.0));
-      if (capAmp > 0.001) {
-        vec2 cA = turn * (uv - water.rg * (cyc - 0.5) * 1.7) * scale, cB = turn * (uv - water.rg * (cyc2 - 0.5) * 1.7) * scale;
-        float mA = 1.0 - abs(2.0 * cyc - 1.0);
-        vec2 bendC = chop.yz * 0.16 + swell * 0.10;
-        vec2 capA = waterRipple(cA + bendC, t), capB = waterRipple(cB + bendC + 5.3, t);
-        tilt += (capA * mA + capB * (1.0 - mA)) * capAmp * 0.30;
-      }
-      tilt = tilt * turn; // de volta para a orientacao da tela
-      tilt += slope * 0.70;
-      vec3 N = normalize(vec3(-tilt, 1.0));
+      vec3 sunlight = u_sunCol * u_sunPower * (0.45 + 0.55 * u_sunDir.z / 0.77), skyTint = mix(vec3(1.0), u_sunCol, 0.40);
+      vec3 ambient = skyTint * (0.23 + 0.08 * u_sunPower);
 
-      float NV = clamp(dot(N, V), 0.02, 1.0), NL = max(dot(N, L), 0.0);
-      float fresnel = 0.02 + 0.98 * pow(1.0 - NV, 5.0);
-      vec3 sunlight = u_sunCol * u_sunPower, skyTint = mix(vec3(1.0), u_sunCol, 0.45);
-      vec3 ambient = skyTint * (0.34 + 0.10 * u_sunPower);
+      // Profundidade: bancos de areia largos, parados
+      float shelf = waterNoise(bed * 0.62 * zoom + 21.0).x;
+      float depth = 0.62 + 1.25 * smoothstep(0.72, 0.24, shelf) + (murk - 0.5) * 0.25;
+
+      // ---- Espuma (e a sombra dela no fundo) ----
       float shade = 1.0;
-      if (u_rtx) { // raio ate o sol: a crista vizinha faz sombra
-        vec3 toSun = waterChop(chopP + turn * L.xy * 0.30, windT, detail);
-        shade = 1.0 - 0.55 * smoothstep(0.10, 0.75, toSun.x - chop.x);
+      #ifdef FLUID
+      if (u_foamAmt > 0.005) {
+        vec2 wUv = uv / u_waterSpan + 0.5, f1 = u_foamPx * 0.5;
+        foam = 0.25 * (texture2D(u_foam, wUv + f1).r + texture2D(u_foam, wUv - f1).r + texture2D(u_foam, wUv + vec2(f1.x, -f1.y)).r + texture2D(u_foam, wUv + vec2(-f1.x, f1.y)).r);
+        shade = 1.0 - 0.45 * u_foamAmt * texture2D(u_foam, (bed + u_sunDir.xy * 0.05) / u_waterSpan + 0.5).r;
+        vec2 h1 = u_waterPx * 0.5;
+        carried = 0.5 * (texture2D(u_drift, wUv + h1).rg + texture2D(u_drift, wUv - h1).rg);
       }
-
-      // ---- Refracao (Snell, ar para agua) ate o fundo ----
-      float crest = clamp(chop.x * 0.75 + (h - 0.5) * 0.9 + water.b * 0.45, -1.0, 1.5);
-      float deep = clamp(1.52 - 1.16 * smoothstep(0.20, 0.84, h) - water.b * 0.26 - chop.x * 0.38, 0.10, 2.0);
-      vec3 T = refract(-V, N, 0.7502);
-      vec2 bend = T.xy / max(0.25, -T.z);
-      vec2 bed = p + turn * (bend * deep * 0.55) * scale * 0.42;
-      float edge = clamp(length(tilt) * 0.9 + max(0.0, -curve) * 0.5, 0.0, 1.0);
-
-      // Caustica: focada pela curvatura da onda, mais fraca no fundo. A dispersao so aparece nas cristas
-      vec2 cq = bed * 3.6;
-      vec2 split = turn * bend * (0.012 + 0.045 * edge);
-      float causR = waterCaustic(cq + split, t * 1.2), causB = waterCaustic(cq - split, t * 1.2);
-      vec3 causRGB = vec3(causR, 0.5 * (causR + causB), causB);
-      // Raios de sol: o caminho do olhar cruza os feixes que entraram pela superficie e se inclinam com o sol
-      float beams = broad.g;
-      if (u_rtx) beams = waterBeams(p, turn * bend, sunIn, deep, scale, t, 14.0, hash21(mod(gl_FragCoord.xy, 511.0)));
-      #ifndef FLUID
-      else beams = waterBeams(p, turn * bend, sunIn, deep, scale, t, 5.0, 0.5);
       #endif
-      causRGB *= exp(-deep * 1.10) * (0.60 + 0.65 * midL + 0.35 * trebL) * (1.0 + 1.4 * max(0.0, -curve));
 
-      // ---- Absorcao por profundidade (Beer-Lambert) com as tres cores da paleta ----
-      float path = deep * (1.0 / max(0.35, -T.z) + 0.45);
+      // ---- Areia iluminada, vista atraves da agua (Beer-Lambert) ----
       vec3 clear = clamp(mix(wBody, wLight, 0.72), 0.0, 1.0);
-      float tropic = clamp(min(wLight.g, wLight.b) - wLight.r, 0.0, 1.0); // so em paletas de agua verde-azulada
-      vec3 absorb = 0.14 + 1.30 * (1.0 - clear) + vec3(0.55, -0.04, 0.05) * tropic;
-      vec3 through = exp(-absorb * path);
-      float haze = 1.0 - exp(-path * 0.62);
-      vec3 abyss = wDeep * 0.34 + wBody * 0.06;
-      vec3 lit = mix(wBody, wLight, smoothstep(0.1, 0.9, 1.0 - deep)) * (ambient * 0.72 + sunlight * 0.80 * NL * NL * shade);
-      // Fundo claro e liso visto atraves da agua: e ele que da a transparencia
-      vec3 sand = mix(vec3(0.90, 0.94, 0.86), wLight, 0.45) * (0.36 + 0.16 * vnoise(bed * 0.55 + 7.0));
-      vec3 col = sand * through * (ambient * 1.10 + sunlight * 0.68 * NL * shade) + mix(abyss, lit * 0.62, exp(-path * 0.75)) * haze;
-      col += (wLight * 0.55 + 0.45) * causRGB * through * sunlight * 0.60 * shade;
-      col += mix(wLight, vec3(0.90, 0.97, 0.95), 0.30) * sunlight * beams * exp(-absorb * deep * 0.45) * (0.24 + 0.09 * midL) * shade;
+      vec3 absorb = 0.12 + 0.92 * (1.0 - clear);
+      vec3 through = exp(-absorb * depth);
+      float passing = waterClouds(bed, zoom, t);
+      vec3 col = waterSand(bed, zoom, t) * (ambient * (0.75 + 0.25 * passing) + sunlight * sunBed * (0.43 * shade * passing)) * through;
+      // A propria agua tambem espalha luz: mais funda, mais cor
+      vec3 veil = mix(wBody, wLight, 0.30) * 0.42 + wDeep * 0.25;
+      col += veil * (1.0 - exp(-depth * 0.55)) * (ambient * 0.62 + sunlight * 0.16 * (0.75 + 0.25 * min(sunBed, 2.0)));
 
-      // Luz que atravessa a crista fina
-      float thin = smoothstep(0.35, 1.15, crest) * (0.35 + 0.65 * pow(clamp(dot(N.xy, L.xy) * 1.6 + 0.35, 0.0, 1.0), 2.0));
-      col += mix(wLight, vec3(0.55, 0.95, 0.90) * (0.35 + wLight), 0.35) * thin * (0.16 + 0.10 * bassL) * (0.35 * skyTint + 0.75 * sunlight);
+      // ---- Reflexo na superficie ----
+      vec3 N = normalize(vec3(-slope * 0.85, 1.0));
+      vec3 V = normalize(vec3(-uv.x * 0.45, -0.38 - uv.y * 0.35, 1.0));
+      float fresnel = 0.02 + 0.98 * pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 5.0);
+      vec3 R = reflect(-V, N);
+      R = normalize(vec3(R.xy, abs(R.z)));
+      col = mix(col, waterSky(R, t) * skyTint * (0.70 + 0.30 * u_sunPower), clamp((fresnel * 1.5 + 0.01) * u_glint, 0.0, 0.9));
+      float NH = max(dot(N, normalize(u_sunDir + V)), 0.0);
+      col += sunlight * (pow(NH, 2600.0) * 0.80 * spark + pow(NH, 220.0) * 0.05 * spark) * u_neonSpec * u_glint;
 
-      // ---- Reflexo do ceu e do sol ----
-      vec3 Rf = reflect(-V, N);
-      Rf.z = abs(Rf.z);
-      Rf = normalize(Rf);
-      float halo = pow(max(dot(Rf, L), 0.0), 7.0);
-      vec3 mirror = waterSky(Rf, t) * skyTint * (0.72 + 0.34 * u_sunPower) + sunlight * halo * 0.55;
-      if (u_rtx) { // raio refletido: perto da crista ele bate na onda vizinha, nao no ceu
-        vec3 next = waterChop(chopP + turn * Rf.xy / max(0.30, Rf.z) * 0.22, windT, detail);
-        float hit = smoothstep(0.02, 0.45, next.x - chop.x - Rf.z * 0.10);
-        mirror = mix(mirror, mix(wBody, wLight, 0.45) * (ambient + sunlight * 0.55), hit * 0.75);
+      if (foam > 0.01) {
+        float cover = clamp(foam * (0.45 + 1.0 * u_foamAmt), 0.0, 1.0) * smoothstep(0.0, 0.12, u_foamAmt);
+        float lace = waterLace((uv + carried * 0.35) * 3.2, cover, t) * smoothstep(0.02, 0.25, cover);
+        vec3 foamCol = mix(vec3(0.90, 0.94, 0.94), wLight, 0.10) * (ambient * 1.45 + sunlight * 0.85 * max(0.0, dot(N, u_sunDir)));
+        col = mix(col, foamCol, clamp(lace, 0.0, 0.85));
       }
-      col = mix(col, mirror, clamp((fresnel * 2.2 + 0.02 + halo * 0.10 * u_sunPower) * u_glint, 0.0, 0.92));
-      float NH = max(dot(N, normalize(L + V)), 0.0);
-      float sun = pow(NH, 1100.0) * 2.6 + pow(NH, 220.0) * 0.12 + pow(NH, 24.0) * 0.045;
-      col += sunlight * sun * shade * u_glint * u_neonSpec * (0.55 + 2.2 * fresnel) * (0.80 + 0.45 * trebL);
+      col += mix(wBody, wLight, 0.5) * clamp(touchGlow, 0.0, 0.72) * 0.35;
 
-      // ---- Espuma ----
-      // Na crista fica so um veu fino, que a correnteza leva; a renda cheia e da agua que bateu
-      float peak = smoothstep(0.30, 0.95, chop.x + water.b * 0.55 + 0.10 * midL) * (0.35 + 0.65 * gust);
-      float foamAmt = clamp(water.a + peak * (0.20 + 0.18 * trebL + 0.30 * ripples), 0.0, 1.0);
-      if (foamAmt > 0.09) {
-        float lace = waterLace(p * 2.6 + tilt * 0.20, foamAmt, t);
-        float froth = peak * smoothstep(0.42, 0.80, waterNoise(p * 5.5 + tilt * 0.3 + vec2(t * 0.25, -t * 0.18)).x) * 0.30;
-        vec3 foamCol = mix(vec3(0.80, 0.88, 0.92), wLight, 0.16) * (ambient * 1.05 + sunlight * 0.55 * NL * shade);
-        col = mix(col, mix(col, wLight * 0.55 + 0.10, 0.5), foamAmt * 0.16); // bolhas sob a superficie
-        col = mix(col, foamCol, clamp(lace * 0.90 + froth, 0.0, 0.92));
-      }
-      col += mix(wBody, wLight, 0.5) * clamp(fluidGlow, 0.0, 0.72) * 0.35;
-
-      // Sem som (ou abaixo do gate) a tela fica preta, como no Reflex
-      float wake = smoothstep(0.001, 0.09, aDrive);
-      return acesToneMap(col * smoothstep(2.0, 0.22, length(uv)) * (0.26 + 0.74 * aDrive) * wake * clamp(u_masterBright, 0.2, 2.5) * 0.82);
+      // A luz do ambiente nao depende do som: quem reage e a agua
+      float vig = u_fisheye > 0.001 ? 1.0 : smoothstep(2.4, 0.30, length(uv));
+      return acesToneMap(col * vig * 0.92 * clamp(u_masterBright, 0.2, 2.5) * 0.80);
+      #endif
     }
 
     vec2 kdRot2(vec2 p, float a) {
@@ -2404,6 +2308,26 @@
 
       return col * voidM;
     }
+    // Raios eletricos que nascem no centro e ocupam o vazio da esfera, cada um com seu tamanho e sua vida.
+    vec3 kdCore(vec2 p, float r, float t, float n, float bass, float mid, float treb) {
+      float turn = atan(p.y, p.x) / TAU + 0.5, bolts = 0.0, hair = 0.0;
+      for (int j = 0; j < 2; j++) {
+        float fj = float(j), count = clamp(n, 5.0, 12.0) + fj * 4.0;
+        float a = turn * count, id = floor(a), seed = id * 3.71 + fj * 17.3;
+        float life = vnoise(vec2(t * (0.75 + fj * 0.35), seed * 2.3));
+        float reach = (0.42 + 0.50 * hash21(vec2(id + 1.0, fj * 7.0 + 3.0))) * (0.55 + 0.55 * life + 0.25 * bass);
+        float zig = (vnoise(vec2(r * 6.5 - t * 1.1, seed)) - 0.5) * 0.62 + (vnoise(vec2(r * 21.0 + t * 1.7, seed + 5.0)) - 0.5) * 0.24;
+        float d = abs(fract(a) - 0.5 - zig * smoothstep(0.02, 0.30, r)) / count * TAU * r;
+        float body = smoothstep(reach, reach * 0.30, r) * smoothstep(0.01, 0.20, r) * smoothstep(0.30, 0.70, life + 0.22 * mid);
+        float w = 0.0017 + 0.0013 * (1.0 - fj);
+        bolts += pow(w / (d + w), 1.6) * body * (1.0 - 0.40 * fj);
+      }
+      // Fibras finas de iris, bem discretas, para o fundo nao ficar chapado
+      hair = pow(vnoise(vec2(abs(fract(turn * clamp(n, 5.0, 14.0)) - 0.5) * 16.0, r * 3.2 - t * 0.55)), 3.0) * smoothstep(0.90, 0.22, r) * smoothstep(0.03, 0.22, r);
+      vec3 tone = kdVideoSpectrum(t * 0.14 + r * 0.42 + 0.22);
+      vec3 col = mix(tone, vec3(0.95, 0.97, 1.0), 0.15 + 0.45 * smoothstep(0.35, 0.95, bolts)) * min(bolts, 1.2) * (0.42 + 0.30 * mid + 0.28 * treb);
+      return col + tone * hair * (0.16 + 0.22 * bass);
+    }
     vec3 renderStyle4(vec2 uv) {
       float peak = clamp(u_audio, 0.0, 1.0);
       if (peak <= 0.001) return vec3(0.0);
@@ -2426,6 +2350,8 @@
 
       float coreLamp = exp(-r * (10.5 - bass * 2.0)) * (0.28 + bass * 0.40);
       col += kdVideoSpectrum(t * 0.14 + mid * 0.18) * coreLamp;
+      // Os raios cedem lugar onde o desenho principal ja ilumina
+      if (r < 1.0) col += kdCore(p, r, t, n, bass, mid, treb) * (1.0 - smoothstep(0.25, 1.1, max(col.r, max(col.g, col.b)))) * smoothstep(1.0, 0.70, r);
 
       float pulseAmt = clamp(1.0 - u_kdRot, 0.0, 1.0);
       if (pulseAmt > 0.01 && mid > 0.02) {
@@ -2640,7 +2566,7 @@
       gl_FragColor = vec4(col * mask, 1.0);
     }
     #elif defined(PASS_SWELL)
-    void main() { gl_FragColor = vec4(renderStyle3((vUv - 0.5) * u_swellSpan), 1.0); }
+    void main() { vec3 c = renderStyle3((vUv - 0.5) * u_swellSpan); gl_FragColor = vec4(c.rg, wSlope); }
     #else
     void main() {
       if (u_isGrid) {
@@ -2666,6 +2592,24 @@
         #endif
       }
 
+      #if STYLE == 3
+      // Olho de peixe do Liquid: um planeta de agua inteiro dentro da tela
+      vec3 globe = vec3(0.0, 0.0, 1.0);
+      float globeEdge = 1.0;
+      if (u_fisheye > 0.001) {
+        float R = u_circleEnable ? clamp(u_circleRadius, 0.15, 0.495) : 0.47;
+        float len = length(uv), rr = len / R;
+        if (rr >= 1.0) {
+          float halo = u_circleEnable ? 0.0 : pow(max(0.0, 1.0 - (rr - 1.0) / 0.13), 3.0) * (0.35 + 0.65 * max(0.0, dot(uv / len, normalize(u_sunDir.xy + 1e-4))));
+          waterTones();
+          gl_FragColor = vec4(mix(wLight, vec3(0.6, 0.85, 1.0), 0.4) * halo * 0.30 * mask, 1.0);
+          return;
+        }
+        globe = vec3(uv / R, sqrt(max(0.0, 1.0 - rr * rr)));
+        globeEdge = smoothstep(1.0, 0.988, rr);
+        uv *= len > 1e-4 ? asin(min(rr, 0.9999)) * R * 1.32 / len : 1.32;
+      }
+      #else
       if (u_fisheye > 0.001) {
         float k = u_fisheye * 1.65;
         float r2 = dot(uv, uv);
@@ -2674,6 +2618,7 @@
         float factor = (1.0 + k * rn) / (1.0 + k * 0.42);
         uv *= factor;
       }
+      #endif
 
       #if STYLE == 1
       vec3 outCol = renderStyle1(uv);
@@ -2692,6 +2637,13 @@
         if (i > 0 && waterRad <= 0.0) break;
         vec2 o = i == 1 ? vec2(1.0, 0.0) : i == 2 ? vec2(-1.0, 0.0) : i == 3 ? vec2(0.0, 1.0) : i == 4 ? vec2(0.0, -1.0) : vec2(0.0);
         outCol += renderStyle3(uv + o * waterRad) * (waterRad <= 0.0 ? 1.0 : i == 0 ? 0.36 : 0.16);
+      }
+      if (u_fisheye > 0.001) {
+        // Lado do sol claro, lado oposto em penumbra, e a borda com brilho de atmosfera
+        float day = smoothstep(-0.45, 0.85, dot(globe, u_sunDir));
+        float air = pow(1.0 - globe.z, 2.6);
+        outCol *= mix(0.34, 1.06, day);
+        outCol = mix(outCol, mix(wLight, vec3(0.65, 0.88, 1.0), 0.45) * mix(0.25, 0.95, day), air * 0.62) * globeEdge;
       }
       #elif STYLE == 5
       vec3 outCol = renderStyle5(uv);
@@ -2754,11 +2706,20 @@
     uniform sampler2D u_state, u_flowTex;
     uniform vec2 u_px, u_span;
     uniform float u_dt, u_time, u_c2, u_visc;
-    uniform float u_bassF, u_midF, u_trebF, u_fuzzF, u_pinKick;
+    uniform float u_bassF, u_midF, u_trebF, u_fuzzF;
     uniform vec4 u_touch;      // xy = onde esta, zw = onde estava
     uniform vec2 u_touchVel;
     uniform float u_touchOn, u_tap, u_rad, u_force;
-    uniform vec4 u_wpin0, u_wpin1, u_wpin2, u_wpin3;
+    uniform vec4 u_drops[6];   // gotas do som: lugar, impulso, raio
+    uniform vec4 u_sweep;      // onda que cruza a tela: direcao, posicao, forca
+    uniform float u_live, u_seed, u_foamSound;
+    uniform sampler2D u_who;
+    float wHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+    float wNoise(vec2 p) {
+      vec2 i = floor(p), f = fract(p);
+      f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+      return mix(mix(wHash(i), wHash(i + vec2(1.0, 0.0)), f.x), mix(wHash(i + vec2(0.0, 1.0)), wHash(i + 1.0), f.x), f.y);
+    }
 
     float edgeCalm(vec2 q) { vec2 m = min(q, 1.0 - q) * u_span; return smoothstep(0.0, 0.10, min(m.x, m.y)); }
 
@@ -2768,31 +2729,29 @@
       vec2 v0 = texture2D(u_state, vUv).rg;
       vec2 v1 = texture2D(u_state, vUv - 0.5 * v0 * u_dt / u_span).rg;
       vec4 s = texture2D(u_state, vUv - v1 * u_dt / u_span);
+      s.b = texture2D(u_state, vUv - 0.45 * v1 * u_dt / u_span).b; // a altura viaja como onda; carregada por inteiro ela viraria degrau
       s.rg *= exp(-u_dt * mix(0.35, 4.0, u_visc));
       s.b *= exp(-u_dt * mix(0.10, 1.6, u_visc));
-      s.a *= exp(-u_dt * mix(0.75, 1.6, s.a)); // a renda fina demora mais a sumir
+      s.a *= exp(-u_dt * 5.0); // aqui fica so a agua que esta quebrando agora; a espuma vive na passada propria
       gl_FragColor = s;
     }
-    #elif PASS == 1
-    // Forcas: gravidade nivelando a agua, dedo, fontes fixas e a corrente do som
-    void pushPin(vec4 pn, float side, vec2 x, inout vec2 u, inout float h) {
-      if (pn.z < 0.002) return;
-      vec2 d = x - pn.xy;
-      float r = length(d), R = u_rad * 0.9;
-      float env = exp(-r * r / (R * R));
-      vec2 dir = d / (r + 0.01);
-      float f = pn.z * (0.55 + 0.45 * min(u_force, 6.0));
-      // O som manda no ponto: a batida joga agua para fora, o silencio entre batidas puxa de volta
-      float idle = pow(0.5 + 0.5 * sin(u_time * 2.6 + pn.w), 5.0);
-      float loud = min(u_bassF, 1.6), push = 0.25 + idle * 1.3 + loud * loud * 7.0 + max(u_pinKick, 0.0) * 13.0 + u_midF * 2.0;
-      u += dir * env * (r / R) * push * f * u_dt;
-      u += dir * env * (r / R) * min(u_pinKick, 0.0) * 5.0 * f * u_dt;
-      u += vec2(-dir.y, dir.x) * side * env * (r / R) * (0.35 + 1.6 * min(u_midF, 1.4)) * f * u_dt;
-      // Tremor fino dos agudos vira aneis em volta do ponto
-      float rings = sin(r * min(11.0 / R, 90.0) - u_time * 15.0) * env * min(u_trebF + u_fuzzF, 1.6) * 0.45;
-      float lift = idle * 1.1 + loud * 2.2 + max(u_pinKick, 0.0) * 9.0;
-      h += (env * (lift * clamp(1.0 - h * 1.5, 0.0, 1.0) - 0.60 * clamp(1.0 + h * 2.0, 0.0, 1.0)) + rings) * f * u_dt; // sobe e desce sem virar plato
+    #elif PASS == 4
+    // Espuma: nasce em pedacos onde a agua quebra, e carregada, repuxada e corroida pela correnteza
+    void main() {
+      vec2 x = (vUv - 0.5) * u_span;
+      vec4 w0 = texture2D(u_flowTex, vUv);
+      vec2 v1 = texture2D(u_flowTex, vUv - 0.5 * w0.rg * u_dt / u_span).rg;
+      vec2 back = vUv - v1 * u_dt / u_span;
+      float f = texture2D(u_state, back).r;
+      // Nada de nitidez artificial aqui: era ela que criava as listras
+      float patchy = smoothstep(0.30, 0.75, wNoise(x * 7.0 + u_time * 0.03));
+      f += u_dt * smoothstep(0.01, 0.30, w0.a) * mix(u_foamSound, 1.0, smoothstep(0.04, 0.45, texture2D(u_who, vUv).b)) * (0.35 + patchy) * 2.6 * (1.0 - f);
+      f *= exp(-u_dt * mix(0.24, 0.12, u_visc));
+      f = max(0.0, f - u_dt * 0.012);
+      gl_FragColor = vec4(clamp(f, 0.0, 1.0), 0.0, 0.0, 1.0);
     }
+    #elif PASS == 1
+    // Forcas: gravidade nivelando a agua, dedo e o som
     void main() {
       vec4 s = texture2D(u_state, vUv);
       vec4 L = texture2D(u_state, vUv - vec2(u_px.x, 0.0)), Rr = texture2D(u_state, vUv + vec2(u_px.x, 0.0));
@@ -2800,41 +2759,62 @@
       vec2 x = (vUv - 0.5) * u_span, dx = u_px * u_span;
       vec2 u = s.rg;
       float h = s.b;
-      u -= u_dt * u_c2 * vec2(Rr.b - L.b, T.b - B.b) / (2.0 * dx);
+      // O fundo do mar e irregular: a onda corre mais no fundo e freia no raso, entao nenhum anel fica perfeito
+      vec2 xr = mat2(0.80, 0.60, -0.60, 0.80) * x;
+      float bedDepth = 0.50 + 0.55 * wNoise(xr * 4.3 + 7.0) + 0.30 * wNoise(x * 9.1 + 3.0);
+      u -= u_dt * u_c2 * bedDepth * vec2(Rr.b - L.b, T.b - B.b) / (2.0 * dx);
       vec2 uAvg = 0.25 * (L.rg + Rr.rg + B.rg + T.rg);
-      u = mix(u, uAvg, min(0.50, 0.015 + 0.030 * max(u_force - 1.0, 0.0) + 0.16 * u_visc + 3.0 * length(uAvg - s.rg)));
+      u = mix(u, uAvg, min(0.50, 0.04 + 0.030 * max(u_force - 1.0, 0.0) + 0.16 * u_visc + 3.0 * length(uAvg - s.rg)));
 
       // Corrente de fundo: redemoinhos largos e lentos, mais fortes com a musica
       float a = u_time * 0.21;
       float w1 = 0.6 * sin(x.y * 6.1 - x.x * 2.3 + a * 1.7), w2 = 0.6 * cos(x.x * 5.7 + x.y * 2.1 - a * 1.4);
       vec2 cur = vec2(cos(x.y * 3.7 + a) + w1 - 0.37 * w2, sin(x.x * 3.3 - a * 1.2) + w2 + 0.38 * w1); // so gira, nao acumula agua
-      u += cur * (0.020 + 0.045 * min(u_midF, 1.0) + 0.030 * min(u_bassF, 1.0)) * u_dt;
+      u += cur * (0.020 + 0.080 * u_live) * u_dt;
 
       // Ondulacao larga: o grave empurra massa de agua em duas frentes que se cruzam
       vec2 k1 = vec2(2.1, 1.3), k2 = vec2(-1.5, 2.4);
-      u += (k1 * 0.40 * sin(dot(x, k1) * 2.0 - u_time * 1.4) + k2 * 0.36 * sin(dot(x, k2) * 2.0 - u_time * 1.7)) * (0.05 + 0.17 * min(u_bassF, 1.3)) * u_dt;
+      u += (k1 * 0.40 * sin(dot(x, k1) * 2.0 - u_time * 1.4) + k2 * 0.36 * sin(dot(x, k2) * 2.0 - u_time * 1.7)) * (0.05 + 0.42 * u_live) * u_dt;
+
+      // ---- O som como movimento ----
+      vec2 xw = x + (vec2(wNoise(x * 5.3 + 9.0), wNoise(x * 5.3 + 31.0)) - 0.5) * 0.085; // contorno irregular, nunca um circulo perfeito
+      for (int i = 0; i < 6; i++) {
+        vec4 dp = u_drops[i];
+        if (dp.z <= 0.0) continue;
+        vec2 d = xw - dp.xy;
+        float r = length(d), env = exp(-r * r / (dp.w * dp.w));
+        u += d / (r + 0.008) * env * (r / dp.w) * dp.z * 0.80;
+        h += (-0.42 - h) * (1.0 - exp(-env * dp.z * 1.25));
+      }
+      if (u_sweep.w > 0.0) {
+        float across = dot(x, vec2(-u_sweep.y, u_sweep.x));
+        float at = dot(x, u_sweep.xy) - u_sweep.z + (wNoise(vec2(across * 2.6 + u_seed, 4.0)) - 0.5) * 0.30 + (wNoise(vec2(across * 7.0, u_seed)) - 0.5) * 0.07;
+        float crest = exp(-at * at / 0.030) * (0.35 + 0.9 * wNoise(vec2(across * 3.1 - u_seed, 9.0)));
+        u += u_sweep.xy * crest * u_sweep.w * 0.62 * u_dt;
+        h += crest * u_sweep.w * 0.30 * u_dt;
+      }
 
       if (u_touchOn > 0.5 || u_tap > 0.0) {
         vec2 seg = u_touch.xy - u_touch.zw;
         float k = clamp(dot(x - u_touch.zw, seg) / max(dot(seg, seg), 1e-6), 0.0, 1.0);
         vec2 d = x - (u_touch.zw + seg * k);
-        float r = length(d), env = exp(-r * r / (u_rad * u_rad));
+        float r = length(d);
         vec2 dir = d / (r + 0.008);
+        // A borda do toque tambem e irregular e muda com o tempo
+        float ga = atan(d.y, d.x + 1e-5), gs = u_touch.x * 7.0 + u_touch.y * 11.0;
+        float jag = 0.5 + 0.17 * sin(ga * 2.0 + gs + u_time * 0.6) + 0.15 * sin(ga * 3.0 - gs * 1.7 - u_time * 0.9) + 0.11 * sin(ga * 5.0 + gs * 2.3 + u_time * 1.3) + 0.07 * sin(ga * 9.0 - gs * 3.1);
+        float rj = r / (0.78 + 0.44 * jag), env = exp(-rj * rj / (u_rad * u_rad));
         float move = clamp(length(u_touchVel) * 3.0, 0.0, 1.0);
         // O dedo arrasta a agua com ele, empurra para os lados e afunda a superficie
         u = mix(u, u_touchVel * min(2.0, 0.55 + 0.45 * u_force), move * (1.0 - exp(-env * 16.0 * u_force * u_dt)));
-        u += dir * env * (r / u_rad) * (u_tap * 0.75 + u_touchOn * (0.6 + 0.5 * sin(u_time * 7.0)) * u_dt * 1.6) * u_force;
-        h += (-0.42 * min(u_force, 1.9) - h) * (1.0 - exp(-env * (u_tap * 1.2 + u_touchOn * 7.0 * u_dt)));
+        u += dir * env * (r / u_rad) * (0.60 + 0.80 * jag) * (u_tap * 0.75 + u_touchOn * (0.6 + 0.5 * sin(u_time * 7.0)) * u_dt * 1.6) * u_force;
+        h += (-0.42 * min(u_force, 1.5) - h) * (1.0 - exp(-env * (u_tap * 1.2 + u_touchOn * 7.0 * u_dt)));
       }
-      pushPin(u_wpin0, 1.0, x, u, h);
-      pushPin(u_wpin1, -1.0, x, u, h);
-      pushPin(u_wpin2, 1.0, x, u, h);
-      pushPin(u_wpin3, -1.0, x, u, h);
 
       float calm = mix(exp(-u_dt * 5.0), 1.0, edgeCalm(vUv));
       u *= calm; h *= calm;
       float sp = length(u);
-      float top = min(1.8 + 0.16 * u_force, 3.0);
+      float top = min(1.5 + 0.10 * u_force, 2.4);
       if (sp > top) u *= top / sp;
       gl_FragColor = vec4(u, clamp(h, -0.85, 1.4), s.a);
     }
@@ -2846,12 +2826,13 @@
       vec4 B = texture2D(u_state, vUv - vec2(0.0, u_px.y)), T = texture2D(u_state, vUv + vec2(0.0, u_px.y));
       vec2 dx = u_px * u_span;
       float div = (R.r - L.r) / (2.0 * dx.x) + (T.g - B.g) / (2.0 * dx.y);
-      float h = s.b - u_dt * (1.0 + s.b) * div;
+      float step1 = clamp(u_dt * div, -0.09, 0.09); // limite por passo: evita o vaivem de celula em celula
+      float h = s.b - step1 * (1.0 + 0.40 * s.b);
       // Frente ingreme recebe mais suavizacao: a onda quebra sem deixar serrilhado da grade
       float avg = 0.25 * (L.b + R.b + B.b + T.b);
-      h = mix(h, avg, min(0.50, 0.05 + 0.030 * max(u_force - 1.0, 0.0) + 0.12 * u_visc + 9.0 * abs(avg - s.b)));
+      h = mix(h, avg, min(0.50, 0.09 + 0.030 * max(u_force - 1.0, 0.0) + 0.12 * u_visc + 16.0 * abs(avg - s.b)));
       // Espuma nasce onde a agua converge ou a crista passa do ponto; quanto mais cheia, mais devagar enche
-      float born = max(0.0, -div - 0.9) * 2.4 + max(0.0, h - 0.18) * 5.0;
+      float born = min(max(0.0, -div - 1.8) * 1.1, 3.0) + max(0.0, h - 0.26) * 4.0;
       float foam = s.a + u_dt * min(born, 8.0) * max(0.0, 0.80 - s.a) * (0.8 + 0.4 * min(u_fuzzF, 1.0));
       gl_FragColor = vec4(s.rg, clamp(h, -0.85, 1.4), min(foam, 1.0));
     }
@@ -2863,22 +2844,67 @@
       vec2 d = texture2D(u_state, vUv - v1 * u_dt / u_span).rg - v1 * u_dt;
       vec2 back = vUv - v1 * u_dt / u_span;
       vec2 dAvg = 0.25 * (texture2D(u_state, back + vec2(u_px.x, 0.0)).rg + texture2D(u_state, back - vec2(u_px.x, 0.0)).rg + texture2D(u_state, back + vec2(0.0, u_px.y)).rg + texture2D(u_state, back - vec2(0.0, u_px.y)).rg) - v1 * u_dt;
-      d = mix(d, dAvg, min(0.50, 0.08 + 14.0 * length(dAvg - d)));
-      d *= exp(-u_dt * 0.95);
+      d = mix(d, dAvg, min(0.50, 0.14 + 14.0 * length(dAvg - d)));
+      d *= exp(-u_dt * 0.80); // volta devagar: a espuma presa nele nao treme
       float l = length(d);
-      if (l > 0.6) d *= 0.6 / l;
-      // Energia das capilares: nasce em cisalhamento, frente de onda, agudos e toque; a viscosidade apaga
-      vec4 L = texture2D(u_flowTex, vUv - vec2(u_px.x, 0.0)), R = texture2D(u_flowTex, vUv + vec2(u_px.x, 0.0));
-      vec4 B = texture2D(u_flowTex, vUv - vec2(0.0, u_px.y)), T = texture2D(u_flowTex, vUv + vec2(0.0, u_px.y));
-      vec2 dx2 = 2.0 * u_px * u_span;
-      float shear = length((R.rg - L.rg) / dx2.x) + length((T.rg - B.rg) / dx2.y);
-      float front = length(vec2(R.b - L.b, T.b - B.b) / dx2);
-      float cap = texture2D(u_state, vUv - v1 * u_dt / u_span).b * exp(-u_dt * mix(1.1, 6.0, u_visc));
-      float feed = min(shear * 0.10 + front * 0.55, 2.5) * (0.6 + 0.8 * min(u_trebF + u_fuzzF, 1.5));
-      cap += u_dt * feed * (1.0 - cap) * mix(1.3, 0.3, u_visc);
+      if (l > 0.3) d *= (0.3 + 0.15 * (1.0 - exp(-(l - 0.3) * 6.0))) / l;
+      // Quem mexeu nesta agua? 1 = toque. A marca se espalha com a onda e apaga: so ela solta espuma cheia
+      float cap = max(texture2D(u_state, back).b, 0.99 * max(max(texture2D(u_state, back + vec2(u_px.x, 0.0) * 1.5).b, texture2D(u_state, back - vec2(u_px.x, 0.0) * 1.5).b), max(texture2D(u_state, back + vec2(0.0, u_px.y) * 1.5).b, texture2D(u_state, back - vec2(0.0, u_px.y) * 1.5).b)));
+      cap *= exp(-u_dt * 0.75);
+      vec2 x = (vUv - 0.5) * u_span, seg = u_touch.xy - u_touch.zw;
+      vec2 dT = x - (u_touch.zw + seg * clamp(dot(x - u_touch.zw, seg) / max(dot(seg, seg), 1e-6), 0.0, 1.0));
+      cap = max(cap, u_touchOn * exp(-dot(dT, dT) / (u_rad * u_rad * 1.6)));
       gl_FragColor = vec4(d, clamp(cap, 0.0, 1.0), 1.0);
     }
     #endif
+  </script>
+
+  <!-- Luz do sol: cada quadradinho da superficie vira um feixe que desce ate a areia. Onde os feixes se juntam, brilha -->
+  <script id="vs-light" type="x-shader/x-vertex">
+    precision highp float;
+    attribute vec2 position;
+    uniform sampler2D u_swell;
+    uniform vec2 u_swellSpan, u_swellPx;
+    uniform float u_focus;
+    uniform vec3 u_sunDir;
+    varying vec2 vFrom, vTo;
+    void main() {
+      vec2 at = position * 0.5 * u_swellSpan;
+      vec2 s = position * 0.5 + 0.5, o = u_swellPx * 0.5;
+      vec2 tilt = 0.25 * (texture2D(u_swell, s + o).ba + texture2D(u_swell, s - o).ba + texture2D(u_swell, s + vec2(o.x, -o.y)).ba + texture2D(u_swell, s + vec2(-o.x, o.y)).ba);
+      vec2 go = -tilt * u_focus;
+      // Sol baixo: o feixe viaja mais de lado e a rede se alonga
+      vec2 side = u_sunDir.xy / max(length(u_sunDir.xy), 0.001);
+      go += side * dot(go, side) * (0.77 / max(u_sunDir.z, 0.3) - 1.0);
+      go /= 1.0 + 1.2 * length(go);
+      // O sol vem de lado: a luz que chega a um ponto da areia entrou por outro ponto da superficie
+      vFrom = at; vTo = at + go - side * clamp(0.13 * length(u_sunDir.xy) / max(u_sunDir.z, 0.3), 0.05, 0.24);
+      gl_Position = vec4(vTo / (0.5 * u_swellSpan), 0.0, 1.0);
+    }
+  </script>
+  <script id="fs-light" type="x-shader/x-fragment">
+    #extension GL_OES_standard_derivatives : enable
+    precision highp float;
+    varying vec2 vFrom, vTo;
+    void main() {
+      vec2 ax = dFdx(vFrom), ay = dFdy(vFrom), bx = dFdx(vTo), by = dFdy(vTo);
+      float before = abs(ax.x * ay.y - ax.y * ay.x), after = abs(bx.x * by.y - bx.y * by.x);
+      gl_FragColor = vec4(vec3(min(before / max(after, 1e-12), 14.0)), 1.0);
+    }
+  </script>
+  <!-- Amacia o mapa de luz uma unica vez: triangulos muito finos deixariam as linhas em contas -->
+  <script id="fs-light-soft" type="x-shader/x-fragment">
+    precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D u_state;
+    uniform vec2 u_px;
+    float at(vec2 o) { return min(texture2D(u_state, vUv + o * u_px).r, 9.0); }
+    void main() {
+      float near = at(vec2(0.5, 0.5)) + at(vec2(-0.5, 0.5)) + at(vec2(0.5, -0.5)) + at(vec2(-0.5, -0.5));
+      float mid = at(vec2(1.5, 0.5)) + at(vec2(-0.5, 1.5)) + at(vec2(-1.5, -0.5)) + at(vec2(0.5, -1.5));
+      float far = at(vec2(2.5, 1.5)) + at(vec2(-1.5, 2.5)) + at(vec2(-2.5, -1.5)) + at(vec2(1.5, -2.5));
+      gl_FragColor = vec4(vec3(near * 0.115 + mid * 0.09 + far * 0.045), 1.0);
+    }
   </script>
 
   <script type="module">
@@ -2922,12 +2948,12 @@
       3: [[1.00, 0.72, 0.15], [1.00, 0.30, 0.08], [0.95, 0.12, 0.45]]
     };
 
-    const LIQUID_PALETTES = {
-      0: [[0.0, 0.96, 0.83], [1.0, 0.12, 0.56], [0.48, 0.17, 1.0]],
-      1: [[0.0, 0.78, 1.0], [0.55, 0.12, 1.0], [0.05, 0.12, 0.35]],
-      2: [[1.0, 0.18, 0.08], [1.0, 0.55, 0.05], [0.35, 0.04, 0.02]],
-      3: [[0.45, 1.0, 0.08], [0.0, 0.92, 0.65], [0.12, 0.25, 0.08]],
-      5: [[0.024, 0.180, 0.259], [0.004, 0.267, 0.325], [0.000, 0.800, 0.839]]
+    // Preset de fabrica do Liquid: cores e todos os controles. "Personalizado" comeca igual a ele.
+    const CARIBBEAN = {
+      col1: [0.0000, 0.7804, 1.0000], col2: [0.0039, 0.2667, 0.3255], col3: [0.0510, 0.1216, 0.3490],
+      react: 1.45, warp: 0.33, speed: 0.45, scale: 4.0, spec: 2.5, touchRadius: 0.1, touchForce: 2.25, gravity: 2.7,
+      viscosity: 0.09, fineWaves: 0.32, waveSpace: 1.5, sun: 0.4, sunAngle: 194, sunHeight: 47,
+      sunTemp: 6000, glint: 3.0, foam: 0.16, foamSound: 0.68
     };
 
     const diagBanner = document.getElementById('webgl-diag-banner');
@@ -2945,7 +2971,7 @@
         this.fftData = null; this.specMap = null;
         this.freqData = new Uint8Array(SPEC_BINS); this.timeData = new Uint8Array(128); this.timeData.fill(128);
         this.isReady = false; this.isMuted = true;
-        this.smoothing = 0.20; this.antiFlicker = 0.45;
+        this.smoothing = 0.20; this.antiFlicker = 0.45; this.oscBoost = 0.5;
         this.sens = 0.8; this.gain = 1.5; this.gate = 0.09; this.bassAtt = 0.75;
         this.specStart = 0.00; this.specEnd = 1.00;
         this.bandBass = 1.90; this.bandMid = 1.40; this.bandTreb = 1.90;
@@ -2999,6 +3025,10 @@
         this.specAnalyser.fftSize = 2048;
         this.gainNode.connect(this.analyser);
         this.gainNode.connect(this.specAnalyser);
+        this.hitAnalyser = this.ctx.createAnalyser();   // batidas do Liquid: sem suavizacao nenhuma
+        this.hitAnalyser.fftSize = 1024; this.hitAnalyser.smoothingTimeConstant = 0;
+        this.gainNode.connect(this.hitAnalyser);
+        this.hitData = new Float32Array(this.hitAnalyser.frequencyBinCount);
         this.fftData = new Uint8Array(this.specAnalyser.frequencyBinCount);
         const hzPerBin = this.ctx.sampleRate / this.specAnalyser.fftSize, last = this.fftData.length - 1;
         this.specMap = Array.from({ length: SPEC_BINS }, (_, i) => {
@@ -3024,6 +3054,33 @@
           }
         }
       }
+      // Batidas por faixa. Compara cada instante com a media recente em dB, entao funciona igual com
+      // qualquer Ganho, Sensibilidade ou Suavizacao. drive (0 a 1) = quao cheia a musica esta agora.
+      readHits(dt) {
+        const h = this.hits || (this.hits = { drive: 0, peak: -120, bands: [[40, 140, 0.34], [300, 2600, 0.40], [5000, 12000, 0.26]].map(([lo, hi, rest]) => ({ lo, hi, rest, avg: -120, dev: 2, wait: 0, hit: 0 })) });
+        for (const b of h.bands) { b.hit = 0; b.wait = Math.max(0, b.wait - dt); }
+        if (!this.isReady || this.isMuted || !this.hitAnalyser) { h.drive *= Math.exp(-dt / 0.8); return h; }
+        this.hitAnalyser.getFloatFrequencyData(this.hitData);
+        const hz = this.ctx.sampleRate / this.hitAnalyser.fftSize;
+        let all = 0;
+        for (const b of h.bands) {
+          const i0 = Math.max(1, Math.round(b.lo / hz)), i1 = Math.max(i0 + 1, Math.round(b.hi / hz));
+          let sum = 0;
+          for (let i = i0; i <= i1; i++) sum += Math.pow(10, Math.max(-120, this.hitData[i]) / 10);
+          all += sum;
+          const db = 10 * Math.log10(sum / (i1 - i0 + 1) + 1e-12), rise = db - b.avg;
+          if (b.avg > -119 && db > Math.max(-88, h.peak - 48) && b.wait === 0 && rise > Math.max(2.2, b.dev * 1.5)) {
+            b.hit = Math.max(0.35, Math.min(1, rise / 11)); b.wait = b.rest;
+          }
+          b.dev += (Math.abs(rise) - b.dev) * (1 - Math.exp(-dt / 1.5));
+          b.avg = b.avg < -119 ? db : b.avg + rise * (1 - Math.exp(-dt / (rise > 0 ? 0.10 : 0.16)));
+        }
+        const loud = 10 * Math.log10(all + 1e-12);
+        h.peak = Math.max(loud, h.peak - dt * 0.6);
+        const goal = loud < -78 ? 0 : Math.max(0, Math.min(1, 1 + (loud - h.peak) / 26));
+        h.drive += (goal - h.drive) * (1 - Math.exp(-dt / (goal > h.drive ? 0.25 : 0.9)));
+        return h;
+      }
       setGain(v) { this.gain = v; if (this.gainNode) this.gainNode.gain.value = v; }
       setSmoothing(v) { this.smoothing = v; }
       getSmoothNorm() { return Math.max(0, Math.min(1, Number(this.smoothing))); }
@@ -3038,7 +3095,7 @@
       getEffectiveAntiFlicker(style) {
         const base = Math.max(0, Math.min(1, this.antiFlicker));
         if (style === 2) {
-          return Math.min(1.65, base * 1.45 + 0.35 * base);
+          return 1.65; // no Osciloscope vale sempre o maximo; o "Boost" do modo puxa alem disso
         }
         return base;
       }
@@ -3075,7 +3132,8 @@
         const af = Math.min(1.0, this.getEffectiveAntiFlicker(activeStyle));
         const osc = activeStyle === 2;
         const mix = (a, b, t) => a + (b - a) * t;
-        const alpha = (rate) => 1 - Math.exp(-rate * safeDt);
+        const calm = osc ? 1 - 0.82 * Math.max(0, Math.min(1, this.oscBoost)) : 1; // boost: tudo reage mais devagar, so neste modo
+        const alpha = (rate) => 1 - Math.exp(-rate * calm * safeDt);
         // Sobe rapido para acompanhar a batida; a descida mantem a suavidade de sempre
         const slowDown = Math.pow(0.12, sNorm);
         const envRate = tgt > this.envelope
@@ -3204,7 +3262,6 @@
         style1: () => fsForStyle(1),
         style2: () => fsForStyle(2),
         style3: () => fsForStyle(3, waterFormat ? '#define FLUID\n' : ''),
-        style3rtx: () => fsForStyle(3, (waterFormat ? '#define FLUID\n' : '') + '#define RTX\n'),
         style4: () => fsForStyle(4),
         style5: () => fsForStyle(5),
         lens: () => fsForStyle(4, '#define PASS_LENS\n'),
@@ -3214,12 +3271,15 @@
         waterForce: () => waterPass(1),
         waterMass: () => waterPass(2),
         waterDrift: () => waterPass(3),
+        waterFoam: () => waterPass(4),
+        waterLight: () => ({ vs: document.getElementById('vs-light').text, fs: document.getElementById('fs-light').text.trim() }),
+        waterLightSoft: () => document.getElementById('fs-light-soft').text,
         waterSwell: () => fsForStyle(3, waterFormat ? '#define FLUID\n#define PASS_SWELL\n' : '')
       };
       const programsByStyle = {
         1: ['style1'],
         2: ['style2', 'compose', 'fade'],
-        3: ['style3', 'waterCarry', 'waterForce', 'waterMass', 'waterDrift', 'waterSwell'],
+        3: ['style3', 'waterCarry', 'waterForce', 'waterMass', 'waterDrift', 'waterFoam', 'waterSwell', 'waterLight', 'waterLightSoft'],
         4: ['style4', 'lens'],
         5: ['style5']
       };
@@ -3229,7 +3289,7 @@
       let audioTex = null;
 
       const requestProgram = (key) => {
-        if (!programs[key]) programs[key] = startProgram(gl, vsSrc, programSources[key](), key);
+        if (!programs[key]) programs[key] = (({ vs = vsSrc, fs }) => startProgram(gl, vs, fs, key))([programSources[key]()].map(src => typeof src === 'string' ? { fs: src } : src)[0]);
         return programs[key];
       };
       const styleProgramsReady = (style) => {
@@ -3261,7 +3321,25 @@
 
       const targets = { curr: null, trailA: null, trailB: null };
 
-      let water = null;
+      let water = null, quadBuffer = null, lightMesh = null;
+      // Malha dos feixes de luz: um vertice por quadradinho da superficie
+      const getLightMesh = (cols, rows) => {
+        if (lightMesh && lightMesh.cols === cols && lightMesh.rows === rows) return lightMesh;
+        if (lightMesh) { gl.deleteBuffer(lightMesh.points); gl.deleteBuffer(lightMesh.index); }
+        const pts = new Float32Array((cols + 1) * (rows + 1) * 2), idx = new Uint32Array(cols * rows * 6);
+        let n = 0;
+        for (let y = 0; y <= rows; y++) for (let x = 0; x <= cols; x++) { pts[n++] = x / cols * 2 - 1; pts[n++] = y / rows * 2 - 1; }
+        n = 0;
+        for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+          const a = y * (cols + 1) + x, c = a + cols + 1;
+          idx[n++] = a; idx[n++] = a + 1; idx[n++] = c; idx[n++] = c; idx[n++] = a + 1; idx[n++] = c + 1;
+        }
+        lightMesh = { cols, rows, count: idx.length, points: gl.createBuffer(), index: gl.createBuffer() };
+        gl.bindBuffer(gl.ARRAY_BUFFER, lightMesh.points); gl.bufferData(gl.ARRAY_BUFFER, pts, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, lightMesh.index); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
+        return lightMesh;
+      };
       const createWaterTarget = (w, h, type) => {
         const rt = createTarget(gl, w, h);
         gl.bindTexture(gl.TEXTURE_2D, rt.tex);
@@ -3272,6 +3350,9 @@
       const findWaterFormat = () => {
         const half = gl.getExtension('OES_texture_half_float');
         gl.getExtension('EXT_color_buffer_half_float');
+        gl.getExtension('EXT_float_blend');
+        // A luz tracada precisa de textura no vertice, derivadas e indices de 32 bits; sem isso, vale o modo reserva
+        if (!gl.getExtension('OES_standard_derivatives') || !gl.getExtension('OES_element_index_uint') || !gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS)) return null;
         const full = gl.getExtension('OES_texture_float');
         gl.getExtension('WEBGL_color_buffer_float');
         const options = [
@@ -3292,7 +3373,7 @@
       };
       const freeWater = () => {
         if (!water) return;
-        [water.a, water.b, water.driftA, water.driftB, water.swell].forEach(freeWaterTarget);
+        [water.a, water.b, water.driftA, water.driftB, water.swell, water.foamA, water.foamB, water.light, water.rays].forEach(freeWaterTarget);
         water = null;
       };
 
@@ -3303,7 +3384,9 @@
         waterFormat = findWaterFormat();
         targets.curr = targets.trailA = targets.trailB = null;
         parallelExt = gl.getExtension('KHR_parallel_shader_compile');
-        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        lightMesh = null;
+        quadBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
         gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
@@ -3322,7 +3405,7 @@
       cvs.addEventListener('webglcontextlost', (e) => {
         e.preventDefault(); // sem isto o navegador nunca devolve o contexto
         contextLost = true;
-        if (state.s3.rtx) { state.s3.rtx = false; setCheckedAll('p3-rtx', false); } // a placa nao aguentou: volta sem RTX
+        if (state.style === 3 && !state.s3.perf) { state.s3.perf = true; syncWaterPerf(); } // a placa nao aguentou: volta mais leve
         showDiag('A placa de vídeo reiniciou. Recuperando a imagem...');
       });
       cvs.addEventListener('webglcontextrestored', () => {
@@ -3358,15 +3441,20 @@
           react: 1.45, amp: 1.25, freq: 1.80, thickness: 0.004,
           glow: 1.15, zoom: 1.00, oscMode: true, gridEnable: false,
           subMode: 'lines', lineCount: 4, ringCount: 2, decay: 0.72,
-          lineSpacing: 1.00, lineOffsets: [0.0, 0.0, 0.0, 0.0], ringOffsets: [0.0, 0.0, 0.0, 0.0]
+          lineSpacing: 1.00, lineOffsets: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], ringOffsets: [0.0, 0.0, 0.0, 0.0], afBoost: 0.50
         },
-        s3: { palette: 5, col1: [0.024, 0.180, 0.259], col2: [0.004, 0.267, 0.325], col3: [0.000, 0.800, 0.839], react: 1.40, warp: 1.55, speed: 0.95, scale: 2.10, spec: 1.35, touchRadius: 1.00, touchForce: 1.00, gravity: 1.00, viscosity: 0.25, fineWaves: 0.35, sun: 1.00, sunTemp: 6500, glint: 1.00, rtx: false },
+        s3: { palette: 5, perf: false, ...CARIBBEAN, custom: { ...CARIBBEAN } },
         s5: { palette: 0, col1: [0.00, 0.90, 1.00], col2: [0.29, 0.24, 1.00], col3: [1.00, 0.16, 0.83], zoom: 1.00, symmetry: 8, coreRadius: 0.22, outerReach: 1.25, twist: 0.65, speed: 0.55, rot: 0.25, glow: 1.45, ca: 0.85 },
         ripple: {
           center: [0.0, 0.0], strength: 0.0, time: 0.0, active: false,
-          trail: [], pinned: [], lastPinToggleAt: 0, pinMode: false
+          trail: [], tap: 0
         }
       };
+
+      const LIQUID_WARP = 1.2; // 1.00 no controle vale o 1.20 da escala antiga: acima disso nada mudava
+      const LIQUID_CARIBBEAN = 5, LIQUID_CUSTOM = 4;
+      // So o que faz parte do visual (Desempenho fica de fora: e escolha da maquina, nao do preset)
+      const liquidLook = (from) => Object.fromEntries(Object.keys(CARIBBEAN).map(k => [k, Array.isArray(from[k]) ? from[k].slice(0, 3) : from[k]]));
 
       const cloneVec3 = (v) => Array.isArray(v) ? v.slice(0, 3) : [1, 1, 1];
       const cloneCorners = (arr) => arr.map(c => ({ x: c.x, y: c.y }));
@@ -3598,9 +3686,12 @@
                         "ringCount": 2,
                         "decay": 0.28,
                         "lineSpacing": 0.84,
+                        "afBoost": 0.5,
                         "lineOffsets": [
                               0,
                               0.030361772193287718,
+                              0,
+                              0,
                               0,
                               0
                         ],
@@ -3682,24 +3773,9 @@
                   ],
                   "s3": {
                         "palette": 5,
-                        "col1": [0.024, 0.180, 0.259],
-                        "col2": [0.004, 0.267, 0.325],
-                        "col3": [0.000, 0.800, 0.839],
-                        "own": [[0.5215686274509804, 1.0, 0.7607843137254902], [0.26666666666666666, 0.6941176470588235, 1.0], [0.0, 0.8705882352941177, 0.7843137254901961]],
-                        "react": 2.5,
-                        "warp": 0.9,
-                        "speed": 0.65,
-                        "scale": 4,
-                        "spec": 2.5,
-                        "touchRadius": 0.22,
-                        "touchForce": 1,
-                        "gravity": 1,
-                        "viscosity": 0.25,
-                        "fineWaves": 0.35,
-                        "sun": 1,
-                        "sunTemp": 6500,
-                        "glint": 1,
-                        "rtx": false
+                        "perf": false,
+                        ...CARIBBEAN,
+                        "custom": { ...CARIBBEAN }
                   }
             },
             "4": {
@@ -4046,7 +4122,42 @@
         });
       };
 
-      const ownPaletteOf = (prof, styleKey) => ({ 1: prof.s1, 3: prof.s3, 4: prof.kd, 5: prof.s5 })[styleKey];
+      const ownPaletteOf = (prof, styleKey) => ({ 1: prof.s1, 4: prof.kd, 5: prof.s5 })[styleKey];
+      const sunAngleText = (a) => '→↗↑↖←↙↓↘'[Math.round(a / 45) % 8] + ' ' + Math.round(a) + '°'; // seta aponta para onde o sol esta
+      const showLiquid = (s3) => {
+        state.s3 = Object.assign({}, s3, liquidLook(s3), { custom: liquidLook(s3.custom) });
+        setValAll('p3-palette', s3.palette);
+        setPaletteSwatchesAll(['p3-col1', 'p3-col2', 'p3-col3'], [s3.col1, s3.col2, s3.col3]);
+        setValAll('p3-react', s3.react); setTxtAll('v3-react', s3.react.toFixed(2));
+        setValAll('p3-warp', s3.warp); setTxtAll('v3-warp', s3.warp.toFixed(2));
+        setValAll('p3-speed', s3.speed); setTxtAll('v3-speed', s3.speed.toFixed(2));
+        setValAll('p3-scale', s3.scale); setTxtAll('v3-scale', s3.scale.toFixed(2));
+        setValAll('p3-spec', s3.spec); setTxtAll('v3-spec', s3.spec.toFixed(2));
+        setValAll('p3-touch-radius', s3.touchRadius); setTxtAll('v3-touch-radius', Math.round(s3.touchRadius*100)+'%');
+        setValAll('p3-touch-force', s3.touchForce); setTxtAll('v3-touch-force', s3.touchForce.toFixed(2));
+        setValAll('p3-gravity', s3.gravity); setTxtAll('v3-gravity', s3.gravity.toFixed(2));
+        setValAll('p3-viscosity', s3.viscosity); setTxtAll('v3-viscosity', Math.round(s3.viscosity*100)+'%');
+        setValAll('p3-fine-waves', s3.fineWaves); setTxtAll('v3-fine-waves', Math.round(s3.fineWaves*100)+'%');
+        setValAll('p3-wave-space', s3.waveSpace); setTxtAll('v3-wave-space', s3.waveSpace.toFixed(1)+'x');
+        setValAll('p3-sun-angle', s3.sunAngle); setTxtAll('v3-sun-angle', sunAngleText(s3.sunAngle));
+        setValAll('p3-sun-height', s3.sunHeight); setTxtAll('v3-sun-height', Math.round(s3.sunHeight)+'°');
+        setValAll('p3-sun', s3.sun); setTxtAll('v3-sun', Math.round(s3.sun*100)+'%');
+        setValAll('p3-sun-temp', s3.sunTemp); setTxtAll('v3-sun-temp', Math.round(s3.sunTemp)+'K');
+        setValAll('p3-glint', s3.glint); setTxtAll('v3-glint', Math.round(s3.glint*100)+'%');
+        setValAll('p3-foam-sound', s3.foamSound); setTxtAll('v3-foam-sound', Math.round(s3.foamSound*100)+'%');
+        setValAll('p3-foam', s3.foam); setTxtAll('v3-foam', Math.round(s3.foam*100)+'%');
+        syncWaterPerf();
+      };
+      const chooseLiquid = (preset) => {
+        const custom = liquidLook(state.s3.palette === LIQUID_CUSTOM ? state.s3 : state.s3.custom);
+        showLiquid({ palette: preset, perf: state.s3.perf, ...(preset === LIQUID_CARIBBEAN ? CARIBBEAN : custom), custom });
+      };
+      // Mexeu em qualquer controle com o Caribbean ligado: passa a ser o Personalizado, a partir do que esta na tela
+      const liquidEdited = () => {
+        if (state.s3.palette === LIQUID_CUSTOM) return;
+        state.s3.palette = LIQUID_CUSTOM;
+        setValAll('p3-palette', LIQUID_CUSTOM);
+      };
       const saveCurrentModeProfile = (styleKey) => {
         const prof = perModeProfiles[styleKey];
         if (!prof) return;
@@ -4100,7 +4211,7 @@
           });
         } else if (styleKey === 3) {
           prof.s3 = Object.assign({}, state.s3, {
-            col1: cloneVec3(state.s3.col1), col2: cloneVec3(state.s3.col2), col3: cloneVec3(state.s3.col3), own
+            ...liquidLook(state.s3), custom: liquidLook(state.s3.palette === LIQUID_CUSTOM ? state.s3 : state.s3.custom)
           });
         } else if (styleKey === 5) {
           prof.s5 = Object.assign({}, state.s5, {
@@ -4163,6 +4274,8 @@
         const prof = perModeProfiles[styleKey];
         if (!prof) return;
         const a = prof.audio;
+        if (styleKey === 2) a.antiFlicker = 1; // Osciloscope: sempre 100%
+        for (const el of getByIdAllRoots('p-anti-flicker')) { el.disabled = styleKey === 2; el.title = styleKey === 2 ? 'No Osciloscope fica sempre em 100%. Use o Boost Anti-Flicker do modo' : ''; }
         audio.sens = a.sens; audio.setGain(a.gain); audio.gate = a.gate;
         audio.setSmoothing(a.smoothing); audio.antiFlicker = a.antiFlicker; audio.bassAtt = a.bassAtt;
         audio.specStart = a.specStart; audio.specEnd = a.specEnd;
@@ -4259,6 +4372,8 @@
           setCheckedAll('p2-phosphor', !!s2.oscMode);
           setCheckedAll('p2-grid', !!s2.gridEnable);
           setPaletteSwatchesAll(['p2-col1', 'p2-col2'], [s2.col1, s2.col2]);
+          audio.oscBoost = s2.afBoost;
+          setValAll('p2-af-boost', s2.afBoost); setTxtAll('v2-af-boost', Math.round(s2.afBoost*100)+'%');
           setValAll('p2-decay', s2.decay); setTxtAll('v2-decay', Math.round(s2.decay*100)+'%');
           setValAll('p2-amp', s2.amp); setTxtAll('v2-amp', s2.amp.toFixed(2));
           setValAll('p2-freq', s2.freq); setTxtAll('v2-freq', s2.freq.toFixed(2));
@@ -4267,24 +4382,7 @@
           setValAll('p2-glow', s2.glow); setTxtAll('v2-glow', s2.glow.toFixed(2));
           setValAll('p2-zoom', s2.zoom); setTxtAll('v2-zoom', s2.zoom.toFixed(2));
         } else if (styleKey === 3 && prof.s3) {
-          const s3 = prof.s3;
-          state.s3 = Object.assign({}, s3, { col1: cloneVec3(s3.col1), col2: cloneVec3(s3.col2), col3: cloneVec3(s3.col3) });
-          setValAll('p3-palette', s3.palette);
-          setPaletteSwatchesAll(['p3-col1', 'p3-col2', 'p3-col3'], [s3.col1, s3.col2, s3.col3]);
-          setValAll('p3-react', s3.react); setTxtAll('v3-react', s3.react.toFixed(2));
-          setValAll('p3-warp', s3.warp); setTxtAll('v3-warp', s3.warp.toFixed(2));
-          setValAll('p3-speed', s3.speed); setTxtAll('v3-speed', s3.speed.toFixed(2));
-          setValAll('p3-scale', s3.scale); setTxtAll('v3-scale', s3.scale.toFixed(2));
-          setValAll('p3-spec', s3.spec); setTxtAll('v3-spec', s3.spec.toFixed(2));
-          setValAll('p3-touch-radius', s3.touchRadius); setTxtAll('v3-touch-radius', Math.round(s3.touchRadius*100)+'%');
-          setValAll('p3-touch-force', s3.touchForce); setTxtAll('v3-touch-force', s3.touchForce.toFixed(2));
-          setValAll('p3-gravity', s3.gravity); setTxtAll('v3-gravity', s3.gravity.toFixed(2));
-          setValAll('p3-viscosity', s3.viscosity); setTxtAll('v3-viscosity', Math.round(s3.viscosity*100)+'%');
-          setValAll('p3-fine-waves', s3.fineWaves); setTxtAll('v3-fine-waves', Math.round(s3.fineWaves*100)+'%');
-          setValAll('p3-sun', s3.sun); setTxtAll('v3-sun', Math.round(s3.sun*100)+'%');
-          setValAll('p3-sun-temp', s3.sunTemp); setTxtAll('v3-sun-temp', Math.round(s3.sunTemp)+'K');
-          setValAll('p3-glint', s3.glint); setTxtAll('v3-glint', Math.round(s3.glint*100)+'%');
-          setCheckedAll('p3-rtx', s3.rtx);
+          showLiquid(prof.s3);
         } else if (styleKey === 5 && prof.s5) {
           const s5 = prof.s5;
           state.s5 = Object.assign({}, s5, { col1: cloneVec3(s5.col1), col2: cloneVec3(s5.col2), col3: cloneVec3(s5.col3) });
@@ -4586,31 +4684,19 @@
           state.ripple.strength = 1.0;
           state.ripple.active = true;
           state.ripple.tap = 1; state.ripple.prev = null;
-          if (state.ripple.pinMode) {
-            // Quatro lugares fixos: soltar um ponto nao troca o giro dos outros
-            const pins = state.ripple.pinned;
-            const hit = pins.findIndex(item => item && !item.leaving && Math.hypot(item.x - pt[0], item.y - pt[1]) < 0.14);
-            if (hit >= 0) {
-              pins[hit].leaving = true;
-            } else {
-              const order = [0, 1, 2, 3].sort((a, b) => (pins[a]?.born ?? -1) - (pins[b]?.born ?? -1));
-              const slot = order.find(n => !pins[n]) ?? order.find(n => pins[n].leaving) ?? order[0];
-              pins[slot] = { x: pt[0], y: pt[1], strength: 0.0, phase: state.ripple.time, born: performance.now() };
-            }
-          }
           state.ripple.trail.unshift({ x: pt[0], y: pt[1], strength: 1.0, phase: state.ripple.time });
           if (state.ripple.trail.length > 8) state.ripple.trail.pop();
           projStage.setPointerCapture(e.pointerId);
           return;
         }
-        if (e.ctrlKey && state.style === 2) {
+        if (state.style === 2 && (e.ctrlKey || (!state.moveArea && !state.isGrid))) {
           const vw = window.innerWidth || 1, vh = window.innerHeight || 1;
           const minRes = Math.min(vw, vh);
           const zoomScale = Math.max(0.4, Math.min(2.4, state.s2.zoom));
           const pointerY = screenToCanvas(e).y;
           const pViewY = ((vh * 0.5 - pointerY) / minRes) / zoomScale;
-          const count = Math.round(Math.max(1, Math.min(4, state.s2.lineCount)));
-          const baseSpan = (count === 1) ? 0.0 : (count === 2 ? 0.34 : (count === 3 ? 0.56 : 0.72));
+          const count = Math.round(Math.max(1, Math.min(6, state.s2.lineCount)));
+          const baseSpan = (count === 1) ? 0.0 : (count === 2 ? 0.34 : (count === 3 ? 0.56 : (count === 4 ? 0.72 : (count === 5 ? 0.82 : 0.90))));
           const spanY = baseSpan * Math.max(0.0, state.s2.lineSpacing);
           let closestIdx = 0, closestDist = Infinity;
           for (let i = 0; i < count; i++) {
@@ -4843,20 +4929,18 @@
       const paletteGetters = {
         'p4-palette': () => [state.kdCol1.slice(), state.kdCol2.slice(), state.kdCol3.slice()],
         'p1-palette': () => [state.s1.dotColor.slice(), state.s1.dotColor2.slice(), state.s1.dotColor3.slice()],
-        'p3-palette': () => [state.s3.col1.slice(), state.s3.col2.slice(), state.s3.col3.slice()],
         'p5-palette': () => [state.s5.col1.slice(), state.s5.col2.slice(), state.s5.col3.slice()]
       };
       const paletteInUse = {
         'p4-palette': () => state.kdPalette, 'p1-palette': () => state.s1.palette,
-        'p3-palette': () => state.s3.palette, 'p5-palette': () => state.s5.palette
+        'p5-palette': () => state.s5.palette
       };
       const paletteSetters = {
         'p4-palette': (pal) => { state.kdPalette = 4; state.kdCol1 = pal[0].slice(); state.kdCol2 = pal[1].slice(); state.kdCol3 = pal[2].slice(); setPaletteSwatchesAll(['p4-col1','p4-col2','p4-col3'], pal); },
         'p1-palette': (pal) => { state.s1.palette = 4; state.s1.dotColor = pal[0].slice(); state.s1.dotColor2 = pal[1].slice(); state.s1.dotColor3 = pal[2].slice(); setPaletteSwatchesAll(['p1-col1','p1-col2','p1-col3'], pal); },
-        'p3-palette': (pal) => { state.s3.palette = 4; state.s3.col1 = pal[0].slice(); state.s3.col2 = pal[1].slice(); state.s3.col3 = pal[2].slice(); setPaletteSwatchesAll(['p3-col1','p3-col2','p3-col3'], pal); },
         'p5-palette': (pal) => { state.s5.palette = 4; state.s5.col1 = pal[0].slice(); state.s5.col2 = pal[1].slice(); state.s5.col3 = pal[2].slice(); setPaletteSwatchesAll(['p5-col1','p5-col2','p5-col3'], pal); }
       };
-      ['p4-palette','p1-palette','p3-palette','p5-palette'].forEach((selId) => {
+      ['p4-palette','p1-palette','p5-palette'].forEach((selId) => {
         for (const sel of getByIdAllRoots(selId)) {
           if (sel.dataset.memBound) continue;
           sel.dataset.memBound = '1';
@@ -5083,7 +5167,11 @@
         });
       };
 
-      const releasePins = () => { for (const pin of state.ripple.pinned) if (pin) pin.leaving = true; };
+      const syncWaterPerf = () => {
+        for (const el of getByIdAllRoots('btn-p3-perf')) el.classList.toggle('active', !!state.s3.perf);
+        setTxtAll('btn-p3-perf', state.s3.perf ? 'DESEMPENHO: ON' : 'DESEMPENHO: OFF');
+      };
+
 
       const bindControlsForRoot = (root) => {
         enhanceSelectsInRoot(root);
@@ -5212,7 +5300,7 @@
         if (btnOscReset && !btnOscReset.dataset.bound) {
           btnOscReset.dataset.bound = '1';
           btnOscReset.onclick = () => {
-            state.s2.lineOffsets = [0.0, 0.0, 0.0, 0.0];
+            state.s2.lineOffsets = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
             state.s2.ringOffsets = [0.0, 0.0, 0.0, 0.0];
             state.s2.lineSpacing = 1.00;
             setValAll('p2-line-spacing', '1.00');
@@ -5230,6 +5318,7 @@
           p2Gr.dataset.bound = '1';
           p2Gr.onchange = (e) => { state.s2.gridEnable = e.target.checked; setCheckedAll('p2-grid', e.target.checked); clearTargets(); };
         }
+        bindRRoot('p2-af-boost', 'v2-af-boost', v => { state.s2.afBoost = v; audio.oscBoost = v; }, x => Math.round(x*100)+'%');
         bindRRoot('p2-decay', 'v2-decay', v => state.s2.decay = v, x => Math.round(x*100)+'%');
         bindRRoot('p2-amp', 'v2-amp', v => state.s2.amp = v);
         bindRRoot('p2-freq', 'v2-freq', v => state.s2.freq = v);
@@ -5274,36 +5363,30 @@
         bindRRoot('p4-glow', 'v4-glow', v => state.glow = v);
 
         // Liquid
-        bindRRoot('p3-react', 'v3-react', v => state.s3.react = v);
-        bindRRoot('p3-warp', 'v3-warp', v => state.s3.warp = v);
-        bindRRoot('p3-speed', 'v3-speed', v => state.s3.speed = v);
-        bindRRoot('p3-scale', 'v3-scale', v => state.s3.scale = v);
-        bindRRoot('p3-spec', 'v3-spec', v => state.s3.spec = v);
-        bindRRoot('p3-touch-radius', 'v3-touch-radius', v => state.s3.touchRadius = v, x => Math.round(x * 100) + '%');
-        bindRRoot('p3-touch-force', 'v3-touch-force', v => state.s3.touchForce = v);
-        bindRRoot('p3-gravity', 'v3-gravity', v => state.s3.gravity = v);
-        bindRRoot('p3-viscosity', 'v3-viscosity', v => state.s3.viscosity = v, x => Math.round(x * 100) + '%');
-        bindRRoot('p3-fine-waves', 'v3-fine-waves', v => state.s3.fineWaves = v, x => Math.round(x * 100) + '%');
-        bindRRoot('p3-sun', 'v3-sun', v => state.s3.sun = v, x => Math.round(x * 100) + '%');
-        bindRRoot('p3-sun-temp', 'v3-sun-temp', v => state.s3.sunTemp = v, x => Math.round(x) + 'K');
-        bindRRoot('p3-glint', 'v3-glint', v => state.s3.glint = v, x => Math.round(x * 100) + '%');
-        const p3Rtx = root.getElementById('p3-rtx');
-        if (p3Rtx && !p3Rtx.dataset.bound) {
-          p3Rtx.dataset.bound = '1';
-          p3Rtx.onchange = (e) => { state.s3.rtx = e.target.checked; setCheckedAll('p3-rtx', e.target.checked); };
+        const bindLook = (id, vid, fn, fmt) => bindRRoot(id, vid, v => { fn(v); liquidEdited(); }, fmt);
+        bindLook('p3-react', 'v3-react', v => state.s3.react = v);
+        bindLook('p3-warp', 'v3-warp', v => state.s3.warp = v);
+        bindLook('p3-speed', 'v3-speed', v => state.s3.speed = v);
+        bindLook('p3-scale', 'v3-scale', v => state.s3.scale = v);
+        bindLook('p3-spec', 'v3-spec', v => state.s3.spec = v);
+        bindLook('p3-touch-radius', 'v3-touch-radius', v => state.s3.touchRadius = v, x => Math.round(x * 100) + '%');
+        bindLook('p3-touch-force', 'v3-touch-force', v => state.s3.touchForce = v);
+        bindLook('p3-gravity', 'v3-gravity', v => state.s3.gravity = v);
+        bindLook('p3-viscosity', 'v3-viscosity', v => state.s3.viscosity = v, x => Math.round(x * 100) + '%');
+        bindLook('p3-fine-waves', 'v3-fine-waves', v => state.s3.fineWaves = v, x => Math.round(x * 100) + '%');
+        bindLook('p3-wave-space', 'v3-wave-space', v => state.s3.waveSpace = v, x => x.toFixed(1) + 'x');
+        bindLook('p3-sun-angle', 'v3-sun-angle', v => state.s3.sunAngle = v, sunAngleText);
+        bindLook('p3-sun-height', 'v3-sun-height', v => state.s3.sunHeight = v, x => Math.round(x) + '°');
+        bindLook('p3-sun', 'v3-sun', v => state.s3.sun = v, x => Math.round(x * 100) + '%');
+        bindLook('p3-sun-temp', 'v3-sun-temp', v => state.s3.sunTemp = v, x => Math.round(x) + 'K');
+        bindLook('p3-glint', 'v3-glint', v => state.s3.glint = v, x => Math.round(x * 100) + '%');
+        bindLook('p3-foam-sound', 'v3-foam-sound', v => state.s3.foamSound = v, x => Math.round(x * 100) + '%');
+        bindLook('p3-foam', 'v3-foam', v => state.s3.foam = v, x => Math.round(x * 100) + '%');
+        const bPerf = root.getElementById('btn-p3-perf');
+        if (bPerf && !bPerf.dataset.bound) {
+          bPerf.dataset.bound = '1';
+          bPerf.onclick = () => { state.s3.perf = !state.s3.perf; syncWaterPerf(); };
         }
-        const p3Pin = root.getElementById('p3-pin-mode');
-        if (p3Pin && !p3Pin.dataset.bound) {
-          p3Pin.dataset.bound = '1';
-          p3Pin.checked = Boolean(state.ripple.pinMode);
-          p3Pin.onchange = (e) => {
-            state.ripple.pinMode = e.target.checked;
-            setCheckedAll('p3-pin-mode', e.target.checked);
-            if (!e.target.checked) releasePins();
-          };
-        }
-        const bClearPins = root.getElementById('btn-p3-clear-pins');
-        if (bClearPins && !bClearPins.dataset.bound) { bClearPins.dataset.bound = '1'; bClearPins.onclick = releasePins; }
 
         // Solar
         bindRRoot('p5-zoom', 'v5-zoom', v => state.s5.zoom = v);
@@ -5348,16 +5431,7 @@
         const p3Pal = root.getElementById('p3-palette');
         if (p3Pal && !p3Pal.dataset.bound) {
           p3Pal.dataset.bound = '1';
-          p3Pal.onchange = (e) => {
-            const val = parseInt(e.target.value, 10);
-            state.s3.palette = val;
-            setValAll('p3-palette', val);
-            const pal = LIQUID_PALETTES[val];
-            if (pal) {
-              state.s3.col1 = pal[0].slice(); state.s3.col2 = pal[1].slice(); state.s3.col3 = pal[2].slice();
-              setPaletteSwatchesAll(['p3-col1', 'p3-col2', 'p3-col3'], pal);
-            }
-          };
+          p3Pal.onchange = (e) => chooseLiquid(parseInt(e.target.value, 10) === LIQUID_CARIBBEAN ? LIQUID_CARIBBEAN : LIQUID_CUSTOM);
         }
         const p5Pal = root.getElementById('p5-palette');
         if (p5Pal && !p5Pal.dataset.bound) {
@@ -5495,7 +5569,7 @@
         const isLines = state.s2.subMode === 'lines';
         for (const el of getByIdAllRoots('p2-lines-row')) el.style.display = isLines ? 'flex' : 'none';
         for (const el of getByIdAllRoots('p2-line-spacing-row')) el.style.display = isLines ? 'flex' : 'none';
-        setTxtAll('p2-drag-hint', isLines ? 'Ctrl + Clique na tela: mover linha' : 'Ctrl + Clique na tela: mover anel');
+        setTxtAll('p2-drag-hint', isLines ? 'Arraste na tela: mover linha' : 'Arraste na tela: mover anel');
       };
 
       const setCircleMode = (enable) => {
@@ -5568,7 +5642,17 @@
           }
           const look = ownPaletteOf(prof, Number(k));
           if (look?.palette === 4) look.own = (look.dotColor ? [look.dotColor, look.dotColor2, look.dotColor3] : [look.col1, look.col2, look.col3]).map(cloneVec3);
-          if (k === '3' && look.palette === 5) [look.col1, look.col2, look.col3] = LIQUID_PALETTES[5].map(cloneVec3); // Ocean e sempre a do codigo
+          if (k === '3') {
+            const was = saved?.[k]?.s3;
+            // Arquivo de presets antigo (Ocean, Neon...): o visual dele entra como Personalizado
+            if (was && typeof was === 'object' && !was.custom) {
+              prof.s3.palette = LIQUID_CUSTOM;
+              if (Number.isFinite(was.warp)) prof.s3.warp = was.warp / LIQUID_WARP; // escala antiga
+            }
+            prof.s3.warp = Math.max(0.33, Math.min(1, prof.s3.warp)); prof.s3.sun = Math.max(0, Math.min(1, prof.s3.sun));
+            if (prof.s3.palette === LIQUID_CUSTOM) prof.s3.custom = liquidLook(prof.s3);
+            else Object.assign(prof.s3, { palette: LIQUID_CARIBBEAN }, liquidLook(CARIBBEAN)); // Caribbean e sempre o do codigo
+          }
           perModeProfiles[k] = prof;
         }
         state.resApplyAll = false; // carrega a area do modo antes de voltar a compartilhar
@@ -5588,13 +5672,9 @@
       const restoreSettings = () => {
         let saved = null;
         try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY)); } catch (_) {}
-        // Ajustes salvos antes da paleta Ocean: passa a ela uma unica vez e guarda as cores antigas em "Seu"
+        // Ajustes de antes do Caribbean: comeca uma vez pelo preset novo
         const oldLiquid = saved?.profiles?.[3]?.s3;
-        if (oldLiquid && !('touchForce' in oldLiquid)) {
-          if (oldLiquid.palette === 4) oldLiquid.own = [oldLiquid.col1, oldLiquid.col2, oldLiquid.col3];
-          oldLiquid.palette = 5;
-          [oldLiquid.col1, oldLiquid.col2, oldLiquid.col3] = LIQUID_PALETTES[5];
-        }
+        if (oldLiquid && !oldLiquid.custom) saved.profiles[3].s3 = { palette: LIQUID_CARIBBEAN, perf: oldLiquid.perf === true, custom: CARIBBEAN };
         applySettings(saved);
       };
 
@@ -5917,7 +5997,15 @@
         } else if (style === 3) {
           const speed = Math.max(0.1, Math.min(2.5, state.s3.speed));
           ph.t += (w * 0.38 + s * 0.18) * speed;
-          ph.flow += (w * 0.38 + s * 0.18) * speed * Math.sqrt(waterGravity(state.s3.gravity)); // relogio das ondas de vento
+          // Relogio das ondas: segue o som bem devagar, para o mar nao acelerar e frear a cada batida
+          const rip = state.ripple, e = audio.energy, dt3 = rip.frameDt || 0.016;
+          rip.pace = (rip.pace ?? 1) + ((0.70 + (rip.live || 0) * 0.75) - (rip.pace ?? 1)) * (1 - Math.exp(-dt3 / 1.4));
+          ph.flow += dt3 * rip.pace * 1.9 * speed * Math.sqrt(waterGravity(state.s3.gravity));
+          const react3 = state.s3.react / 1.4, now3 = rip.sound || (rip.sound = [0, 0, 0]);
+          [e.bass, e.mid, e.treble].forEach((v, i) => {
+            const goal = Math.min(1.5, v * react3);
+            now3[i] += (goal - now3[i]) * (1 - Math.exp(-dt3 / (goal > now3[i] ? 0.18 : 0.70)));
+          });
           ph.rot += s * 0.16 * speed;
         } else if (style === 5) {
           const speed = Math.max(0, state.s5.speed);
@@ -5995,7 +6083,8 @@
           gl.uniform1i(u('u_oscPhosphorMode'), s.oscMode ? 1 : 0); gl.uniform1i(u('u_oscGridEnable'), s.gridEnable ? 1 : 0);
           gl.uniform1f(u('u_oscLineCount'), s.lineCount);
           gl.uniform1f(u('u_oscLineSpacing'), s.lineSpacing);
-          gl.uniform4fv(u('u_oscLineOffsets'), s.lineOffsets);
+          gl.uniform4fv(u('u_oscLineOffsets'), s.lineOffsets.slice(0, 4));
+          gl.uniform2f(u('u_oscLineOffsets2'), s.lineOffsets[4] || 0, s.lineOffsets[5] || 0);
         },
         3: (u) => {
           const s = state.s3;
@@ -6004,15 +6093,23 @@
             gl.uniform2f(u('u_waterSpan'), water.span[0], water.span[1]);
             gl.uniform2f(u('u_waterPx'), 1 / water.a.w, 1 / water.a.h);
             bindTex(5, water.swell.tex, u('u_swell'));
-            const wide = state.fisheye > 0.001 ? 2.6 : 1.04; // o olho de peixe enxerga alem da borda
-            gl.uniform2f(u('u_swellSpan'), water.span[0] * wide, water.span[1] * wide);
+            bindTex(6, water.foamA.tex, u('u_foam')); bindTex(7, water.light.tex, u('u_light'));
+            gl.uniform2f(u('u_lightPx'), 1 / water.light.w, 1 / water.light.h);
+            gl.uniform1f(u('u_foamAmt'), s.foam); gl.uniform3fv(u('u_waveSound'), state.ripple.sound || [0, 0, 0]);
+            gl.uniform2f(u('u_foamPx'), 1 / water.foamA.w, 1 / water.foamA.h);
+            gl.uniform2f(u('u_swellPx'), 1 / water.swell.w, 1 / water.swell.h);
+            gl.uniform2f(u('u_swellSpan'), water.span[0], water.span[1]);
+            gl.uniform1f(u('u_waveLive'), state.ripple.live || 0);
           }
           gl.uniform3fv(u('u_neonCol1'), s.col1); gl.uniform3fv(u('u_neonCol2'), s.col2); gl.uniform3fv(u('u_neonCol3'), s.col3);
-          gl.uniform1f(u('u_neonReact'), s.react); gl.uniform1f(u('u_neonWarp'), s.warp);
+          gl.uniform1f(u('u_neonReact'), s.react); gl.uniform1f(u('u_neonWarp'), s.warp * LIQUID_WARP);
           gl.uniform1f(u('u_neonScale'), s.scale); gl.uniform1f(u('u_neonSpec'), s.spec);
           gl.uniform1f(u('u_neonTouchRadius'), s.touchRadius);
           gl.uniform3fv(u('u_sunCol'), sunColor(s.sunTemp)); gl.uniform1f(u('u_sunPower'), s.sun);
           gl.uniform1f(u('u_glint'), s.glint); gl.uniform1f(u('u_fineWaves'), s.fineWaves);
+          const az = s.sunAngle * Math.PI / 180, el = s.sunHeight * Math.PI / 180;
+          gl.uniform3f(u('u_sunDir'), Math.cos(az) * Math.cos(el), Math.sin(az) * Math.cos(el), Math.sin(el));
+          gl.uniform1f(u('u_waveSpace'), s.waveSpace);
           gl.uniform1f(u('u_waterGrav'), waterGravity(s.gravity));
           gl.uniform2f(u('u_rippleCenter'), state.ripple.center[0], state.ripple.center[1]);
           gl.uniform1f(u('u_rippleStrength'), state.ripple.strength);
@@ -6021,11 +6118,6 @@
             const tPt = state.ripple.trail[i];
             if (tPt) gl.uniform4f(u(`u_trail${i}`), tPt.x, tPt.y, tPt.strength, tPt.phase);
             else gl.uniform4f(u(`u_trail${i}`), 0, 0, 0, 0);
-          }
-          for (let j = 0; j < 4; j++) {
-            const pPt = state.ripple.pinned[j];
-            if (pPt) gl.uniform4f(u(`u_pin${j}`), pPt.x, pPt.y, pPt.strength, pPt.phase);
-            else gl.uniform4f(u(`u_pin${j}`), 0, 0, 0, 0);
           }
         },
         4: (u) => {
@@ -6075,24 +6167,71 @@
       // Um quadro da agua do Liquid. A grade e pequena e nao depende da qualidade escolhida.
       const WATER_ROWS = 224;
       const WATER_CYCLE = Math.PI * 2000; // todos os senos da agua fecham aqui: o tempo recomeca sem salto nem perda de precisao
+      // O som na agua: cada batida vira movimento. Grave = gota larga ou onda que cruza a tela, medio = gota media,
+      // agudo = pingo. Sem batida, uma onda de vez em quando. Nada aqui mexe em brilho ou cor.
+      const DROPS = 6;
+      const conductWater = (dt, reach) => {
+        const rip = state.ripple, hits = audio.readHits(dt);
+        const gain = Math.max(0.65, Math.min(1.60, 0.60 + 0.50 * state.s3.react / 1.4));
+        rip.live = hits.drive * gain;
+        const drops = rip.drops || (rip.drops = []);
+        const drip = (power, rad) => {
+          rip.dropN = (rip.dropN || Math.floor(Math.random() * 900)) + 1; // pontos sempre espalhados, nunca no mesmo lugar em seguida
+          drops.push({ x: ((rip.dropN * 0.7549) % 1 - 0.5) * 2 * reach[0], y: ((rip.dropN * 0.5698) % 1 - 0.5) * 2 * reach[1], left: power * gain, rad });
+          if (drops.length > DROPS) drops.shift();
+        };
+        const [low, mid, high] = hits.bands.map(b => b.hit);
+        const cross = (power) => { // onda de um lado para o outro, trocando de lado a cada vez
+          rip.side = -(rip.side || 1);
+          const a = (Math.random() - 0.5) * 0.9 + (rip.side > 0 ? 0 : Math.PI);
+          const far = Math.abs(Math.cos(a)) * reach[0] + Math.abs(Math.sin(a)) * reach[1] + 0.2;
+          rip.sweep = { dx: Math.cos(a), dy: Math.sin(a), pos: -far, far, power: power * gain, seed: Math.random() * 50 };
+        };
+        rip.sweepRest = Math.max(0, (rip.sweepRest || 0) - dt);
+        if (low) {
+          if (!rip.sweep && rip.sweepRest === 0) { cross(0.95 + 0.60 * low); rip.sweepRest = 3.2; } else drip(1.00 + 0.80 * low, 0.16 + 0.08 * low);
+        }
+        if (mid && !low) drip(0.65 + 0.50 * mid, 0.09 + 0.04 * mid);
+        if (high && !low && !mid) drip(0.30 + 0.30 * high, 0.045);
+        rip.quiet = low || mid ? 0 : (rip.quiet || 0) + dt;
+        if (rip.quiet > 2.2 && hits.drive > 0.15) { rip.quiet = 0; if (rip.sweep) drip(0.5, 0.12); else cross(0.95); }
+        if (rip.sweep) {
+          rip.sweep.pos += dt * 0.62;
+          if (rip.sweep.pos > rip.sweep.far) rip.sweep = null;
+        }
+        const now = new Float32Array(DROPS * 4);
+        drops.forEach((d, i) => { const out = d.left * (1 - Math.exp(-dt / 0.11)); d.left -= out; now.set([d.x, d.y, out, d.rad], i * 4); });
+        rip.drops = drops.filter(d => d.left > 0.015);
+        return now;
+      };
+
+      const PLANET_ZOOM = 1.32;
+      const planetR = () => state.circleEnable ? Math.max(0.15, Math.min(0.495, state.circleRadius)) : 0.47;
       const stepWater = (dt) => {
         const minRes = Math.min(cvs.width, cvs.height);
-        const span = [cvs.width / minRes, cvs.height / minRes];
-        const cell = Math.max(1 / WATER_ROWS, Math.max(...span) / 512);
+        // A agua simulada passa bem da borda da tela: assim a margem dela nunca aparece
+        const planet = state.fisheye > 0.001, view = [cvs.width / minRes, cvs.height / minRes];
+        const span = planet ? [2.4, 2.4] : [view[0] + 0.56, view[1] + 0.56];
+        const perf = !!state.s3.perf;
+        const cell = Math.max(1 / (perf ? 160 : WATER_ROWS), Math.max(...span) / 512);
         const w = Math.round(span[0] / cell), h = Math.round(span[1] / cell);
-        if (!water || water.a.w !== w || water.a.h !== h) {
+        if (!water || water.a.w !== w || water.a.h !== h || water.perf !== perf) {
           freeWater();
           gl.activeTexture(gl.TEXTURE0);
           const make = () => createWaterTarget(w, h, waterFormat);
-          const swellRows = Math.min(540, cvs.height);
-          water = { a: make(), b: make(), driftA: make(), driftB: make(), span, swell: createWaterTarget(Math.round(swellRows * span[0] / span[1]), swellRows, waterFormat) };
+          const sized = (perUnit) => { const rows = Math.min(1500, Math.round(span[1] * perUnit)); return createWaterTarget(Math.round(rows * span[0] / span[1]), rows, waterFormat); };
+          water = { a: make(), b: make(), driftA: make(), driftB: make(), span, perf, swell: sized(perf ? 270 : 490), light: sized(perf ? 410 : 760), rays: sized(perf ? 410 : 760) };
+          const foamRows = Math.round(span[1] * (perf ? 230 : 400)), foamCols = Math.round(foamRows * span[0] / span[1]);
+          water.foamA = createWaterTarget(foamCols, foamRows, waterFormat);
+          water.foamB = createWaterTarget(foamCols, foamRows, waterFormat);
         }
         const s = state.s3, rip = state.ripple;
         // O olho de peixe curva a imagem: leva o toque para o mesmo ponto que esta na tela
         const onWater = (x, y) => {
           if (!(state.fisheye > 0.001)) return [x, y];
-          const k = state.fisheye * 1.65, maxR = state.circleEnable ? Math.max(state.circleRadius, 0.15) : 0.72;
-          const f = (1 + k * (x * x + y * y) / (maxR * maxR)) / (1 + k * 0.42);
+          const len = Math.hypot(x, y), R = planetR();
+          if (len < 1e-4) return [x, y];
+          const f = Math.asin(Math.min(0.999, len / R)) * R * PLANET_ZOOM / len;
           return [x * f, y * f];
         };
         const pos = onWater(rip.center[0], rip.center[1]);
@@ -6100,14 +6239,12 @@
         let vel = [(pos[0] - prev[0]) / Math.max(dt, 0.004), (pos[1] - prev[1]) / Math.max(dt, 0.004)];
         const speed = Math.hypot(vel[0], vel[1]);
         if (speed > 2.2) vel = vel.map(v => v * 2.2 / speed);
-        // Batida para os pontos fixos: quanto o grave (e um pouco do medio) passou da propria media recente
-        const beat = audio.energy.bass + audio.energy.mid * 0.4;
-        rip.beatAvg = (rip.beatAvg ?? beat) + (beat - (rip.beatAvg ?? beat)) * (1 - Math.exp(-dt / 0.28));
-        const kick = Math.max(-0.6, Math.min(1, (beat - rip.beatAvg) * 2.2));
+        const drops = conductWater(dt, planet ? [0.62, 0.62] : [view[0] * 0.43, view[1] * 0.42]), sweep = rip.sweep;
         const c2 = 0.30 * waterGravity(s.gravity);
         const steps = Math.max(1, Math.min(12, Math.ceil(dt * Math.sqrt(c2 * 2.4) / (cell * 0.7))));
         const sub = Math.min(dt / steps, cell * 0.7 / Math.sqrt(c2 * 2.4));
 
+        const tapNow = (rip.tap || 0) * (1 - Math.exp(-dt / 0.10)); // o impulso entra em uns decimos de segundo, nao num estalo
         gl.viewport(0, 0, w, h);
         const pass = (name, target, source, time, extra) => {
           const { p, u } = programs[name];
@@ -6132,19 +6269,31 @@
             gl.uniform4f(u('u_touch'), pos[0], pos[1], prev[0], prev[1]);
             gl.uniform2f(u('u_touchVel'), vel[0], vel[1]);
             gl.uniform1f(u('u_touchOn'), rip.active ? 1 : 0);
-            gl.uniform1f(u('u_tap'), i === 0 && rip.tap ? 1 : 0);
+            gl.uniform1f(u('u_tap'), tapNow / steps);
             gl.uniform1f(u('u_rad'), 0.03 + 0.37 * Math.max(0.08, Math.min(1, s.touchRadius)));
-            gl.uniform1f(u('u_pinKick'), kick);
-            for (let j = 0; j < 4; j++) {
-              const pin = rip.pinned[j], at = pin ? onWater(pin.x, pin.y) : [0, 0];
-              gl.uniform4f(u(`u_wpin${j}`), at[0], at[1], pin ? pin.strength : 0, pin ? pin.phase : 0);
-            }
+            gl.uniform4fv(u('u_drops[0]'), drops.map((v, n) => n % 4 === 2 ? v / steps : v));
+            gl.uniform4f(u('u_sweep'), sweep ? sweep.dx : 1, sweep ? sweep.dy : 0, sweep ? sweep.pos : 0, sweep ? sweep.power : 0);
+            gl.uniform1f(u('u_live'), rip.live); gl.uniform1f(u('u_seed'), sweep ? sweep.seed : 0);
           }); swap();
           pass('waterMass', water.b, water.a, sub); swap();
         }
-        pass('waterDrift', water.driftB, water.driftA, dt, (u) => bindTex(1, water.a.tex, u('u_flowTex')));
+        pass('waterDrift', water.driftB, water.driftA, dt, (u) => {
+          bindTex(1, water.a.tex, u('u_flowTex'));
+          gl.uniform4f(u('u_touch'), pos[0], pos[1], prev[0], prev[1]);
+          gl.uniform1f(u('u_touchOn'), rip.active || rip.tap > 0 ? 1 : 0);
+          gl.uniform1f(u('u_rad'), 0.03 + 0.37 * Math.max(0.08, Math.min(1, s.touchRadius)));
+        });
         [water.driftA, water.driftB] = [water.driftB, water.driftA];
-        rip.tap = 0;
+        gl.viewport(0, 0, water.foamA.w, water.foamA.h);
+        pass('waterFoam', water.foamB, water.foamA, dt, (u) => {
+          bindTex(1, water.a.tex, u('u_flowTex')); bindTex(2, water.driftA.tex, u('u_who'));
+          gl.uniform1f(u('u_foamSound'), s.foamSound);
+          gl.uniform2f(u('u_px'), 1 / water.foamA.w, 1 / water.foamA.h);
+          gl.uniform1f(u('u_time'), rip.time % WATER_CYCLE);
+        });
+        [water.foamA, water.foamB] = [water.foamB, water.foamA];
+        rip.tap = Math.max(0, (rip.tap || 0) - tapNow);
+        if (rip.tap < 0.02) rip.tap = 0;
         rip.prev = rip.active ? pos : null;
       };
 
@@ -6157,6 +6306,27 @@
         setCommonUniforms(u);
         setStyleUniforms[3](u);
         drawWithPhase(u, phases[3], offset);
+        // Feixes do sol: a malha da superficie projetada na areia, somando onde se sobrepoe
+        const cols = Math.round(water.span[0] * (water.perf ? 140 : 340)), mesh = getLightMesh(cols, Math.round(cols * water.span[1] / water.span[0]));
+        const lp = programs.waterLight;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, water.rays.fb);
+        gl.viewport(0, 0, water.light.w, water.light.h);
+        gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(lp.p);
+        setStyleUniforms[3](lp.u);
+        gl.uniform1f(lp.u('u_focus'), 0.115 * Math.max(0.4, state.s3.warp * LIQUID_WARP) / 0.9);
+        gl.bindBuffer(gl.ARRAY_BUFFER, mesh.points); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.index);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+        gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0);
+        gl.disable(gl.BLEND);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        const soft = programs.waterLightSoft;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, water.light.fb);
+        gl.useProgram(soft.p);
+        bindTex(0, water.rays.tex, soft.u('u_state'));
+        gl.uniform2f(soft.u('u_px'), 1 / water.rays.w, 1 / water.rays.h);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
       };
 
       const renderFrame = (dt) => {
@@ -6176,9 +6346,7 @@
 
         gl.bindFramebuffer(gl.FRAMEBUFFER, scene ? scene.fb : null);
         gl.viewport(0, 0, cvs.width, cvs.height);
-        // Enquanto o programa com RTX compila, segue com o normal
-        const rtx = style === 3 && state.s3.rtx ? requestProgram('style3rtx') : null;
-        const prog = rtx && programReady(gl, rtx, parallelExt) ? rtx : programs[`style${style}`];
+        const prog = programs[`style${style}`];
         gl.useProgram(prog.p);
         setCommonUniforms(prog.u);
         setStyleUniforms[style](prog.u);
@@ -6277,13 +6445,14 @@
       function loop() {
         const now = performance.now(), dt = Math.min((now - lastTime)/1000, 0.05); lastTime = now;
         audio.update(dt, state.style);
+        state.ripple.frameDt = dt;
         advancePhase(state.style);
         updatePhaseFade(dt);
 
         if (audio.isReady && !audio.isMuted && audio.timeData) {
           audio.analyser?.getByteTimeDomainData(audio.timeData);
           const afEff = audio.getEffectiveAntiFlicker(state.style);
-          const waveAlpha = Math.min(1.0, dt * Math.max(2.0, (26.0 - afEff * 16.0)));
+          const waveAlpha = Math.min(1.0, dt * Math.max(2.0, (26.0 - afEff * 16.0)) * (state.style === 2 ? 1 - 0.75 * audio.oscBoost : 1));
           for (let i=0;i<128;i++) {
             const rawT = audio.timeData[i] !== undefined ? audio.timeData[i] : 128;
             smoothTimeWave[i] += (rawT - smoothTimeWave[i]) * waveAlpha;
@@ -6293,12 +6462,6 @@
         }
 
         state.ripple.time += dt;
-        for (let i = 0; i < 4; i++) { // o ponto fixo entra e sai aos poucos
-          const pin = state.ripple.pinned[i];
-          if (!pin) continue;
-          pin.strength = pin.leaving ? pin.strength - dt / 1.4 : Math.min(1, pin.strength + dt / 0.35);
-          if (pin.strength <= 0) state.ripple.pinned[i] = null;
-        }
         if (!state.ripple.active) state.ripple.strength = Math.max(0, state.ripple.strength - dt * 0.65);
         for (let i = state.ripple.trail.length - 1; i >= 0; i--) {
           const item = state.ripple.trail[i];
