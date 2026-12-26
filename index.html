@@ -1259,7 +1259,8 @@
           <button type="button" class="preset-chip auto-chip active" data-style="8">Ferrofluid</button>
         </div>
         <div class="band-eq-title">Transformação de um modo no outro</div>
-        <div class="ctrl-row"><label>Duração</label><input type="range" id="auto-time" min="0.5" max="1.5" step="0.05" value="1"><span class="ctrl-val" id="v-auto-time">1.00 s</span></div>
+        <div class="ctrl-row"><label title="Ao clicar num modo, usar as teclas 1 a 8 ou a tecla N">Duração na Mão</label><input type="range" id="auto-quick" min="0.05" max="1.5" step="0.05" value="0.5"><span class="ctrl-val" id="v-auto-quick">0.50 s</span></div>
+        <div class="ctrl-row"><label title="Quando a Troca Automática muda o modo sozinha">Duração Automática</label><input type="range" id="auto-time" min="0.05" max="5" step="0.05" value="2"><span class="ctrl-val" id="v-auto-time">2.00 s</span></div>
         <div class="ctrl-row"><label title="Quanto as formas ondulam e se torcem no caminho. 0 deixa a passagem mais direta">Movimento</label><input type="range" id="auto-wild" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v-auto-wild">1.00</span></div>
         <label class="check-row">
           <input type="checkbox" id="auto-manual" checked>
@@ -1586,9 +1587,31 @@
             <div class="ctrl-row"><label>Largura das Cores</label><input type="range" id="p6-bands" min="2" max="20" step="0.25" value="6"><span class="ctrl-val" id="v6-bands">6.00</span></div>
             <div class="ctrl-row"><label title="Os galhinhos repetidos do próprio fractal. 0% limpo, 100% como era antes">Textura do Fractal</label><input type="range" id="p6-tex" min="0" max="1" step="0.01" value="0"><span class="ctrl-val" id="v6-tex">0%</span></div>
             <div class="ctrl-row"><label title="Quantas colônias crescem ao mesmo tempo com a música. Em 0 fica só o fluxo limpo">Ramificações</label><input type="range" id="p6-grow" min="0" max="2" step="0.05" value="1"><span class="ctrl-val" id="v6-grow">1.00</span></div>
+            <div class="ctrl-row"><label title="Do mais delicado ao mais encorpado">Espessura dos Fios</label><input type="range" id="p6-thick" min="0.3" max="3" step="0.05" value="1"><span class="ctrl-val" id="v6-thick">1.00</span></div>
+            <div class="ctrl-row"><label title="0% deixa só os fios principais, 200% bem peludo">Pelinhos do Fungo</label><input type="range" id="p6-hair" min="0" max="2" step="0.05" value="1"><span class="ctrl-val" id="v6-hair">100%</span></div>
+            <div class="ctrl-row"><label title="Escuro é o padrão. Neon e Sua cor usam a cor do quadradinho">Cor do Fungo</label>
+              <div style="display:flex; align-items:center; gap:5px; max-width:72%; flex:1; justify-content:flex-end;">
+                <select id="p6-skin" style="max-width:138px; padding:5px 6px;">
+                  <option value="0" selected>Escuro</option>
+                  <option value="1">Claro</option>
+                  <option value="2">Neon</option>
+                  <option value="3">Sua cor</option>
+                </select>
+                <button type="button" class="swatch-btn" id="p6-ink" style="background:#40ff99;" title="Cor do fungo (Neon e Sua cor)"></button>
+              </div>
+            </div>
             <div class="ctrl-row"><label title="Até onde cada galho cresce a partir de onde nasceu">Alcance dos Galhos</label><input type="range" id="p6-dist" min="0.05" max="1.5" step="0.05" value="0.6"><span class="ctrl-val" id="v6-dist">60%</span></div>
             <div class="ctrl-row"><label title="Quanto tempo o galho fica antes de afinar e sumir">Duração dos Galhos</label><input type="range" id="p6-last" min="2" max="30" step="0.5" value="8"><span class="ctrl-val" id="v6-last">8.0 s</span></div>
             <div class="ctrl-row"><label title="Fios de luz que seguem a corrente e brotam na batida">Raios</label><input type="range" id="p6-rays" min="0" max="2" step="0.05" value="1"><span class="ctrl-val" id="v6-rays">1.00</span></div>
+            <div class="ctrl-row"><label title="Da paleta: cada raio pega um tom das cores do fluxo">Cor dos Raios</label>
+              <div style="display:flex; align-items:center; gap:5px; max-width:72%; flex:1; justify-content:flex-end;">
+                <select id="p6-bolt" style="max-width:138px; padding:5px 6px;">
+                  <option value="0" selected>Da paleta</option>
+                  <option value="1">Sua cor</option>
+                </select>
+                <button type="button" class="swatch-btn" id="p6-boltInk" style="background:#738cff;" title="Cor dos raios"></button>
+              </div>
+            </div>
             <div class="ctrl-row"><label>Brilho / Glow</label><input type="range" id="p6-glow" min="0.3" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v6-glow">1.00</span></div>
             <button type="button" id="btn-p6-side" class="btn-sub" title="Espelha a imagem: o fluxo e o giro dos dois vórtices trocam de sentido">FLUXO: ←</button>
           </div>
@@ -1723,8 +1746,8 @@
           <button id="btn-undo-global" class="btn-sub" style="flex:1;">Desfazer (Ctrl+Z)</button>
         </div>
         <div style="display:flex; gap:6px;">
-          <button id="btn-export-presets" class="btn-sub" style="flex:1;" title="Baixa um arquivo com os ajustes de todos os modos e o mapeamento">Baixar presets</button>
-          <button id="btn-import-presets" class="btn-sub" style="flex:1;" title="Abre um arquivo baixado aqui e substitui os ajustes atuais">Importar presets</button>
+          <button id="btn-export-presets" class="btn-sub" style="flex:1;" title="Baixa um arquivo com os ajustes de todos os modos e o mapeamento">Exportar ajustes</button>
+          <button id="btn-import-presets" class="btn-sub" style="flex:1;" title="Abre um arquivo baixado aqui e substitui os ajustes atuais">Importar ajustes</button>
           <input type="file" id="input-import-presets" accept=".json,application/json" hidden>
         </div>
         <button id="btn-reset-all" class="btn-sub" title="Volta todos os modos e o mapeamento ao padrão">Restaurar padrões</button>
@@ -2699,6 +2722,10 @@
     // (vxField), entao os galhos repetidos do fractal podem sair sem deixar buraco; quem ramifica e o micelio (u_vxHypha).
     // Mapa: RG = fileira (0 a 256), B = distancia ate a borda (log), A = distancia ate o raio mais proximo.
     uniform sampler2D u_vxMap, u_vxPal, u_vxHypha, u_vxWall; // u_vxWall = distancia ate o tronco mais proximo
+    uniform vec4 u_vxBolt; // cor propria dos raios e se esta ligada
+    uniform vec4 u_vxInk; // cor do fungo e tipo: 0 escuro, 1 claro, 2 neon, 3 sua cor
+    uniform vec2 u_vxHyPx;
+    float vxRow, vxLane, vxShow; // da ultima celula lida: os raios usam
     uniform float u_vxSway, u_vxBend, u_vxTex, u_vxStart;
     uniform vec2 u_vxMapPx, u_vxTurn; // salto de uma volta inteira da espiral
     uniform float u_vxFlow, u_vxBands, u_vxRays, u_vxGlow, u_vxBeat, u_vxSpark, u_vxHigh;
@@ -2716,19 +2743,45 @@
       show *= max(smoothstep(0.034, 0.010, vxWall) * smoothstep(1.15, 0.55, vxFar), smoothstep(0.0, 0.25, u_vxTex)); // so rente aos troncos
       // A corrente anda mais devagar encostada nos troncos e nao e perfeita: as faixas de cor se curvam em vez de virar raios de roda
       bare += (2.3 * exp(-vxFar * 1.9) + 0.9 * (vnoise(vec2(lane * 1.1, bare * 0.42)) - 0.5) + 0.45 * (vnoise(vec2(lane * 2.7 + 9.0, bare * 1.1)) - 0.5)) * (1.0 - u_vxTex);
-      row = mix(bare, row, show);
+      row = mix(bare, row, show); vxRow = row; vxLane = lane; vxShow = show;
       // Cada batida corre pelo fluxo como uma onda: empurra as cores, acende e faz brotar os raios atras dela
       vec3 gone = u_vxWavePos - row, front = gone / 4.5;
       float wave = dot(u_vxWavePow, exp(-front * front));
-      float sprout = dot(u_vxWavePow, smoothstep(0.0, 5.0, gone) * exp(-max(gone, 0.0) / 20.0));
       vec3 tone = texture2D(u_vxPal, vec2(u_vxFlow + 0.10 * wave - row / u_vxBands, 0.5)).rgb;
       vec3 col = tone * mix(1.0, 1.0 - exp(-pow(room * 2.2, 0.8)), show);
-      // Raios: fios de luz que seguem a corrente
-      float thread = abs(fract(lane * 2.6 + 0.22 * sin(row * 0.55 + lane * 1.7)) - 0.5) / (2.6 * max(vxNear, 1e-4)) * u_resolution.y / 720.0;
-      float line = exp(-thread * thread * 0.55) * (1.0 - show) * u_vxRays * (0.07 + 1.10 * sprout) * smoothstep(0.35, 0.10, vxNear);
       float rim = smoothstep(0.02, 0.22, room) * exp(-room * 0.9) * show * 0.45 * u_vxHigh; // agudos: o contorno dos troncos faisca
-      col *= 1.0 + 0.5 * line + 0.8 * wave + 0.10 * u_vxBeat;
-      return col + vec3(0.90, 0.95, 1.0) * line * (0.30 + 0.5 * wave + 0.45 * u_vxSpark) + (tone * 0.9 + vec3(0.32, 0.27, 0.20)) * rim;
+      col *= 1.0 + 0.8 * wave + 0.10 * u_vxBeat;
+      return col + (tone * 0.9 + vec3(0.32, 0.27, 0.20)) * rim;
+    }
+    // RAIOS: descargas que correm pela corrente. Cada faixa tem o proprio ritmo; a cabeca queima, a cauda esfria na cor da
+    // paleta e treme como eletricidade. O volume decide quantas acendem e cada batida dispara as da onda dela.
+    vec3 vortexRays(vec3 col) {
+      float time = u_vxSway, clear1 = (1.0 - vxShow) * smoothstep(0.30, 0.08, vxNear);
+      if (clear1 < 0.01) return col;
+      vec3 gone = u_vxWavePos - vxRow;
+      float sprout = dot(u_vxWavePow, smoothstep(-1.0, 1.5, gone) * exp(-max(gone, 0.0) / 9.0)), loud = u_life * (0.25 + 0.75 * min(1.0, u_audio * 1.3));
+      vec3 sum = vec3(0.0); float shade = 0.0;
+      vec2 e1 = gl_FragCoord.xy / min(u_resolution.x, u_resolution.y);
+      for (int k = 0; k < 2; k++) { // duas camadas: poucas grossas e varias finas
+        float f = float(k), many = 1.55 + 2.35 * f, warp = 0.55 * (vnoise(vec2(vxRow * 0.22 - time * 0.30, vxLane * 0.7 + f * 31.0)) - 0.5) + 0.24 * (vnoise(vec2(vxRow * 0.95 + time * 0.8, vxLane * 1.3 + f * 17.0)) - 0.5);
+        float L = vxLane * many + warp * (1.0 + 0.5 * f) + f * 0.37, id = floor(L), h1 = hash21(vec2(id, 3.7 + f * 11.0)), h2 = hash21(vec2(id, 9.1 + f * 5.0));
+        float q = fract(time * (0.16 + 0.20 * h1) - vxRow * (0.055 + 0.03 * h2) + h2 * 7.0); // 0 na cabeca, cresce pela cauda
+        float wide = 720.0 / (many * max(vxNear, 1e-4) * min(u_resolution.x, u_resolution.y)), room = min(1.0, wide / 55.0); // largura da faixa em pontos de uma tela de 720 linhas
+        float jag = room * ((vnoise(e1 * 13.0 + vec2(id * 3.1, time * 0.9)) - 0.5) * 26.0 + (vnoise(e1 * 34.0 + vec2(time * 1.7, id * 5.3)) - 0.5) * 11.0 + (vnoise(e1 * 95.0 - vec2(time * 3.0, id)) - 0.5) * 3.6);
+        float x = (fract(L) - 0.5 + (h2 - 0.5) * 0.45) * wide + jag;
+        // Um ramo que sai do principal e volta
+        float fork = x + room * ((vnoise(e1 * 8.0 + vec2(id * 9.7, -time * 0.7)) - 0.5) * 80.0 * smoothstep(0.02, 0.30, q) + (vnoise(e1 * 42.0 + vec2(id, time * 2.0)) - 0.5) * 9.0);
+        float on = smoothstep(0.60 - 0.30 * loud, 0.80 - 0.25 * loud, vnoise(vec2(id * 7.31 + f * 50.0, time * 0.22))) * loud;
+        float tail = smoothstep(0.0, 0.012, q) * exp(-q * 4.6), power = tail * (on * 0.95 + sprout * (0.55 + 0.9 * h1)) * (1.0 - 0.35 * f) * (0.75 + 0.5 * vnoise(vec2(vxRow * 2.0, time * 9.0 + id)));
+        float size = (1.0 - 0.45 * f) * (0.45 + 0.85 * exp(-q * 9.0)), core = exp(-x * x / (size * size * 1.3)), side = exp(-fork * fork / (size * size * 0.7)) * 0.55, glow = exp(-abs(x) / (size * 6.5)) + 0.3 * exp(-abs(fork) / (size * 5.0));
+        vec3 hue = texture2D(u_vxPal, vec2(u_vxFlow - vxRow / u_vxBands + 0.38 + 0.30 * h1, 0.5)).rgb + 0.02;
+        hue = mix(hue / max(hue.r, max(hue.g, hue.b)), vec3(0.55, 0.62, 1.0), 0.25);
+        hue = mix(hue, u_vxBolt.rgb * (0.88 + 0.24 * h1), u_vxBolt.a);
+        sum += power * (hue * hue * glow * 0.95 + mix(hue, vec3(1.0, 0.98, 0.94), 0.12 + 0.70 * exp(-q * 9.0)) * (core + side) * 1.35);
+        shade = max(shade, power * glow);
+      }
+      float k = u_vxRays * clear1;
+      return col * (1.0 - 0.55 * min(1.0, shade * k)) + sum * k * (1.0 + 0.5 * u_vxSpark);
     }
     vec3 renderStyle6(vec2 shift) {
       float minRes = min(u_resolution.x, u_resolution.y);
@@ -2738,14 +2791,33 @@
       vxWall = texture2D(u_vxWall, at).r * 0.125; vxFar = vxWall * field.z;
       vec3 col = mix(mix(vortexCell(i, field.xy), vortexCell(i + vec2(1.0, 0.0), field.xy), f.x),
                      mix(vortexCell(i + vec2(0.0, 1.0), field.xy), vortexCell(i + vec2(1.0, 1.0), field.xy), f.x), f.y);
+      if (u_vxRays > 0.0 && u_life > 0.001) col = vortexRays(col);
       col *= 1.0 - smoothstep(0.10, 0.45, vxNear / u_vxBands * 6.0); // os olhos dos vortices fecham no escuro
       // Micelio: fios escuros com o contorno levemente aceso e a ponta que cresce em brasa. Ondulam devagar; o grave empurra
       vec2 q = at * vec2(u_resolution.x / u_resolution.y, 1.0);
       vec2 sway = vec2(sin(q.y * 9.0 + u_vxSway * 1.1) + 0.6 * sin(q.y * 21.0 - q.x * 8.0 + u_vxSway * 1.7), sin(q.x * 8.0 - u_vxSway * 0.9) + 0.6 * sin(q.x * 19.0 + q.y * 10.0 - u_vxSway * 1.5));
-      vec3 h = texture2D(u_vxHypha, at + sway * vec2(u_resolution.y / u_resolution.x, 1.0) * u_vxBend).rgb;
-      vec3 glow = col * 0.9 + vec3(0.30, 0.26, 0.20) * max(col.r, max(col.g, col.b));
-      col *= (1.0 - 0.97 * h.r) * (1.0 - 0.30 * h.g);
-      col += glow * h.g * (1.0 - h.r) * (0.22 + 0.85 * u_vxHigh) + (glow + vec3(0.30, 0.28, 0.22)) * h.b * (0.35 + 0.65 * u_vxBeat + 0.5 * u_vxSpark);
+      at += sway * vec2(u_resolution.y / u_resolution.x, 1.0) * u_vxBend;
+      vec4 h = texture2D(u_vxHypha, at);
+      if (h.g + h.b > 0.002) {
+        float top1 = max(col.r, max(col.g, col.b));
+        // Volume: a diferenca de altura entre os dois lados do fio vira luz de um lado e sombra do outro
+        float relief = texture2D(u_vxHypha, at + vec2(1.4, -1.4) * u_vxHyPx).a - texture2D(u_vxHypha, at - vec2(1.4, -1.4) * u_vxHyPx).a;
+        if (u_vxInk.w < 0.5) { // escuro: tinta no meio da cor, contorno levemente aceso
+          vec3 glow = col * 0.9 + vec3(0.30, 0.26, 0.20) * top1;
+          col *= (1.0 - 0.97 * h.r) * (1.0 - 0.38 * h.g);
+          col += glow * h.g * (1.0 - h.r) * (0.10 + 0.75 * u_vxHigh) + (glow * 0.75 + 0.05) * h.r * max(0.0, -relief) * 0.55;
+          col += (glow + vec3(0.30, 0.28, 0.22)) * h.b * (0.35 + 0.65 * u_vxBeat + 0.5 * u_vxSpark);
+        } else if (u_vxInk.w > 1.5 && u_vxInk.w < 2.5) { // neon: tubo aceso com luz em volta, e a musica alimenta
+          vec3 ink = u_vxInk.rgb / max(0.2, max(u_vxInk.r, max(u_vxInk.g, u_vxInk.b)));
+          float beat = 0.75 + 0.45 * u_vxBeat + 0.45 * u_vxHigh;
+          col *= 1.0 - 0.80 * max(h.g, h.r);
+          col += ink * (h.g * h.g * 0.55 + h.r * 0.85) * beat + mix(ink, vec3(1.0), 0.75) * h.r * h.a * 0.75 * beat + mix(ink, vec3(1.0), 0.6) * h.b * 0.9;
+        } else { // claro e sua cor: fio opaco com volume e sombra embaixo
+          vec3 body = u_vxInk.rgb * (1.0 + 0.15 * u_vxBeat) * (1.0 - 0.55 * relief) + max(0.0, -relief) * 0.28;
+          col *= 1.0 - 0.62 * h.g;
+          col = mix(col, max(body, 0.0), h.r) + u_vxInk.rgb * h.g * (1.0 - h.r) * 0.45 * u_vxHigh + (u_vxInk.rgb * 0.6 + 0.3) * h.b * (0.4 + 0.5 * u_vxBeat);
+        }
+      }
       col *= u_vxGlow * clamp(u_masterBright, 0.2, 2.5) / 1.35;
       float top = max(col.r, max(col.g, col.b)); // acima do maximo clareia sem trocar a cor
       return top > 1.0 ? col / top + (1.0 - exp(1.0 - top)) * 0.35 * (1.0 - col / top) : col;
@@ -3571,20 +3643,36 @@
     }
   </script>
 
-  <!-- Micelio do Vortex: usa os retangulos de vs-bolt. R = fio, G = contorno em volta, B = ponta que esta crescendo -->
+  <!-- Micelio do Vortex. Cada colonia mora pronta na placa; o crescimento sai daqui, da idade de cada ponto.
+       R = fio, G = contorno em volta, B = ponta que esta crescendo, A = volume -->
+  <script id="vs-hypha" type="x-shader/x-vertex">
+    precision highp float;
+    attribute vec2 position;
+    attribute vec4 a_pos, b_pos; // xy, quando nasce, espessura (negativa = fim do fio)
+    uniform vec2 u_scale;
+    uniform float u_least, u_grown, u_thick, u_tip;
+    varying vec2 v_at, v_a, v_b, v_w, v_glow;
+    vec2 body(vec4 p) { float old = u_grown - p.z; return vec2(old > 0.0 ? abs(p.w) * u_thick * (0.30 + 0.70 * min(1.0, old / 0.10)) : 0.0, old > 0.0 ? exp(-old / 0.011) * u_tip : 0.0); }
+    void main() {
+      vec2 along = b_pos.xy - a_pos.xy, a = body(a_pos), b = body(b_pos);
+      float len = length(along), big = max(max(a.x, b.x), u_least) * 2.2 + 0.0024;
+      along = len > 1e-6 ? along / len : vec2(1.0, 0.0);
+      v_at = mix(a_pos.xy, b_pos.xy, position.x * 0.5 + 0.5) + along * big * position.x + vec2(-along.y, along.x) * big * position.y;
+      v_a = a_pos.xy; v_b = b_pos.xy; v_w = vec2(a.x, b.x); v_glow = vec2(a.y, b.y);
+      gl_Position = a_pos.w < 0.0 || a.x <= 0.0 ? vec4(2.0, 2.0, 0.0, 1.0) : vec4(v_at * u_scale, 0.0, 1.0);
+    }
+  </script>
   <script id="fs-hypha" type="x-shader/x-fragment">
     precision highp float;
-    varying vec2 v_at, v_a, v_b;
-    varying vec4 v_la, v_lb;
-    varying vec2 v_za, v_zb;
+    varying vec2 v_at, v_a, v_b, v_w, v_glow;
     uniform float u_least, u_px;
     void main() {
       vec2 ab = v_b - v_a;
       float h = clamp(dot(v_at - v_a, ab) / max(dot(ab, ab), 1e-10), 0.0, 1.0), d = length(v_at - v_a - ab * h);
-      float raw = mix(v_za.y, v_zb.y, h), w = max(raw, u_least), thin = min(1.0, raw / u_least), tip = mix(v_la.y, v_lb.y, h);
-      float line = clamp((w - d) / u_px + 0.5, 0.0, 1.0) * thin, out1 = max(d - w, 0.0) / (w * 0.75 + 0.0011);
-      float edge = 1.0 - smoothstep(0.6, 1.0, d / (w * 4.6));
-      gl_FragColor = vec4(line, exp(-out1) * thin * edge, tip * exp(-d * d / (w * w * 3.0)) * edge, 1.0);
+      float raw = mix(v_w.x, v_w.y, h), w = max(raw, u_least), thin = min(1.0, raw / u_least), tip = mix(v_glow.x, v_glow.y, h);
+      float line = clamp((w - d) / u_px + 0.5, 0.0, 1.0) * mix(thin, 1.0, 0.25), k = d / w;
+      float edge = 1.0 - smoothstep(0.5, 1.0, d / (w * 2.2 + 0.0024)), halo = exp(-max(d - w, 0.0) / (w * 0.35 + 0.0007)) * thin * edge;
+      gl_FragColor = vec4(line, halo, tip * exp(-d * d / (w * w * 2.0 + 1.6e-6)) * edge, sqrt(max(0.0, 1.0 - k * k)) * min(1.0, w / 0.0035) * thin);
     }
   </script>
 
@@ -3652,6 +3740,17 @@
       gl_FragColor = s / w;
     }
   </script>
+  <!-- Cor media de um modo, num ponto so -->
+  <script id="fs-mean" type="x-shader/x-fragment">
+    precision highp float;
+    uniform sampler2D u_from;
+    void main() {
+      vec3 s = vec3(0.0);
+      for (int y = 0; y < 12; y++) for (int x = 0; x < 20; x++) { vec4 c = texture2D(u_from, (vec2(float(x), float(y)) + 0.5) / vec2(20.0, 12.0)); s += c.rgb * c.a; }
+      float top = max(s.r, max(s.g, s.b));
+      gl_FragColor = vec4(top > 0.004 ? max(s / top, vec3(0.12)) : vec3(1.0), 1.0);
+    }
+  </script>
   <script id="fs-flow" type="x-shader/x-fragment">
     precision highp float;
     varying vec2 vUv;
@@ -3676,10 +3775,14 @@
     uniform sampler2D u_texA, u_texB, u_lookA, u_lookB, u_flow;
     uniform vec2 u_res, u_center;
     uniform float u_go, u_clock, u_wild, u_beat, u_kindA, u_kindB, u_flowOn, u_reach;
-    uniform vec4 u_toneA, u_toneB;   // cor media de cada modo
+    vec4 u_toneA, u_toneB;           // cor media de cada modo
     uniform vec4 u_plateA, u_plateB; // cor de fundo de cada modo e luz dela
-    uniform vec4 u_ring;             // mascara do circulo: raio, suavidade, ligado, lente
+    uniform vec4 u_ring, u_ringA;    // formato do modo novo e do antigo: raio do circulo, suavidade, ligado, lente
+    uniform vec2 u_shift;            // centro do modo antigo em relacao ao do novo
     uniform float u_clip;            // os dois modos estao em circulo: nada escapa para fora dele
+    uniform vec4 u_ball;             // gota do Ferrofluid: centro, raio de agora e raio do que ela vira
+    uniform float u_planet, u_round;
+    uniform sampler2D u_meanA, u_meanB; // um ponto so: a cor media de cada modo
     uniform vec4 u_rows0, u_rows1;   // altura das linhas do Oscilloscope; .z e .w de rows1 = quantas e meia distancia entre elas
     const float TAU = 6.28318530718;
     float mHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -3695,24 +3798,28 @@
     // Uma camada: so o efeito, com transparencia. Fundo preto nao conta; a agua cobre tudo; o ferrofluido ja vem recortado
     vec4 layer(sampler2D t, vec2 p, float kind) {
       vec2 uv = toUv(p), in1 = smoothstep(vec2(-0.002), vec2(0.0), uv) * smoothstep(vec2(-0.002), vec2(0.0), 1.0 - uv);
-      if (is(kind, 3.0) || is(kind, 0.0)) { vec2 m = abs(uv); uv = 1.0 - abs(1.0 - m); vec4 c = texture2D(t, uv); float seen = u_ring.z > 0.5 ? smoothstep(0.0, 0.02, max(c.r, max(c.g, c.b))) : 1.0; return vec4(c.rgb, seen); }
+      if (is(kind, 3.0) || is(kind, 0.0)) { vec2 m = abs(uv); uv = 1.0 - abs(1.0 - m); vec4 c = texture2D(t, uv); float seen = max(u_ring.z, u_ringA.z) > 0.5 ? smoothstep(0.0, 0.02, max(c.r, max(c.g, c.b))) : 1.0; return vec4(c.rgb, seen); }
       if (is(kind, 2.0)) uv.x = 1.0 - abs(1.0 - abs(uv.x)); else if (!is(kind, 8.0)) uv = 1.0 - abs(1.0 - abs(uv)); // passou da borda: espelha, para ela nunca aparecer
       vec4 c = texture2D(t, clamp(uv, 0.0, 1.0));
       if (is(kind, 2.0)) c *= in1.y; else if (is(kind, 8.0)) c *= in1.x * in1.y;
       if (!is(kind, 8.0)) c.a = clamp(max(c.r, max(c.g, c.b)) * 1.15, 0.0, 1.0);
       return c;
     }
-    vec3 plate(vec4 c, vec2 p) {
-      if (u_ring.w > 0.001) { float k = u_ring.w * 1.65, m = u_ring.z > 0.5 ? max(u_ring.x, 0.15) : 0.72; p *= (1.0 + k * dot(p, p) / (m * m)) / (1.0 + k * 0.42); }
+    vec3 plate(vec4 c, vec2 p, vec4 ring) {
+      if (ring.w > 0.001) { float k = ring.w * 1.65, m = ring.z > 0.5 ? max(ring.x, 0.15) : 0.72; p *= (1.0 + k * dot(p, p) / (m * m)) / (1.0 + k * 0.42); }
       return min(c.rgb * (1.0 + c.a * (0.05 - 0.27 * (1.0 - exp(-1.5 * dot(p, p))))), vec3(1.0));
     }
-    float mask(float d) {
-      if (u_ring.z < 0.5) return 1.0;
-      float R = clamp(u_ring.x, 0.05, 0.495), f = clamp(u_ring.y, 0.002, R * 0.45);
+    float mask(float d, vec4 ring) {
+      if (ring.z < 0.5) return 1.0;
+      float R = clamp(ring.x, 0.05, 0.495), f = clamp(ring.y, 0.002, R * 0.45);
       if (d >= R) return 0.0;
       float x = pow(clamp((d - R + f) / f, 0.0, 1.0), 1.7);
       return 1.0 - x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
     }
+    float maskA(vec2 p) { return mask(length(p - u_shift), u_ringA); }
+    float maskB(vec2 p) { return mask(length(p), u_ring); }
+    vec3 plateA(vec2 p) { return plate(u_plateA, p - u_shift, u_ringA); }
+    vec3 plateB(vec2 p) { return plate(u_plateB, p, u_ring); }
     float row(float i) { return i < 0.5 ? u_rows0.x : i < 1.5 ? u_rows0.y : i < 2.5 ? u_rows0.z : i < 3.5 ? u_rows0.w : i < 4.5 ? u_rows1.x : u_rows1.y; }
     // Espreme a imagem em faixas ate cada faixa caber numa linha (k = 1 inteira, 0 linha)
     vec3 squeeze(vec2 p, float k) {
@@ -3731,8 +3838,59 @@
     }
     float melt(vec2 p) { vec2 uv = toUv(p), m = smoothstep(vec2(-0.02), vec2(0.16), uv) * smoothstep(vec2(-0.02), vec2(0.16), 1.0 - uv); return m.x * m.y; }
     vec4 tinted(vec4 c, vec3 tone, float k) { return vec4(mix(c.rgb, max(c.r, max(c.g, c.b)) * tone, k), c.a); }
+    // FERROFLUID com PLASMA ou LIQUID: os dois sao redondos, entao a gota e quem faz a troca.
+    // Plasma: ela se recolhe, vira o centro e de la saem os raios, enquanto o vidro se fecha em volta.
+    // Liquid: ela incha, clareia e vira o planeta (ou cobre a tela). Na volta, o caminho e o mesmo ao contrario.
+    vec3 ballMorph(vec2 p, float t) {
+      bool a8 = is(u_kindA, 8.0); float s = a8 ? t : 1.0 - t, pulse = 4.0 * s * (1.0 - s), other = a8 ? u_kindB : u_kindA;
+      vec3 tone = a8 ? u_toneB.rgb : u_toneA.rgb;
+      vec2 home = a8 ? vec2(0.0) : u_shift; // centro do outro modo
+      float inkMask = a8 ? maskA(p) : maskB(p), farMask = a8 ? maskB(p) : maskA(p); // cada fundo fica no formato do proprio modo
+      vec2 d = p - u_ball.xy; float r = length(d), rim0 = u_ball.z;
+      vec4 ink, far; vec3 ground;
+      if (is(other, 7.0)) {
+        ink = a8 ? layer(u_texA, p, 8.0) : layer(u_texB, p, 8.0); far = a8 ? layer(u_texB, p, 7.0) : layer(u_texA, p, 7.0);
+        float R = u_ball.w, l = length(p - home) / R, a = atan(p.y - home.y, p.x - home.x);
+        float core = ss(0.22, 0.52, s), rays = ss(0.34, 0.50, s);
+        float glass = ss(0.0, 1.0, clamp((s - 0.36) / 0.60 * 1.7 - 0.7 * (0.5 - 0.5 * cos(a - 2.3)), 0.0, 1.0)); // o vidro se fecha a partir da luz
+        far *= mix(core, rays, smoothstep(rim0 * 1.15, rim0 * 2.0, r)) * mix(1.0, glass, smoothstep(0.80, 0.97, l));
+        float heat = ss(0.10, 0.42, s);
+        ink.rgb = mix(ink.rgb, ink.a * tone * (0.35 + 0.75 * exp(-r * r / (rim0 * rim0 * 0.5))) + ink.rgb * 0.6, heat); // esquenta por dentro antes de acender
+        ink *= 1.0 - ss(0.36, 0.60, s);
+        ground = (a8 ? plateA(p) : plateB(p)) * (1.0 - ss(0.05, 0.62, s)) * inkMask;
+        vec3 col = ground * (1.0 - ink.a) + ink.rgb; col = col * (1.0 - far.a) + far.rgb;
+        float flash = exp(-pow((s - 0.48) / 0.13, 2.0)), ring = (r - rim0 - 0.42 * max(0.0, s - 0.40)) / 0.035;
+        return col + tone * mix(inkMask, farMask, s) * (flash * exp(-r / (rim0 * 1.8)) * 0.55 + exp(-ring * ring) * ss(0.40, 0.48, s) * (1.0 - ss(0.50, 0.85, s)) * 0.22 * u_wild);
+      }
+      float k = ss(0.16, 0.96, s), R = rim0 * pow(u_ball.w / rim0, k), a = atan(d.y, d.x);
+      vec2 c = mix(u_ball.xy, home, k); d = p - c; r = length(d);
+      vec2 dir = d / max(r, 1e-4); // a borda ondula como liquido enquanto cresce
+      float wob = (mNoise(dir * 1.7 + u_clock * 0.9) - 0.5) * 0.16 + (mNoise(dir * 4.2 - u_clock * 1.3) - 0.5) * 0.05; R *= 1.0 + wob * pulse * min(1.4, u_wild) * (1.0 + 0.5 * u_beat);
+      float q = r / R, aa = 1.5 / (R * min(u_res.x, u_res.y)), qq = min(q, 1.0);
+      bool planet = u_planet > 0.5;
+      vec2 pw = planet ? home + d * u_ball.w / R : mix(p, d * (0.50 + 0.50 * qq * qq), 1.0 - k), pi = u_ball.xy + d * rim0 / R;
+      ink = a8 ? layer(u_texA, pi, 8.0) : layer(u_texB, pi, 8.0); far = a8 ? layer(u_texB, pw, 3.0) : layer(u_texA, pw, 3.0);
+      // A silhueta comeca sendo a do proprio liquido, com bracos e tudo, e so depois arredonda: nada de um contorno dentro do outro
+      float own = (a8 ? texture2D(u_lookA, toUv(pi)) : texture2D(u_lookB, toUv(pi))).a, m = ss(0.24, 0.56, s), soft = mix(0.10, 1.4 * aa, m);
+      float level = mix(own, clamp(0.5 + (1.0 - q) * 1.6, 0.0, 1.0), m), shape = smoothstep(0.5 - soft, 0.5 + soft, level);
+      float light = sqrt(1.0 - qq * qq), young = 1.0 - k, wet = ss(0.10, 0.40, s);
+      far.rgb *= mix(1.0, 0.30 + 0.80 * light, young); far.rgb += (tone * 0.5 + 0.35) * exp(-pow((qq - 0.95) / 0.05, 2.0)) * young * 0.55;
+      far.rgb += vec3(1.0) * exp(-dot(d / R - vec2(-0.38, 0.42), d / R - vec2(-0.38, 0.42)) * 26.0) * young * 0.35;
+      far = vec4(far.rgb, 1.0) * max(shape * wet, ss(0.93, 1.0, s));
+      ink *= (1.0 - ss(0.20, 0.52, s)) * mix(1.0, shape, ss(0.10, 0.24, s));
+      ground = (a8 ? plateA(p) : plateB(p)) * inkMask;
+      ground *= planet ? 1.0 - ss(0.12, 0.80, s) : mix(1.0, farMask, ss(0.12, 0.80, s)); // sobra fundo fora do formato novo: ele apaga por igual, sem recorte
+      ground *= 1.0 - 0.35 * pulse * exp(-max(r - R, 0.0) / (0.05 + 0.12 * R)); // sombra da gota no fundo
+      vec3 col = ground * (1.0 - far.a) + far.rgb; return col * (1.0 - ink.a) + ink.rgb;
+    }
     void main() {
       vec2 p = (vUv - u_center) * u_res / min(u_res.x, u_res.y), wide = u_res / min(u_res.x, u_res.y);
+      u_toneA = texture2D(u_meanA, vec2(0.5)); u_toneB = texture2D(u_meanB, vec2(0.5));
+      if (u_round > 0.5) {
+        vec3 c = ballMorph(p, u_go);
+        if (u_clip > 0.0) c *= 1.0 - smoothstep(u_clip - 0.003, u_clip, length(p));
+        gl_FragColor = vec4(min(c, 1.0), 1.0); return;
+      }
       float r = length(p), t = u_go, e = ss(0.0, 1.0, t), bell = 4.0 * t * (1.0 - t); bell *= bell;
       vec4 lookA = texture2D(u_lookA, vUv), lookB = texture2D(u_lookB, vUv);
       vec2 flow = texture2D(u_flow, vUv).rg * wide * u_flowOn;
@@ -3794,15 +3952,16 @@
         wa = 1.0 - ss(0.34, 0.90, tl); wb = ss(0.10, 0.72, tl); tintA = 0.75 * ss(0.05, 0.65, tl); tintB = 0.75 * (1.0 - ss(0.25, 0.85, tl));
       }
 
+      if (is(u_kindA, 0.0)) pa = p * (1.0 - 0.05 * t) + (vec2(mNoise(p * 2.2 + u_clock * 1.6), mNoise(p * 2.2 + 30.0 - u_clock * 1.4)) - 0.5) * 0.10 * t;
       vec4 A = tinted(layer(u_texA, pa, u_kindA), toneB, a8 ? 0.0 : tintA) * vec4(vec3(gainA), min(gainA, 1.0)), B = tinted(layer(u_texB, pb, u_kindB), toneA, b8 ? 0.0 : tintB);
       if (b8) B.rgb = mix(B.rgb, B.a * toneA * (0.35 + 0.9 * lookA.a) + B.rgb, 1.0 - ss(0.12, 0.62, t)); // o liquido nasce com a cor do que ele era
       if (a8 && !b3) A.rgb = mix(A.rgb, A.a * toneB * 0.85 + A.rgb, ss(0.12, 0.60, t));
       A *= clamp(wa, 0.0, 1.0); B *= clamp(wb, 0.0, 1.0);
-      vec3 ground = mix(plate(u_plateA, p), plate(u_plateB, p), ss(0.0, 0.92, t)) * mask(r);
+      vec3 ground = mix(plateA(p) * maskA(p), plateB(p) * maskB(p), ss(0.0, 0.92, t));
       vec3 col;
       if (a3) { col = ground * (1.0 - B.a) + B.rgb; col = col * (1.0 - A.a) + A.rgb; } // a agua que recua fica por cima
       else { col = ground * (1.0 - A.a) + A.rgb; col = col * (1.0 - B.a) + B.rgb; }
-      col += rimTone * rim * (a8 || b8 ? 0.06 : 0.16) * mask(r);
+      col += rimTone * rim * (a8 || b8 ? 0.06 : 0.16) * mix(maskA(p), maskB(p), t);
       if (u_clip > 0.0) col *= 1.0 - smoothstep(u_clip - 0.003, u_clip, r);
       gl_FragColor = vec4(min(col, 1.0), 1.0);
     }
@@ -4217,11 +4376,12 @@
         style8: () => fsForStyle(8),
         ink: () => ({ vs: document.getElementById('vs-ink').text, fs: document.getElementById('fs-ink').text }),
         thick: () => document.getElementById('fs-thick').text,
-        hypha: () => ({ vs: document.getElementById('vs-bolt').text, fs: document.getElementById('fs-hypha').text }),
+        hypha: () => ({ vs: document.getElementById('vs-hypha').text, fs: document.getElementById('fs-hypha').text }),
         bolts: () => ({ vs: document.getElementById('vs-bolt').text, fs: document.getElementById('fs-bolt').text }),
         morph: () => document.getElementById('fs-morph').text,
         look: () => document.getElementById('fs-look').text,
         flow: () => document.getElementById('fs-flow').text,
+        mean: () => document.getElementById('fs-mean').text,
         vortexMap: () => fsForStyle(6, '#define PASS_VORTEX\n'),
         lens: () => fsForStyle(4, '#define PASS_LENS\n'),
         compose: () => document.getElementById('fs-compose').text,
@@ -4245,7 +4405,7 @@
         7: ['style7', 'bolts'],
         8: ['style8', 'ink', 'thick']
       };
-      const warmupOrder = ['morph', 'look', 'flow'].concat([4, 1, 2, 3, 5, 6, 7, 8].flatMap(k => programsByStyle[k]));
+      const warmupOrder = ['morph', 'look', 'flow', 'mean'].concat([4, 1, 2, 3, 5, 6, 7, 8].flatMap(k => programsByStyle[k]));
       let programs = {};
       let parallelExt = null;
       let audioTex = null;
@@ -4264,11 +4424,21 @@
         return entries.every(e => programReady(gl, e, parallelExt));
       };
       // Com o modo atual pronto, compila os outros um a um para a troca de modo ser imediata.
+      let warmSpot = null;
       const warmupNextProgram = () => {
+        if (morph) return; // nada de compilar no meio de uma transicao
         for (const key of warmupOrder) {
           const entry = programs[key];
           if (!entry) { requestProgram(key); return; }
-          if (!entry.failed && !programReady(gl, entry, parallelExt)) return;
+          if (entry.failed) continue;
+          if (!programReady(gl, entry, parallelExt)) return;
+          if (entry.primed) continue;
+          entry.primed = true;
+          if (!warmSpot || !gl.isTexture(warmSpot.tex)) { gl.activeTexture(gl.TEXTURE0); warmSpot = createTarget(gl, 1, 1); }
+          gl.bindFramebuffer(gl.FRAMEBUFFER, warmSpot.fb); gl.viewport(0, 0, 1, 1); gl.useProgram(entry.p);
+          for (let i = 0; i < 8; i++) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); }
+          gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          return; // um por quadro
         }
       };
 
@@ -4380,10 +4550,10 @@
       });
 
       const MODE_ORDER = [4, 1, 2, 3, 5, 6, 7, 8]; // a ordem dos botoes
-      const newAuto = () => ({ on: false, by: 'time', every: 60, beats: 64, shuffle: false, time: 1, wild: 1, manual: true, rev: 2, modes: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true } });
+      const newAuto = () => ({ on: false, by: 'time', every: 60, beats: 64, shuffle: false, time: 2, quick: 0.5, wild: 1, manual: true, rev: 3, modes: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true } });
       const AUTO_SLIDERS = [
         ['auto-every', 'every', x => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, '0')}`], ['auto-beats', 'beats', x => String(Math.round(x))],
-        ['auto-time', 'time', x => x.toFixed(2) + ' s'], ['auto-wild', 'wild', x => x.toFixed(2)]
+        ['auto-time', 'time', x => x.toFixed(2) + ' s'], ['auto-quick', 'quick', x => x.toFixed(2) + ' s'], ['auto-wild', 'wild', x => x.toFixed(2)]
       ];
       const QUALITY_STEPS = [2160, 1440, 1080, 720];
       const quality = { on: true, modes: {}, style: 0, height: 0, settle: 3000, frames: 0, time: 0 };
@@ -4422,7 +4592,7 @@
         },
         s3: { palette: 5, back: 5, ring: [0.50, 0.04, 1], ringOwn: false, perf: false, ...CARIBBEAN, custom: { ...CARIBBEAN } },
         s5: { palette: 0, col1: [0.00, 0.90, 1.00], col2: [0.29, 0.24, 1.00], col3: [1.00, 0.16, 0.83], zoom: 1.00, symmetry: 8, coreRadius: 0.22, outerReach: 1.25, twist: 0.65, speed: 0.55, rot: 0.25, glow: 1.45, ca: 0.85 },
-        s6: { palette: 0, col1: VORTEX_COLORS[0].slice(), col2: VORTEX_COLORS[1].slice(), col3: VORTEX_COLORS[2].slice(), react: 1, speed: 1, zoom: 1, spiral: 0.5, bands: 6, tex: 0, grow: 1, dist: 0.6, last: 8, rays: 1, glow: 1, flip: false },
+        s6: { palette: 0, col1: VORTEX_COLORS[0].slice(), col2: VORTEX_COLORS[1].slice(), col3: VORTEX_COLORS[2].slice(), react: 1, speed: 1, zoom: 1, spiral: 0.5, bands: 6, tex: 0, thick: 1, hair: 1, bolt: 0, boltInk: [0.45, 0.55, 1], skin: 0, ink: [0.25, 1, 0.6], grow: 1, dist: 0.6, last: 8, rays: 1, glow: 1, flip: false },
         s7: newPlasmaLook(),
         s8: newFerroLook(),
         auto: newAuto(),
@@ -4967,7 +5137,7 @@
 
       // Vortex: mesma area e mesmos ajustes de som de fabrica do Solar
       perModeProfiles["6"] = JSON.parse(JSON.stringify({ ...perModeProfiles["5"], s5: undefined }));
-      perModeProfiles["6"].s6 = { palette: 0, col1: VORTEX_COLORS[0].slice(), col2: VORTEX_COLORS[1].slice(), col3: VORTEX_COLORS[2].slice(), react: 1, speed: 1, zoom: 1, spiral: 0.5, bands: 6, tex: 0, grow: 1, dist: 0.6, last: 8, rays: 1, glow: 1, flip: false, own: VORTEX_COLORS.map(c => c.slice()) };
+      perModeProfiles["6"].s6 = { palette: 0, col1: VORTEX_COLORS[0].slice(), col2: VORTEX_COLORS[1].slice(), col3: VORTEX_COLORS[2].slice(), react: 1, speed: 1, zoom: 1, spiral: 0.5, bands: 6, tex: 0, thick: 1, hair: 1, bolt: 0, boltInk: [0.45, 0.55, 1], skin: 0, ink: [0.25, 1, 0.6], grow: 1, dist: 0.6, last: 8, rays: 1, glow: 1, flip: false, own: VORTEX_COLORS.map(c => c.slice()) };
       // Plasma: mesma area e mesmos ajustes de som de fabrica do Solar
       perModeProfiles["7"] = JSON.parse(JSON.stringify({ ...perModeProfiles["5"], s5: undefined }));
       perModeProfiles["7"].s7 = { ...newPlasmaLook(), own: PLASMA_PALETTES[0].map(c => c.slice()) };
@@ -5136,8 +5306,8 @@
 
       const ownPaletteOf = (prof, styleKey) => ({ 1: prof.s1, 4: prof.kd, 5: prof.s5, 6: prof.s6, 7: prof.s7, 8: prof.s8 })[styleKey];
       const sunAngleText = (a) => '→↗↑↖←↙↓↘'[Math.round(a / 45) % 8] + ' ' + Math.round(a) + '°'; // seta aponta para onde o sol esta
-      const VORTEX_SLIDERS = ['react', 'speed', 'zoom', 'spiral', 'bands', 'tex', 'grow', 'dist', 'last', 'rays', 'glow'];
-      const vortexText = (k) => k === 'dist' || k === 'tex' ? (x => Math.round(x * 100) + '%') : k === 'last' ? (x => x.toFixed(1) + ' s') : (x => x.toFixed(2));
+      const VORTEX_SLIDERS = ['react', 'speed', 'zoom', 'spiral', 'bands', 'tex', 'grow', 'thick', 'hair', 'dist', 'last', 'rays', 'glow'];
+      const vortexText = (k) => k === 'dist' || k === 'tex' || k === 'hair' ? (x => Math.round(x * 100) + '%') : k === 'last' ? (x => x.toFixed(1) + ' s') : (x => x.toFixed(2));
       const syncVortexSide = () => setTxtAll('btn-p6-side', `FLUXO: ${state.s6.flip ? '→' : '←'}`);
       const FERRO_SLIDERS = ['react', 'magnet', 'stretch', 'splash', 'ripple', 'idle', 'touch', 'amount', 'zoom', 'tension', 'visc', 'gravity', 'speed', 'spikes', 'spikeCount', 'field', 'lines', 'spin', 'gloss', 'light'];
       const ferroText = (k) => ['idle', 'spikes', 'field', 'spin'].includes(k) ? x => Math.round(x * 100) + '%' : ['spikeCount', 'lines'].includes(k) ? x => String(Math.round(x)) : x => x.toFixed(2);
@@ -5441,6 +5611,7 @@
           setValAll('p6-palette', s6.palette);
           setPaletteSwatchesAll(['p6-col1', 'p6-col2', 'p6-col3'], [s6.col1, s6.col2, s6.col3]);
           for (const k of VORTEX_SLIDERS) { setValAll(`p6-${k}`, s6[k]); setTxtAll(`v6-${k}`, vortexText(k)(s6[k])); }
+          setValAll('p6-skin', s6.skin); setValAll('p6-bolt', s6.bolt); setPaletteSwatchesAll(['p6-ink', 'p6-boltInk'], [s6.ink, s6.boltInk]);
           syncVortexSide();
         } else if (styleKey === 7 && prof.s7) {
           const s7 = prof.s7;
@@ -6030,6 +6201,8 @@
         bindSwatch('p6-col1', () => state.s6.col1, v => state.s6.col1 = v, 'p6-palette', () => { state.s6.palette = 4; });
         bindSwatch('p6-col2', () => state.s6.col2, v => state.s6.col2 = v, 'p6-palette', () => { state.s6.palette = 4; });
         bindSwatch('p6-col3', () => state.s6.col3, v => state.s6.col3 = v, 'p6-palette', () => { state.s6.palette = 4; });
+        bindSwatch('p6-boltInk', () => state.s6.boltInk, v => state.s6.boltInk = v, null, () => { state.s6.bolt = 1; setValAll('p6-bolt', 1); });
+        bindSwatch('p6-ink', () => state.s6.ink, v => state.s6.ink = v, null, () => { if (state.s6.skin < 2) { state.s6.skin = 3; setValAll('p6-skin', 3); } });
         bindSwatch('p7-col1', () => state.s7.col1, v => state.s7.col1 = v, 'p7-palette', () => { state.s7.palette = 4; });
         bindSwatch('p7-col2', () => state.s7.col2, v => state.s7.col2 = v, 'p7-palette', () => { state.s7.palette = 4; });
         bindSwatch('p7-col3', () => state.s7.col3, v => state.s7.col3 = v, 'p7-palette', () => { state.s7.palette = 4; });
@@ -6525,7 +6698,11 @@
 
         // Vortex
         for (const k of VORTEX_SLIDERS) bindRRoot(`p6-${k}`, `v6-${k}`, v => state.s6[k] = v, vortexText(k));
+        const p6Bolt = root.getElementById('p6-bolt');
+        if (p6Bolt) p6Bolt.onchange = (e) => { state.s6.bolt = parseInt(e.target.value, 10) || 0; setValAll('p6-bolt', state.s6.bolt); };
         const bSide = root.getElementById('btn-p6-side');
+        const p6Skin = root.getElementById('p6-skin');
+        if (p6Skin) p6Skin.onchange = (e) => { state.s6.skin = parseInt(e.target.value, 10) || 0; setValAll('p6-skin', state.s6.skin); };
         if (bSide && !bSide.dataset.bound) {
           bSide.dataset.bound = '1';
           bSide.onclick = () => { state.s6.flip = !state.s6.flip; syncVortexSide(); };
@@ -6921,8 +7098,9 @@
         state.auto = { ...mergeSaved(newAuto(), saved?.auto), on: false }; // sempre volta desligada
         state.auto.modes = { ...state.auto.modes };
         if (!(saved?.auto?.rev >= 2)) state.auto.manual = true; // antes vinha desligada e ficava salva assim em cada endereco
-        state.auto.rev = 2;
-        state.auto.time = state.auto.time > 1.5 ? 1 : Math.max(0.5, state.auto.time);
+        if (saved?.auto && !(saved.auto.rev >= 3)) { state.auto.quick = state.auto.time; state.auto.time = 2; } // a duracao antiga, unica, segue valendo na troca manual
+        state.auto.rev = 3;
+        state.auto.quick = Math.max(0.05, Math.min(1.5, state.auto.quick)); state.auto.time = Math.max(0.05, Math.min(5, state.auto.time));
         quality.on = saved?.autoQuality !== false; quality.modes = {};
         setCheckedAll('p-auto-quality', quality.on);
         syncAutoUI();
@@ -6965,14 +7143,14 @@
         try { if (file.size < 1e6) saved = JSON.parse(await file.text()); } catch (_) {}
         const modes = Object.keys(perModeProfiles);
         if (!modes.some(k => saved?.profiles?.[k] && typeof saved.profiles[k] === 'object')) {
-          flashLabel('btn-import-presets', 'Arquivo inválido', 'Importar presets'); // nada foi alterado
+          flashLabel('btn-import-presets', 'Arquivo inválido', 'Importar ajustes'); // nada foi alterado
           return;
         }
         commitWheel();
         for (const k of Object.keys(undoStacks)) delete undoStacks[k];
         applySettings(saved);
         saveSettings();
-        flashLabel('btn-import-presets', 'Importado', 'Importar presets');
+        flashLabel('btn-import-presets', 'Importado', 'Importar ajustes');
       };
 
       // Dois cliques, para nao perder o mapeamento sem querer
@@ -7399,8 +7577,8 @@
         return { orbit, orbit2, axis, gap: add(b, a, -1), log, turn, off: add(add(a, b), a, -2).map(v => v / 2) };
       };
       const freeVortexMap = (name) => { if (vortex[name]) { gl.deleteFramebuffer(vortex[name].fb); gl.deleteTexture(vortex[name].tex); vortex[name] = null; } };
-      const freeVortex = () => { freeVortexMap('map'); freeVortexMap('next'); freeVortexMap('hypha'); freeVortexMap('wall'); };
-      onContextReady = () => { vortex.map = vortex.next = vortex.tone = vortex.hypha = vortex.wall = vortex.buffer = null; vortex.inst = null; };
+      const freeVortex = () => { freeVortexMap('map'); freeVortexMap('next'); freeVortexMap('hypha'); freeVortexMap('wall'); for (const c of trails.colonies) if (c.buffer) gl.deleteBuffer(c.buffer); trails.colonies = []; };
+      onContextReady = () => { vortex.map = vortex.next = vortex.tone = vortex.hypha = vortex.wall = null; vortex.inst = null; for (const c of trails.colonies) c.buffer = null; };
       const vortexTones = () => {
         const s = state.s6, key = s.palette === 4 ? [s.col1, s.col2, s.col3].join() : 'original';
         if (vortex.tone && vortex.toneKey === key) return;
@@ -7456,7 +7634,7 @@
       // MICELIO do Vortex. Cada colonia nasce num tronco da espiral (ou de um esporo no espaco aberto), cresce pela ponta,
       // se divide em angulos irregulares, desvia dos troncos e dos fios vizinhos e no fim afina e some. Nenhuma e igual a outra.
       // Tudo so anda com som: grave planta e empurra, medio planta mais, agudo acende o contorno.
-      const HYPHA_ROWS = 270, HYPHA_POINTS = 26000;
+      const HYPHA_ROWS = 270;
       const trails = { w: 1, h: 1, wall: null, dist: null, busy: null, roots: [], open: [], colonies: [], ids: 1 };
       const pick = (list) => list[Math.floor(Math.random() * list.length)];
       const cellOf = (x, y) => { // x, y em alturas de tela a partir do meio
@@ -7521,57 +7699,83 @@
           const i = y * w + x, at = [(x + 0.5 - w / 2) / HYPHA_ROWS, (y + 0.5 - h / 2) / HYPHA_ROWS];
           if (dist[i] > 0.004 && dist[i] < 0.012) roots.push(at); else if (dist[i] > 0.085) open.push(at);
         }
-        Object.assign(t, { w, h, dist, busy: new Uint16Array(n), roots, open, colonies: [], fresh: true });
+        for (const c of t.colonies) if (c.buffer) gl.deleteBuffer(c.buffer);
+        const bw = Math.round(BUSY_ROWS * cvs.width / minRes), bh = Math.round(BUSY_ROWS * cvs.height / minRes);
+        Object.assign(t, { w, h, bw, bh, dist, busy: new Uint8Array(bw * bh), roots, open, colonies: [], fresh: true });
       };
-      // Faz a arvore inteira de uma vez; o que aparece a cada momento depende so de quanto ela ja cresceu
-      const growColony = (x, y, spore) => {
-        const t = trails, s = state.s6, id = (t.ids = t.ids % 65000 + 1), pts = [], tips = [], TURN = Math.PI * 2;
+      // Faz a colonia inteira de uma vez; o que aparece a cada momento depende so de quanto ela ja cresceu.
+      // Cinco geracoes de fios, dos troncos aos pelinhos, e a espessura segue o quanto cada fio alimenta (como veia e raiz)
+      const BUSY_ROWS = 900;
+      const busyAt = (x, y) => { const t = trails, i = Math.floor(x * BUSY_ROWS + t.bw / 2), j = Math.floor(y * BUSY_ROWS + t.bh / 2); return i < 0 || j < 0 || i >= t.bw || j >= t.bh ? -1 : j * t.bw + i; };
+      const GAPS = [0.0150, 0.0098, 0.0064, 0.0046, 9];
+      const growColony = (x, y, spore, seed = Math.floor(Math.random() * 1e9)) => {
+        // Sorteio com semente: mexer nos pelinhos refaz a mesma colonia, com o mesmo esqueleto
+        let dice = seed; const rnd = () => { dice = (dice + 0x6D2B79F5) | 0; let q = Math.imul(dice ^ (dice >>> 15), 1 | dice); q = (q + Math.imul(q ^ (q >>> 7), 61 | q)) ^ q; return ((q ^ (q >>> 14)) >>> 0) / 4294967296; };
+        const hair = Math.max(0, Math.min(2, state.s6.hair)), many = Math.max(1, hair), deep = hair < 0.02 ? 1 : hair < 0.35 ? 2 : hair < 0.7 ? 3 : 4;
+        const t = trails, s = state.s6, tips = [], paths = [], TURN = Math.PI * 2, busy = t.busy;
         const slope = (x, y) => { const e = 0.008; return [spaceAt(x + e, y) - spaceAt(x - e, y), spaceAt(x, y + e) - spaceAt(x, y - e)]; };
         // O tamanho acompanha o lugar: pequena no miolo apertado, grande nos vaos
         let g = slope(x, y), a = Math.atan2(g[1], g[0]), room = 0;
         for (let k = 1; k <= 12; k++) for (const o of [-0.6, 0, 0.6]) room = Math.max(room, spaceAt(x + Math.cos(a + o) * k * 0.02, y + Math.sin(a + o) * k * 0.02));
-        const size = Math.max(0.16, Math.min(1.15, room / 0.13)), ds = 0.0055 * (0.45 + 0.55 * size), reach = s.dist / 0.6 * (0.055 + 0.30 * size) * (0.75 + 0.6 * Math.random());
-        const count = spore ? 3 + Math.floor(Math.random() * 3) : 1, base = Math.random() * TURN;
-        for (let k = 0; k < count; k++) tips.push({ x, y, a: spore ? base + k / count * TURN + (Math.random() - 0.5) * 0.7 : a + (Math.random() - 0.5) * 1.3, order: 0, left: reach * (spore ? 0.62 : 1), t: 0, w: 1 });
-        while (tips.length && pts.length < 760 * 5) {
-          const q = tips.shift(), first = q.t, whole = q.left, path = [], side0 = Math.random() < 0.5 ? 1 : -1; const curl = (Math.random() - 0.5) * 0.085; let bend = 0, side = side0, since = -Math.random() * 0.02, i = 0;
-          path.push([q.x, q.y, q.t, q.w]);
-          for (; q.left > 0 && i < 260; i++) {
-            bend = bend * 0.92 + (Math.random() - 0.5) * 0.115; q.a += bend * 0.62 + curl * Math.sin(i * 0.11 + side0); // o fio vagueia, sem quina
-            const here = spaceAt(q.x, q.y), ahead = spaceAt(q.x + Math.cos(q.a) * ds * 4, q.y + Math.sin(q.a) * ds * 4);
-            if (i > 5 && ahead < here && ahead < 0.024 * size + 0.006) { // chegando num tronco: escorrega ao longo dele
-              g = slope(q.x, q.y); const away = Math.atan2(g[1], g[0]), turn = Math.atan2(Math.sin(away - q.a), Math.cos(away - q.a)); q.a += Math.max(-0.30, Math.min(0.30, turn * 0.35));
-              if (ahead < 0.005) break;
+        const size = Math.max(0.16, Math.min(1.15, room / 0.13)), reach = s.dist / 0.6 * (0.045 + 0.25 * size) * (0.75 + 0.6 * rnd()), fine = 0.45 + 0.55 * Math.min(1, size);
+        const count = spore ? 4 + Math.floor(rnd() * 3) : size > 0.5 && rnd() < 0.6 ? 2 : 1, base = rnd() * TURN, LIMIT = (700 + 4300 * Math.min(1, size)) * (0.4 + 0.6 * many);
+        for (let k = 0; k < count; k++) tips.push({ x, y, a: spore ? base + (k + (rnd() - 0.5) * 0.5) / count * TURN : a + (count > 1 ? (k - 0.5) * 0.9 : 0) + (rnd() - 0.5) * 0.8, order: 0, left: reach * (spore ? 0.60 : 1) * (0.7 + 0.5 * rnd()), t: 0, up: -1, at: 0, seed: Math.floor(rnd() * 1e9) });
+        let made = 0;
+        for (let head = 0; head < tips.length && made < LIMIT; head++) {
+          const q = tips[head], o = q.order; dice = q.seed; const ds = (o < 2 ? 0.0030 : o < 3 ? 0.0024 : 0.0019) * fine, path = [q.x, q.y, q.t], calm = o < 2 ? 1 : 1.5;
+          const turn0 = rnd() < 0.5 ? 1 : -1, curl = (rnd() - 0.5) * 0.03; let bend = 0, side = turn0, wait = GAPS[o] * fine * rnd(), i = 0;
+          const taken = (o1, far) => { // ha fio neste rumo?
+            const cx = Math.cos(q.a + o1), cy = Math.sin(q.a + o1);
+            for (let r = 0.0023; r < far; r += 0.0011) { const c = busyAt(q.x + cx * r, q.y + cy * r); if (c < 0 || busy[c]) return true; }
+            return false;
+          };
+          for (; q.left > 0 && i < 420; i++) {
+            bend = bend * 0.86 + (rnd() - 0.5) * 0.16 * calm; q.a += bend * 0.55 + curl;
+            const here = spaceAt(q.x, q.y), ahead = spaceAt(q.x + Math.cos(q.a) * 0.012 * fine, q.y + Math.sin(q.a) * 0.012 * fine);
+            if (ahead < 0.0035) break; // encostou num tronco da espiral
+            if (i > 5 && ahead < here && ahead < 0.022 * size + 0.004) { g = slope(q.x, q.y); const away = Math.atan2(g[1], g[0]), turn = Math.atan2(Math.sin(away - q.a), Math.cos(away - q.a)); q.a += Math.max(-0.16, Math.min(0.16, turn * 0.2)); }
+            if (i > 2) { // cada fio guarda distancia dos outros; os finos cabem em vaos menores
+              const far = (o < 1 ? 0.014 : o < 2 ? 0.0095 : o < 3 ? 0.0060 : 0.0042) * (0.6 + 0.4 * fine) / (o > 1 ? 0.55 + 0.45 * many : 1);
+              if (taken(0, far)) { const l = taken(0.7, far), r = taken(-0.7, far); if (l && r) break; q.a += (l ? -1 : r ? 1 : turn0) * 0.22; if (taken(0, 0.0036)) break; }
             }
-            if (i > 4) { // fio vizinho a frente: desvia para o lado livre; cercado, para
-              const look = (o) => { for (let r = Math.max(ds * 1.4, 0.0045); r < ds * 5 + 0.002; r += 0.0025) { const c = cellOf(q.x + Math.cos(q.a + o) * r, q.y + Math.sin(q.a + o) * r); if (c >= 0 && t.busy[c]) return true; } return false; };
-              if (look(0) || look(0.45) || look(-0.45)) { const l = look(0.9), r = look(-0.9); if (l && r) break; q.a += (l ? -1 : r ? 1 : side0) * 0.24; if (t.busy[cellOf(q.x + Math.cos(q.a) * 0.006, q.y + Math.sin(q.a) * 0.006)]) break; }
-            }
-            q.x += Math.cos(q.a) * ds; q.y += Math.sin(q.a) * ds; q.t += ds; q.left -= ds; since += ds;
-            path.push([q.x, q.y, q.t, q.w]);
-            // Divide: mais perto do fim, mais dividido. Os lados quase se alternam, os angulos e tamanhos nunca se repetem
-            const gap = (0.034 - 0.004 * q.order) * (0.35 + 0.65 * size) * (0.65 + 0.9 * Math.random());
-            if (q.order < 4 && since > gap && q.left > ds * 5 && i > 3) {
-              since = 0; if (Math.random() < 0.72) side = -side;
-              const open = 0.50 + 0.55 * Math.random(), long = q.left * (0.40 + 0.50 * Math.random());
-              tips.push({ x: q.x, y: q.y, a: q.a + side * open, order: q.order + 1, left: long, t: q.t, w: q.w * 0.70 });
-              q.a -= side * open * 0.22; // a haste reage para o outro lado, como num galho de verdade
+            q.x += Math.cos(q.a) * ds; q.y += Math.sin(q.a) * ds; q.t += ds; q.left -= ds; wait -= ds;
+            path.push(q.x, q.y, q.t);
+            if (wait <= 0 && o < 4 && i > 1) {
+              const seed1 = Math.floor(rnd() * 1e9), grows = o < deep && (o < 1 || rnd() < Math.min(1, hair * 1.05));
+              // Comprimentos muito desiguais: quase todos curtos, alguns longos. E isso que da cara de coisa viva, sem padrao
+              const luck = rnd(), long = o < 1 ? q.left * (0.10 + 0.75 * luck * luck) + 0.012 : q.left * (0.18 + 0.62 * luck * luck) + [0, 0.007, 0.0045, 0.0035][o];
+              const open = 0.62 + 0.55 * rnd();
+              side = rnd() < 0.80 ? -side : side;
+              if (grows) tips.push({ x: q.x, y: q.y, a: q.a + side * open, order: Math.min(4, o + (luck > 0.82 && o > 0 ? 0 : 1)), left: long * (0.7 + 0.3 * fine), t: q.t + 0.004 * o, up: paths.length, at: path.length / 3 - 1, seed: seed1 });
+              if (many > 1.05 && o < 3) for (const s2 of [-1, 1]) if (rnd() < (many - 1) * 0.8) tips.push({ x: q.x, y: q.y, a: q.a + s2 * (0.9 + 0.7 * rnd()), order: 4, left: (0.006 + 0.014 * rnd() * rnd()) * (0.6 + 0.4 * fine), t: q.t + 0.02, up: paths.length, at: path.length / 3 - 1, seed: Math.floor(rnd() * 1e9) }); // penugem
+              q.a -= side * open * 0.14; // quina leve para o outro lado a cada divisao, como nos galhos do proprio fractal
+              wait = GAPS[o] * fine * (0.45 + 1.1 * rnd()) / (o > 0 ? many : 1);
             }
           }
-          if (path.length < 4) continue;
-          q.me = (t.ids = t.ids % 65000 + 1);
-          path.forEach(([px, py], k) => { const n = path[k + 1] || path[k]; for (const f of [0, 0.5]) { const c = cellOf(px + (n[0] - px) * f, py + (n[1] - py) * f); if (c >= 0) t.busy[c] = q.me; } });
-          const total = path[path.length - 1][2] - first || 1;
-          path.forEach((v, k) => pts.push(v[0], v[1], v[2], v[3] * (1 - 0.62 * (v[2] - first) / total), k < path.length - 1 ? 1 : 0));
-          if (pts.length > 760 * 5) break;
+          const n = path.length / 3; if (n < 3) { if (o === 0 && !paths.length) return null; paths.push(null); continue; }
+          for (let k = 0; k < n - 1; k++) for (let f = 0; f < 1; f += 0.34) { const c = busyAt(path[k * 3] + (path[k * 3 + 3] - path[k * 3]) * f, path[k * 3 + 1] + (path[k * 3 + 4] - path[k * 3 + 1]) * f); if (c >= 0) busy[c] = 1; }
+          paths.push({ path, n, ds, up: q.up, at: q.at, fed: new Float32Array(n) }); made += n;
         }
-        if (pts.length < 40) return null;
-        let end = 0; for (let k = 2; k < pts.length; k += 5) end = Math.max(end, pts[k]);
-        return { x, y, pts: Float32Array.from(pts), end, grown: 0, age: 0, fade: 1, size, pace: 0.75 + 0.6 * Math.random(), last: s.last * (0.7 + 0.7 * Math.random()) };
+        // Espessura: da ponta para a raiz, somando tudo o que cada trecho sustenta
+        let total = 0, end = 0;
+        for (let k = paths.length - 1; k >= 0; k--) {
+          const q = paths[k]; if (!q) continue;
+          for (let i = q.n - 2; i >= 0; i--) q.fed[i] += q.fed[i + 1] + q.ds;
+          total += q.n; end = Math.max(end, q.path[q.n * 3 - 1]);
+          if (q.up >= 0 && paths[q.up]) paths[q.up].fed[q.at] += q.fed[0];
+        }
+        if (total < 14) { for (const q of paths) if (q) for (let i = 0; i < q.n * 3; i += 3) { const c = busyAt(q.path[i], q.path[i + 1]); if (c >= 0) busy[c] = 0; } return null; }
+        const pts = new Float32Array(total * 4); let n = 0;
+        for (const q of paths) if (q) for (let i = 0; i < q.n; i++) {
+          pts[n++] = q.path[i * 3]; pts[n++] = q.path[i * 3 + 1]; pts[n++] = q.path[i * 3 + 2];
+          const w = Math.max(0.00020 + 0.00026 * (many - 1), 0.00165 * Math.pow(q.fed[i] + 1e-5, 0.40)) * (i === q.n - 1 ? 0.5 : 1); pts[n++] = i === q.n - 1 ? -w : w;
+        }
+        return { x, y, spore, seed, hair, pts, n: total, buffer: null, end, grown: 0, age: 0, fade: 1, size, pace: 0.75 + 0.6 * rnd(), last: s.last * (0.7 + 0.7 * rnd()) };
       };
-      const freeCells = () => { // colonia que sumiu devolve o lugar
-        const t = trails; t.busy.fill(0); let id = 1;
-        for (const c of t.colonies) { for (let k = 0; k < c.pts.length; k += 5) { const i = cellOf(c.pts[k], c.pts[k + 1]); if (i >= 0) t.busy[i] = id; } id++; }
+      const dropColony = (c) => { // devolve o lugar e a memoria
+        const p = c.pts, b = trails.busy;
+        for (let k = 0; k + 7 < p.length; k += 4) for (let f = 0; f < 1; f += 0.34) { const i = busyAt(p[k] + (p[k + 4] - p[k]) * f, p[k + 1] + (p[k + 5] - p[k + 1]) * f); if (i >= 0 && p[k + 3] > 0) b[i] = 0; }
+        if (c.buffer) gl.deleteBuffer(c.buffer); c.buffer = null;
       };
       const plantColony = () => {
         const t = trails, spore = t.open.length && Math.random() < 0.22, from = spore ? t.open : t.roots; let best = null, top = -1;
@@ -7594,48 +7798,47 @@
         const v = vortex, t = trails, s = state.s6, life = audio.life, react = Math.max(0, s.react), [low, mid] = v.kick; v.kick = [0, 0, 0];
         if (!v.map || !t.dist) return;
         v.sway += dt * life * (0.55 + 0.9 * v.drive + 2.2 * v.surge * Math.min(1.5, react));
-        const want = Math.round(22 * s.grow * (0.75 + 0.25 * Math.min(2, react))), alive = t.colonies.filter(c => c.age < c.last).length;
-        if (t.fresh) { t.fresh = false; for (let k = 0; k < want * 0.8; k++) { const c = plantColony(); if (c) { c.age = Math.random() * c.last * 0.7; c.grown = c.end * (0.35 + 0.65 * Math.random()); } } }
+        const want = Math.round(19 * s.grow * (0.75 + 0.25 * Math.min(2, react))), alive = t.colonies.filter(c => c.age < c.last).length;
+        if (t.fresh === true) t.fresh = want;
+        let redo = 2; // mexeu nos pelinhos: refaz as colonias no lugar, duas por quadro
+        for (let k = 0; k < t.colonies.length && redo > 0; k++) {
+          const c = t.colonies[k]; if (c.hair === Math.max(0, Math.min(2, s.hair))) continue;
+          redo--; dropColony(c); const d = growColony(c.x, c.y, c.spore, c.seed);
+          if (d) t.colonies[k] = Object.assign(d, { age: c.age, last: c.last, pace: c.pace, fade: c.fade, tip: c.tip, grown: c.grown / c.end * d.end }); else t.colonies.splice(k--, 1);
+        }
+        if (t.fresh > 0) for (let k = 0; k < 2; k++) { if (--t.fresh < want * 0.2) { t.fresh = 0; break; } const c = plantColony(); if (c) { c.age = Math.random() * c.last * 0.7; c.grown = c.end * (0.35 + 0.65 * Math.random()); } } // duas por quadro, para nao pesar na entrada
         v.due = Math.min(3, v.due + (dt * want / Math.max(1, s.last) * (0.5 + 1.1 * v.drive) + (low ? 0.5 * low : 0) + (mid ? 0.2 * mid : 0)) * life);
         for (let k = 0; v.due >= 1 && k < 2; k++) { v.due--; if (alive + k < want * 1.15) plantColony(); }
         const push = dt * life * (0.030 + 0.10 * v.drive + 0.42 * v.surge * Math.min(1.5, react)) * (0.55 + 0.45 * Math.min(2, s.speed));
-        const count = t.colonies.length;
         for (const c of t.colonies) {
-          c.age += dt * (life > 0.05 ? 1 : 2.5);
+          c.age += dt * (life > 0.05 ? 1 : alive > want * 0.5 ? 1.5 : 0); // em silencio recua ate a metade e espera a musica
           c.tip = c.grown < c.end ? 1 : Math.max(0, (c.tip || 0) - dt * 2);
           c.grown = Math.min(c.end + 0.10, c.grown + push * c.pace * (0.45 + 0.55 * c.size));
           if (c.age > c.last || alive > want * 1.3 && c === t.colonies[0]) c.fade -= dt / 1.8;
         }
-        t.colonies = t.colonies.filter(c => c.fade > 0);
-        if (t.colonies.length < count) freeCells();
-        // Desenho: os mesmos retangulos dos raios do Plasma, somados pelo maximo
-        const minRes = Math.min(cvs.width, cvs.height), scale = Math.min(1, 1440 / minRes), W = Math.round(cvs.width * scale), H = Math.round(cvs.height * scale), px = 1 / Math.min(W, H);
+        t.colonies = t.colonies.filter(c => c.fade > 0 || (dropColony(c), false));
+        const minRes = Math.min(cvs.width, cvs.height), scale = Math.min(1, 1600 / minRes), W = Math.round(cvs.width * scale), H = Math.round(cvs.height * scale), px = 1 / Math.min(W, H);
         if (!v.hypha || v.hypha.w !== W || v.hypha.h !== H) { freeVortexMap('hypha'); gl.activeTexture(gl.TEXTURE0); v.hypha = createTarget(gl, W, H); }
-        const out = v.points || (v.points = new Float32Array(HYPHA_POINTS * 8)); let n = 0;
-        for (const c of t.colonies) {
-          const a = c.pts; if (n + a.length / 5 > HYPHA_POINTS) break;
-          const wide = 0.0032 * (0.42 + 0.58 * c.size) * (0.25 + 0.75 * c.fade) * Math.min(1, c.fade * 3), shown = c.grown * (0.55 + 0.45 * Math.min(1, c.fade * 1.4));
-          for (let k = 0; k < a.length; k += 5, n++) {
-            const o = n * 8, old = shown - a[k + 2], young = Math.max(0, Math.min(1, old / 0.09)); // recem-nascido e um fio; engorda da base para a ponta
-            out[o] = a[k]; out[o + 1] = a[k + 1]; out[o + 2] = 0; out[o + 3] = old > 0 ? wide * a[k + 3] * (0.34 + 0.66 * young) : 0;
-            out[o + 4] = old > 0 ? 1 : 0; out[o + 5] = old > 0 ? Math.exp(-old / 0.010) * c.tip : 0; out[o + 6] = old > 0 ? a[k + 4] : 0; out[o + 7] = 0;
-          }
-        }
         const inst = v.inst || (v.inst = gl.getExtension('ANGLE_instanced_arrays')), peak = gl.getExtension('EXT_blend_minmax'), { p, u } = programs.hypha;
-        gl.bindFramebuffer(gl.FRAMEBUFFER, v.hypha.fb); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
-        if (!inst || n < 2) return;
-        if (!v.buffer) { v.buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v.buffer); gl.bufferData(gl.ARRAY_BUFFER, out.byteLength, gl.DYNAMIC_DRAW); }
-        gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, v.buffer); gl.bufferSubData(gl.ARRAY_BUFFER, 0, out.subarray(0, n * 8));
-        const locs = ['a_pos', 'a_look', 'b_pos', 'b_look'].map(k => gl.getAttribLocation(p, k));
-        locs.forEach((l, i) => { if (l < 0) return; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 32, i * 16); inst.vertexAttribDivisorANGLE(l, 1); });
-        gl.uniform2f(u('u_scale'), 2 * minRes / cvs.width, 2 * minRes / cvs.height); gl.uniform2f(u('u_shift'), 0, 0);
-        gl.uniform1f(u('u_wide'), 4.6); gl.uniform1f(u('u_least'), 0.55 * px); gl.uniform1f(u('u_cap'), 1); gl.uniform1f(u('u_px'), px * 1.2);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, v.hypha.fb); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        if (!inst || !t.colonies.length) return;
+        gl.useProgram(p); const locs = ['a_pos', 'b_pos'].map(k => gl.getAttribLocation(p, k));
+        gl.uniform2f(u('u_scale'), 2 * minRes / cvs.width, 2 * minRes / cvs.height); gl.uniform1f(u('u_least'), 0.55 * px); gl.uniform1f(u('u_px'), px * 1.15);
+        locs.forEach(l => { gl.enableVertexAttribArray(l); inst.vertexAttribDivisorANGLE(l, 1); });
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); if (peak) gl.blendEquation(peak.MAX_EXT);
-        inst.drawArraysInstancedANGLE(gl.TRIANGLES, 0, 6, n - 1);
+        for (const c of t.colonies) {
+          if (c.buffer) gl.bindBuffer(gl.ARRAY_BUFFER, c.buffer);
+          else { c.buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, c.buffer); gl.bufferData(gl.ARRAY_BUFFER, c.pts, gl.STATIC_DRAW); }
+          locs.forEach((l, i) => gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 16, i * 16));
+          gl.uniform1f(u('u_grown'), c.grown * (0.45 + 0.55 * Math.min(1, c.fade * 1.4))); gl.uniform1f(u('u_tip'), c.tip);
+          gl.uniform1f(u('u_thick'), s.thick * (0.15 + 0.85 * c.fade) * Math.min(1, c.fade * 3));
+          inst.drawArraysInstancedANGLE(gl.TRIANGLES, 0, 6, c.n - 1);
+        }
         gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND);
-        locs.forEach(l => { if (l < 0) return; inst.vertexAttribDivisorANGLE(l, 0); gl.disableVertexAttribArray(l); });
+        locs.forEach(l => { inst.vertexAttribDivisorANGLE(l, 0); gl.disableVertexAttribArray(l); });
         gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
       };
+
 
       // PLASMA: bola de plasma. Cada raio e um caminho em 3D que sai do centro e termina no vidro, calculado aqui a
       // cada quadro e desenhado como geometria: o custo quase nao depende da resolucao da tela.
@@ -7643,7 +7846,7 @@
       const PLASMA_POINTS = PLASMA_MAX * (PLASMA_STEPS + 1 + PLASMA_FORKS * (PLASMA_FORK_STEPS + 1) + PLASMA_KISS);
       const plasma = {
         bolts: [], touches: new Map(), waves: [], time: 0, beat: 0, thump: 0, surge: 0, spark: 0, drive: 0, energy: 1, live: 1,
-        axes: null, orb: 0.09, points: new Float32Array(PLASMA_POINTS * 8), used: 0, buffer: null, sharp: null, halo: null
+        axes: null, orb: 0.09, cap: 9, points: new Float32Array(PLASMA_POINTS * 8), used: 0, buffer: null, sharp: null, halo: null
       };
       const freePlasma = () => {
         for (const k of ['sharp', 'halo']) if (plasma[k]) { gl.deleteFramebuffer(plasma[k].fb); gl.deleteTexture(plasma[k].tex); plasma[k] = null; }
@@ -7793,7 +7996,7 @@
           unit(b.side);
           b.age += pace;
           if (b.age > b.span && b.touch === null) b.dying = true;
-          b.head = Math.min(1.25, b.head + dt / 0.20);          // nasce no centro e corre para fora
+          b.head = Math.min(1.25, v.cap, b.head + dt / 0.20);          // nasce no centro e corre para fora
           b.fade = b.dying ? b.fade - dt / 0.55 : Math.min(1, b.fade + dt / 0.35);
         }
         v.bolts = list.filter(b => b.fade > 0);
@@ -7957,7 +8160,7 @@
           for (let i = 0; i < n; i++) {
             const X = x[i], Y = y[i]; let ax = 0, ay = -f.gravity;
             if (sim.goal) { // transicao: cada gota corre para o seu lugar no desenho seguinte
-              const gx = sim.goal[i * 2] - X, gy = sim.goal[i * 2 + 1] - Y; ax = gx * 420; ay = gy * 420;
+              const gx = sim.goal[i * 2] - X, gy = sim.goal[i * 2 + 1] - Y; ax = gx * 420 * (sim.hurry || 1); ay = gy * 420 * (sim.hurry || 1);
               vx[i] = (vx[i] + ax * dt) * 0.86; vy[i] = (vy[i] + ay * dt) * 0.86; px[i] = X; py[i] = Y; x[i] = X + vx[i] * dt; y[i] = Y + vy[i] * dt; rho[i] = near[i] = 0;
               continue;
             }
@@ -8051,7 +8254,7 @@
           held.push([x / sp.zoom, y / sp.zoom, 15 * s.touch]);
         }
         const f = { magnets: [], modes: [], gravity: 1.15 * s.gravity, drag: 4.2, visc: s.visc, tension: s.tension, spin: s.spin * (0.8 + 1.4 * v.body), round: sp.round, box: sp.box };
-        v.owed = Math.min(0.06, v.owed + dt * (v.gather > 0 || v.sim.goal ? Math.max(1, s.speed) / Math.max(0.6, Math.min(1.5, state.auto.time)) : s.speed)); // na transicao o liquido acompanha a duracao dela
+        v.owed = Math.min(0.06, v.owed + dt * (v.gather > 0 || v.sim.goal ? Math.max(1, s.speed) / Math.max(0.6, Math.min(1.5, morph?.time ?? 1)) : s.speed)); // na transicao o liquido acompanha a duracao dela
         let peak = 0;
         while (v.owed >= FERRO_STEP) {
           v.owed -= FERRO_STEP;
@@ -8183,6 +8386,9 @@
             gl.uniform2fv(u('u_vxAxis'), S.axis); gl.uniform2fv(u('u_vxOff'), S.off); gl.uniform2fv(u('u_vxGap'), S.gap); gl.uniform2fv(u('u_vxLog'), S.log); gl.uniform2fv(u('u_vxTurn'), S.turn);
             gl.uniform1f(u('u_vxZoom'), m.zoom); gl.uniform1f(u('u_vxSide'), m.side); gl.uniform1f(u('u_vxStart'), m.start || 0);
           }
+          const skin = Math.round(s.skin), ink = skin === 1 ? [0.96, 0.92, 0.82] : skin === 0 ? [0, 0, 0] : s.ink;
+          gl.uniform4f(u('u_vxBolt'), ...s.boltInk, s.bolt ? 1 : 0);
+          gl.uniform4f(u('u_vxInk'), ink[0], ink[1], ink[2], skin); gl.uniform2f(u('u_vxHyPx'), v.hypha ? 1 / v.hypha.w : 0, v.hypha ? 1 / v.hypha.h : 0);
           gl.uniform1f(u('u_vxTex'), s.tex); gl.uniform1f(u('u_vxSway'), v.sway % (Math.PI * 200)); gl.uniform1f(u('u_vxBend'), 0.0022 + 0.0024 * v.beat * boost);
           gl.uniform1f(u('u_vxHigh'), Math.min(1.2, softSat(audio.energy.treble, 1.2) * 0.9 + v.spark * 0.5) * boost * audio.life);
           gl.uniform1f(u('u_vxBeat'), v.beat * boost); gl.uniform1f(u('u_vxSpark'), v.spark * boost);
@@ -8486,13 +8692,14 @@
       const endMorph = () => {
         if (!morph) return;
         const m = morph; morph = null; morphHold = 0;
-        for (const k of ['texA', 'texB', 'lookA', 'lookB', 'spare', 'flowA', 'flowB']) dropTarget(m[k]);
+        for (const k of ['texA', 'texB', 'lookA', 'lookB', 'spare', 'flowA', 'flowB', 'meanA', 'meanB']) dropTarget(m[k]);
         if (ferro.sim) ferro.sim.goal = null;
+        plasma.cap = 9;
         freeUnusedTargets(state.style);
         applyTransform();
       };
-      const morphReady = () => ['morph', 'look', 'flow'].map(requestProgram).every(e => programReady(gl, e, parallelExt));
-      const beginMorph = (style) => {
+      const morphReady = () => ['morph', 'look', 'flow', 'mean'].map(requestProgram).every(e => programReady(gl, e, parallelExt));
+      const beginMorph = (style, alone = false) => { // alone: foi a troca automatica
         if (style === state.style || state.isGrid || contextLost) return false;
         const ready = [morphReady(), styleProgramsReady(style)];
         if (!ready.every(Boolean)) return false;
@@ -8505,10 +8712,11 @@
         saveCurrentModeProfile(old);
         morphHold = old;
         showStyle(style);
-        morph = { from, texA: still, still: !!still, old, go: 0, clock: Math.random() * 20, held: 0, beat: 0, frames: 0, owedA: 0, owedB: 0, tones: null, seeded: false, turn: 0 };
+        morph = { time: alone ? state.auto.time : state.auto.quick, from, texA: still, still: !!still, old, go: 0, clock: Math.random() * 20, held: 0, beat: 0, frames: 0, owedA: 0, owedB: 0, seeded: false, pace: 0.016, pair: !still && [old, style].includes(8) && (old === 7 || style === 7 || old === 3 || style === 3), ball: null };
         if (style === 7) { // os raios nascem do centro
           const sp = plasmaSpace(); plasma.axes = sp.axes.map(a => a * 0.12); plasma.orb = sp.orb * 0.2;
           for (const b of plasma.bolts) { b.head = 0; b.age = 0; }
+          if (morph.pair) { plasma.axes = sp.axes.slice(); plasma.cap = 0; }
         }
         applyTransform();
         return true;
@@ -8572,8 +8780,39 @@
         const v = ferro, sim = v.sim, sp = v.space || ferroSpace(), pts = sim && pointsOf(look, sim.n, sp.zoom);
         if (!pts) return;
         const order = Array.from({ length: sim.n }, (_, i) => i).sort((a, b) => Math.atan2(sim.y[a], sim.x[a]) - Math.atan2(sim.y[b], sim.x[b]));
-        sim.goal = new Float32Array(sim.n * 2);
-        order.forEach((i, k) => { sim.goal[i * 2] = pts[k][0]; sim.goal[i * 2 + 1] = pts[k][1]; });
+        sim.goal = new Float32Array(FERRO_MAX * 2);
+        sim.hurry = 1; order.forEach((i, k) => { sim.goal[i * 2] = pts[k][0]; sim.goal[i * 2 + 1] = pts[k][1]; });
+      };
+      // Pares redondos: conduz o liquido (disco), o centro do Plasma e o quanto os raios ja sairam, tudo pelo relogio da transicao
+      const stepBall = (m) => {
+        const out = m.old === 8, plasmaSide = out ? state.style === 7 : m.old === 7, sim = ferro.sim, s = out ? m.go : 1 - m.go;
+        if (!sim || !sim.n) return;
+        const inkView = out ? m.from.view : null, look = (fn) => inkView ? withView(inkView, fn) : fn(), lens = look(() => state.fisheye * 1.65), rim = look(() => state.circleEnable ? Math.max(state.circleRadius, 0.15) : 0.72);
+        const zoom = look(ferroSpace).zoom * (1 + lens * 0.42); // no olho de peixe o meio da tela aparece ampliado
+        const other = (fn) => out ? fn() : withView(m.from.view, fn), sp = plasmaSide ? other(plasmaSpace) : null, n = sim.n, ease = (a, b) => ramp(a, b, s);
+        const tight = plasmaSide ? Math.max(0.012, (sp.orb - 0.010 * zoom) / zoom) : 0.150, size = 0.150 + (tight - 0.150) * ease(0.12, 0.50);
+        if (!m.order) { // cada particula ganha um lugar no disco, no mesmo angulo e na mesma ordem de dentro para fora
+          if (!out) for (let i = 0; i < n; i++) { const r = tight * Math.sqrt(Math.random()), a = Math.random() * FULL_TURN; sim.x[i] = Math.cos(a) * r; sim.y[i] = Math.sin(a) * r; sim.vx[i] = sim.vy[i] = 0; }
+          m.order = Array.from({ length: n }, (_, i) => i).sort((a, b) => Math.hypot(sim.x[a], sim.y[a]) - Math.hypot(sim.x[b], sim.y[b])); m.goal = new Float32Array(FERRO_MAX * 2);
+        }
+        if (s > (out ? -1 : 0.10)) { // na volta, solta o liquido um pouco antes do fim: ele ja termina vivo
+          m.order.forEach((i, k) => { if (i >= n) return; const r = Math.hypot(sim.x[i], sim.y[i]) + 1e-6, w = size * Math.sqrt((k + 0.5) / n), turn = 0.05, x = sim.x[i] / r, y = sim.y[i] / r; m.goal[i * 2] = (x - y * turn) * w; m.goal[i * 2 + 1] = (y + x * turn) * w; });
+          sim.goal = m.goal; sim.hurry = 1 / Math.max(0.15, Math.min(1, m.time));
+        } else sim.goal = null;
+        let cx = 0, cy = 0, rr = 0;
+        for (let i = 0; i < n; i++) { cx += sim.x[i]; cy += sim.y[i]; } cx /= n; cy /= n;
+        for (let i = 0; i < n; i++) rr += (sim.x[i] - cx) ** 2 + (sim.y[i] - cy) ** 2;
+        const r = (Math.sqrt(2 * rr / n) + 0.010) * zoom, b = m.ball || (m.ball = {});
+        const fold = 1 / (1 + lens * r * r / (rim * rim)); const from = m.from.view, a0 = from.circleEnable ? from.circleCenter : { x: 0.5, y: 0.5 }, b0 = state.circleEnable ? state.circleCenter : { x: 0.5, y: 0.5 }, minRes = Math.min(cvs.width, cvs.height);
+        Object.assign(b, { x: cx * zoom + (out ? (a0.x - b0.x) * cvs.width / minRes : 0), y: cy * zoom + (out ? (a0.y - b0.y) * cvs.height / minRes : 0), r: Math.max(0.01, Math.min(0.40, r * fold)) });
+        if (plasmaSide) {
+          b.goal = other(plasmaRound) || other(() => state.circleEnable) ? sp.size : 9;
+          plasma.cap = 1.25 * ease(0.44, 0.94);
+          plasma.orb = sp.orb + (Math.max(sp.orb, b.r) - sp.orb) * (1 - ease(0.45, 0.62));
+        } else {
+          b.planet = other(() => state.fisheye > 0.001);
+          b.goal = b.planet ? other(planetR) : other(() => state.circleEnable) ? other(() => state.circleRadius) * 1.02 : Math.hypot(cvs.width, cvs.height) / Math.min(cvs.width, cvs.height) / 2 * 1.12;
+        }
       };
       const plateOf = (kind, bright, other) => kind === 3 && other === 8 ? plateOf(8, bright) : kind === 8 ? [...state.s8.col1.map(c => c * Math.max(0.2, Math.min(2.5, bright)) / 1.35), state.s8.light] : [0, 0, 0, 0];
       const drawMorph = (fb) => {
@@ -8586,10 +8825,15 @@
         gl.uniform1f(u('u_kindA'), m.still ? 0 : m.old); gl.uniform1f(u('u_kindB'), state.style);
         gl.uniform1f(u('u_flowOn'), waterFormat && m.flowA ? 1 : 0);
         gl.uniform1f(u('u_reach'), state.circleEnable ? state.circleRadius : Math.hypot(cvs.width, cvs.height) / minRes / 2);
-        const t = m.tones || [[1, 1, 1], [1, 1, 1]];
-        gl.uniform4f(u('u_toneA'), ...t[0], 1); gl.uniform4f(u('u_toneB'), ...t[1], 1);
+        bindTex(6, m.meanA ? m.meanA.tex : null, u('u_meanA')); bindTex(7, m.meanB ? m.meanB.tex : null, u('u_meanB'));
+        const ball = m.pair && m.ball ? m.ball : null;
+        gl.uniform1f(u('u_round'), ball ? 1 : 0);
+        if (ball) { gl.uniform4f(u('u_ball'), ball.x, ball.y, ball.r, ball.goal); gl.uniform1f(u('u_planet'), ball.planet ? 1 : 0); }
         gl.uniform4f(u('u_plateA'), ...(m.still ? [0, 0, 0, 0] : plateOf(m.old, m.from.view.bright, state.style))); gl.uniform4f(u('u_plateB'), ...plateOf(state.style, state.bright, m.old));
-        gl.uniform4f(u('u_ring'), state.circleRadius, state.circleFeather, state.circleEnable ? 1 : 0, state.style === 8 || m.old === 8 ? state.fisheye : 0);
+        const was = m.still ? viewNow() : m.from.view, wasAt = was.circleEnable ? was.circleCenter : { x: 0.5, y: 0.5 };
+        gl.uniform4f(u('u_ring'), state.circleRadius, state.circleFeather, state.circleEnable ? 1 : 0, state.style === 8 ? state.fisheye : 0);
+        gl.uniform4f(u('u_ringA'), was.circleRadius, was.circleFeather, was.circleEnable ? 1 : 0, m.old === 8 ? was.fisheye : 0);
+        gl.uniform2f(u('u_shift'), (wasAt.x - c.x) * cvs.width / minRes, (wasAt.y - c.y) * cvs.height / minRes);
         gl.uniform1f(u('u_clip'), state.circleEnable && m.from.view.circleEnable ? Math.min(0.5, Math.max(state.circleRadius, m.from.view.circleRadius)) : 0);
         const n = Math.max(1, Math.min(6, Math.round(s2.lineCount))), span = [0, 0.34, 0.56, 0.72, 0.82, 0.90][n - 1] * Math.max(0, s2.lineSpacing), z = Math.max(0.4, Math.min(2.4, s2.zoom));
         const rows = Array.from({ length: 6 }, (_, i) => i < n ? z * ((n === 1 ? 0 : span * (0.5 - i / (n - 1))) + (s2.lineOffsets[i] || 0)) : 0);
@@ -8601,8 +8845,10 @@
         if (state.isGrid) { endMorph(); renderFrame(dt); return; }
         m.clock += dt; m.beat += (Math.min(1, audio.energy.bass) - m.beat) * (1 - Math.exp(-dt / 0.12));
         if (!m.still) withView(m.from.view, () => advancePhase(m.old));
-        // Um modo por quadro, alternando: o custo fica parecido com o de um modo so. Sobrando placa, os dois
-        const both = m.frames < 2 || dt < 0.0135, turnA = both || m.frames % 2 === 0;
+        // Os dois modos andam em todo quadro, para o movimento nao engasgar. So alterna se a placa ficar mesmo para tras
+        if (m.frames > 3) m.pace += (dt - m.pace) * 0.2;
+        const both = m.frames < 2 || m.pace < 0.030, turnA = both || m.frames % 2 === 0;
+        if (m.pair) stepBall(m);
         m.frames++; m.owedA += dt; m.owedB += dt;
         if (!m.still && turnA) {
           const rt = morphTarget('texA', cvs.width, cvs.height);
@@ -8611,7 +8857,7 @@
         if (both || !turnA) { renderInto(morphTarget('texB', cvs.width, cvs.height), Math.min(0.05, m.owedB)); m.owedB = 0; }
         // Comeca a andar quando o modo novo ja tem imagem (o Vortex monta o mapa aos poucos); ate la o antigo segue normal
         const waiting = m.go === 0 && state.style === 6 && !vortex.map && m.held < 3;
-        if (waiting) m.held += dt; else if (m.frames > 2) m.go += dt / state.auto.time;
+        if (waiting) m.held += dt; else if (m.frames > 2) m.go += Math.min(dt, 0.034) / m.time; // um quadro lento nao vira salto
         if (m.go >= 1) { endMorph(); renderFrame(dt); return; }
         summarize(m.texA.tex, 'lookA', m.still ? 0 : m.old); summarize(m.texB.tex, 'lookB', state.style);
         if (waterFormat) {
@@ -8623,12 +8869,13 @@
             [m.flowA, m.flowB] = [m.flowB, m.flowA];
           }
         }
-        if (!m.tones && !waiting) {
-          const a = readLook(m.lookA), b = readLook(m.lookB);
-          m.tones = [a.tone, b.tone];
-          if (state.style === 8 && m.old !== 3) seedFerro(a);
+        for (const [key, look] of [['meanA', m.lookA], ['meanB', m.lookB]]) {
+          const rt = morphTarget(key, 1, 1), { p, u } = programs.mean;
+          gl.bindFramebuffer(gl.FRAMEBUFFER, rt.fb); gl.viewport(0, 0, 1, 1); gl.useProgram(p); bindTex(0, look.tex, u('u_from')); gl.drawArrays(gl.TRIANGLES, 0, 6);
         }
-        if (m.old === 8 && !m.still && !m.seeded && state.style !== 3 && m.go > 0.10) { m.seeded = true; const b = readLook(m.lookB); m.tones[1] = b.tone; scatterFerro(b); }
+        // So o liquido precisa ler o desenho de volta (custa uma pausa curta), e nunca nos pares redondos
+        if (state.style === 8 && !m.pair && !m.seeded && !waiting) { m.seeded = true; if (m.old !== 3) seedFerro(readLook(m.lookA)); }
+        if (m.old === 8 && !m.pair && !m.still && !m.seeded && m.go > 0.10) { m.seeded = true; scatterFerro(readLook(m.lookB)); }
         applyTransform();
         drawMorph(null);
         warmupNextProgram();
@@ -8645,10 +8892,10 @@
         const fresh = others.length > 1 ? others.filter(k => k !== autoRun.last) : others;
         return fresh[Math.floor(Math.random() * fresh.length)];
       };
-      const goNextMode = () => {
+      const goNextMode = (alone = false) => {
         const next = nextStyle(), now = state.style;
         if (next === null) return true;
-        if (!beginMorph(next)) return false;
+        if (!beginMorph(next, alone)) return false;
         autoRun.last = now; resetAutoRun();
         return true;
       };
@@ -8679,7 +8926,7 @@
         else if (a.by === 'timebeat') r.due = r.due || (r.time >= a.every && (beat || (!live && r.time >= a.every + 4)));
         else if (a.by === 'beats') r.due = r.due || r.beats >= a.beats;
         else r.due = r.due || (live && r.time >= a.every && shift > 4.5 && (low > 0 || mid > 0));
-        if (r.due) goNextMode();
+        if (r.due) goNextMode(true);
         const now = performance.now();
         if (now - r.shown > 400) {
           r.shown = now;
