@@ -1262,7 +1262,7 @@
         <div class="ctrl-row"><label>Duração</label><input type="range" id="auto-time" min="0.5" max="1.5" step="0.05" value="1"><span class="ctrl-val" id="v-auto-time">1.00 s</span></div>
         <div class="ctrl-row"><label title="Quanto as formas ondulam e se torcem no caminho. 0 deixa a passagem mais direta">Movimento</label><input type="range" id="auto-wild" min="0" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v-auto-wild">1.00</span></div>
         <label class="check-row">
-          <input type="checkbox" id="auto-manual">
+          <input type="checkbox" id="auto-manual" checked>
           <span>Usar também ao trocar de modo na mão</span>
         </label>
         <button type="button" id="btn-auto-next" class="btn-sub" title="Atalho: N">Próximo modo agora (N)</button>
@@ -1584,10 +1584,11 @@
             <div class="ctrl-row"><label>Zoom</label><input type="range" id="p6-zoom" min="0.5" max="4" step="0.02" value="1"><span class="ctrl-val" id="v6-zoom">1.00</span></div>
             <div class="ctrl-row"><label title="Quantas voltas cada vórtice dá">Espiral</label><input type="range" id="p6-spiral" min="0" max="1" step="0.01" value="0.5"><span class="ctrl-val" id="v6-spiral">0.50</span></div>
             <div class="ctrl-row"><label>Largura das Cores</label><input type="range" id="p6-bands" min="2" max="20" step="0.25" value="6"><span class="ctrl-val" id="v6-bands">6.00</span></div>
-            <div class="ctrl-row"><label title="Quantos galhos nascem com a música. Em 0 eles ficam todos à mostra e parados">Ramificações</label><input type="range" id="p6-grow" min="0" max="2" step="0.05" value="1"><span class="ctrl-val" id="v6-grow">1.00</span></div>
+            <div class="ctrl-row"><label title="Os galhinhos repetidos do próprio fractal. 0% limpo, 100% como era antes">Textura do Fractal</label><input type="range" id="p6-tex" min="0" max="1" step="0.01" value="0"><span class="ctrl-val" id="v6-tex">0%</span></div>
+            <div class="ctrl-row"><label title="Quantas colônias crescem ao mesmo tempo com a música. Em 0 fica só o fluxo limpo">Ramificações</label><input type="range" id="p6-grow" min="0" max="2" step="0.05" value="1"><span class="ctrl-val" id="v6-grow">1.00</span></div>
             <div class="ctrl-row"><label title="Até onde cada galho cresce a partir de onde nasceu">Alcance dos Galhos</label><input type="range" id="p6-dist" min="0.05" max="1.5" step="0.05" value="0.6"><span class="ctrl-val" id="v6-dist">60%</span></div>
             <div class="ctrl-row"><label title="Quanto tempo o galho fica antes de afinar e sumir">Duração dos Galhos</label><input type="range" id="p6-last" min="2" max="30" step="0.5" value="8"><span class="ctrl-val" id="v6-last">8.0 s</span></div>
-            <div class="ctrl-row"><label title="As linhas claras dentro das cores">Raios</label><input type="range" id="p6-rays" min="0" max="2" step="0.05" value="1"><span class="ctrl-val" id="v6-rays">1.00</span></div>
+            <div class="ctrl-row"><label title="Fios de luz que seguem a corrente e brotam na batida">Raios</label><input type="range" id="p6-rays" min="0" max="2" step="0.05" value="1"><span class="ctrl-val" id="v6-rays">1.00</span></div>
             <div class="ctrl-row"><label>Brilho / Glow</label><input type="range" id="p6-glow" min="0.3" max="2.5" step="0.05" value="1"><span class="ctrl-val" id="v6-glow">1.00</span></div>
             <button type="button" id="btn-p6-side" class="btn-sub" title="Espelha a imagem: o fluxo e o giro dos dois vórtices trocam de sentido">FLUXO: ←</button>
           </div>
@@ -1765,72 +1766,14 @@
     void main() { vUv = position * 0.5 + 0.5; gl_Position = vec4(position, 0.0, 1.0); }
   </script>
 
-  <!-- Galhos do Vortex: o crescimento passa de vizinho em vizinho, so por onde o fractal tem galho.
-       R = idade (1 = acabou de chegar, cai ate 0), G = folego que resta para avancar, B = quanto o galho ja engordou -->
-  <script id="fs-spread" type="x-shader/x-fragment">
-    precision highp float;
-    varying vec2 vUv;
-    uniform sampler2D u_state, u_vxMap;
-    uniform vec2 u_px;
-    uniform float u_fall, u_turn, u_go, u_fresh, u_cost, u_swell, u_aspect;
-    uniform vec4 u_seeds[6];
-    float branch(vec2 o) { return texture2D(u_vxMap, vUv + o * u_px * 0.33).b; }
-    void main() {
-      vec4 me = texture2D(u_state, vUv);
-      float age = max(0.0, me.r - u_fall), breath = me.g, wide = 0.0, best = 0.0;
-      for (int i = 0; i < 8; i++) {
-        float a = float(i) * 0.7853982;
-        vec2 o = floor(vec2(cos(a), sin(a)) * 1.2 + 0.5);
-        vec4 n = texture2D(u_state, vUv + o * u_px);
-        wide = max(wide, n.b * (abs(o.x) + abs(o.y) > 1.5 ? 0.862 : 0.900));
-        if (n.r >= u_fresh) best = max(best, n.g);
-      }
-      if (me.r < 0.10 && u_go > 0.5) { // livre, ou ja afinando: pode ser tomado de novo
-        float b = min(branch(vec2(0.0)), min(min(branch(vec2(1.0, 1.0)), branch(vec2(-1.0, 1.0))), min(branch(vec2(1.0, -1.0)), branch(vec2(-1.0, -1.0)))));
-        float way = exp(-exp2(b * 14.0 - 6.0) * 1.0); // 1 em cima do galho, 0 no espaco aberto
-        vec2 at = floor(vUv / u_px);
-        float luck = fract(sin(dot(at, vec2(12.9898, 78.233)) + u_turn) * 43758.5453), coin = fract(luck * 57.31 + u_turn);
-        if (best > 0.004 && luck < way * 0.80) { age = 1.0; breath = max(0.0, floor(best * 255.0 + 0.01 - u_cost + coin)) / 255.0; }
-        for (int i = 0; i < 6; i++) {
-          vec2 d = (vUv - u_seeds[i].xy) * vec2(u_aspect, 1.0);
-          if (length(d) < u_seeds[i].z && way > 0.10) { age = 1.0; breath = 1.0; }
-        }
-      }
-      float goal = max(age, wide);
-      gl_FragColor = vec4(age, breath, goal > me.b ? min(goal, me.b + u_swell) : goal, 1.0);
-    }
-  </script>
-  <!-- Terreno do Vortex sem os galhos: a fileira do ponto mais aberto em volta e quanto espaco ha, depois suavizado -->
-  <script id="fs-terrain" type="x-shader/x-fragment">
-    precision highp float;
-    varying vec2 vUv;
-    uniform sampler2D u_from;
-    uniform vec2 u_step;
-    uniform float u_soft;
-    void main() {
-      float low = 0.0, room = 0.0, sumLow = 0.0, sumRoom = 0.0, sum = 0.0;
-      for (int i = -9; i <= 9; i++) {
-        float k = float(i);
-        vec3 t = texture2D(u_from, vUv + u_step * k).rgb;
-        float row = (t.r * 65280.0 + t.g * 255.0) / 65535.0 * 256.0, w = exp(-k * k / 12.0);
-        room = max(room, t.b);
-        if (u_soft < 0.5) w = exp(-k * k / 40.0) * exp2(t.b * 34.0); // vale a cor de onde ha mais espaco em volta
-        sumLow += row * w; sumRoom += t.b * w; sum += w;
-      }
-      low = sumLow / sum;
-      if (u_soft > 0.5) room = sumRoom / sum;
-      float v = floor(clamp(low / 256.0, 0.0, 0.99999) * 65535.0 + 0.5), hi = floor(v / 256.0);
-      gl_FragColor = vec4(hi / 255.0, (v - hi * 256.0) / 255.0, room, 1.0);
-    }
-  </script>
   <script id="fs-fade" type="x-shader/x-fragment">
     precision highp float;
     varying vec2 vUv;
     uniform sampler2D u_prev;
-    uniform float u_decay;
+    uniform float u_decay, u_keep;
     void main() {
       vec3 c = texture2D(u_prev, vUv).rgb * u_decay;
-      c = max(vec3(0.0), c - vec3(0.002));
+      if (u_keep < 0.5) c = max(vec3(0.0), c - vec3(0.002)); // copia exata quando u_keep = 1
       gl_FragColor = vec4(c, 1.0);
     }
   </script>
@@ -2728,70 +2671,81 @@
     }
 
     #if STYLE == 6
-    // VORTEX. A geometria (um conjunto de Julia z*z + c, com c junto a ponta de um mini Mandelbrot) e calculada
-    // uma vez, na resolucao da tela, e guardada num mapa. A cada quadro so as cores correm por ela.
+    float fisheyeMaxR();
+    uniform vec2 u_vxAxis, u_vxOff, u_vxGap, u_vxLog; // u_vxGap = de um centro ao outro, u_vxLog = log do multiplicador
+    uniform float u_vxZoom, u_vxSide;
+    vec2 cmul(vec2 a, vec2 b) { return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
+    vec2 cdiv(vec2 a, vec2 b) { return vec2(a.x * b.x + a.y * b.y, a.y * b.x - a.x * b.y) / dot(b, b); }
+    // Ponto da tela -> distancia ate o centro do vortice de cima, no plano do fractal
+    vec2 vxPlane(vec2 at) {
+      vec2 uv = (at - (u_circleEnable ? u_circleCenter : vec2(0.5))) * u_resolution / min(u_resolution.x, u_resolution.y);
+      if (u_fisheye > 0.001) {
+        float k = u_fisheye * 1.65, maxR = fisheyeMaxR();
+        uv *= (1.0 + k * dot(uv, uv) / (maxR * maxR)) / (1.0 + k * 0.42);
+      }
+      uv /= u_vxZoom;
+      return cmul(u_vxAxis, vec2(uv.x * u_vxSide, -uv.y)) + u_vxOff;
+    }
+    // Fluxo liso entre os dois centros: x = tempo (vira cor), y = faixa da corrente, z = quanto x muda por unidade de tela
+    vec3 vxField(vec2 at) {
+      vec2 d = vxPlane(at), e = d - u_vxGap, r = cdiv(d, e);
+      vec2 w = -cdiv(vec2(0.5 * log(max(dot(r, r), 1e-20)), atan(r.y, r.x)), u_vxLog);
+      return vec3(w, length(cdiv(cdiv(u_vxGap, cmul(d, e) * 1e3) * 1e3, u_vxLog)) * length(u_vxAxis) / u_vxZoom);
+    }
+    #endif
+    #if STYLE == 6
+    // VORTEX. As espirais vem de um conjunto de Julia z*z + c, com c junto a ponta de um mini Mandelbrot. O mapa e calculado
+    // uma vez, na resolucao da tela, e as cores correm por ele. O fluxo entre os dois centros tem formula fechada
+    // (vxField), entao os galhos repetidos do fractal podem sair sem deixar buraco; quem ramifica e o micelio (u_vxHypha).
     // Mapa: RG = fileira (0 a 256), B = distancia ate a borda (log), A = distancia ate o raio mais proximo.
-    uniform sampler2D u_vxMap, u_vxPal, u_vxSpread, u_vxTerrain;
-    uniform vec2 u_vxTerrainPx;
-    uniform float u_vxLive, u_vxSway, u_vxBend;
-    uniform vec2 u_vxMapPx;
+    uniform sampler2D u_vxMap, u_vxPal, u_vxHypha, u_vxWall; // u_vxWall = distancia ate o tronco mais proximo
+    uniform float u_vxSway, u_vxBend, u_vxTex, u_vxStart;
+    uniform vec2 u_vxMapPx, u_vxTurn; // salto de uma volta inteira da espiral
     uniform float u_vxFlow, u_vxBands, u_vxRays, u_vxGlow, u_vxBeat, u_vxSpark, u_vxHigh;
     uniform vec3 u_vxWavePos, u_vxWavePow;
-    float vxGrown;  // 0 = galho ainda nao nasceu, 1 = cheio
-    float vxHead;   // 1 na ponta que esta avancando agora
-    float vxBare;   // a fileira que haveria aqui se nao existisse galho
-    float vxOpen;   // 1 nos vaos abertos, 0 no miolo fechado dos vortices
-    vec3 vortexCell(vec2 cell) {
+    float vxFar;  // 0 no tronco, ~1.5 no meio do corredor
+    float vxWall; // distancia ate o tronco em alturas de tela
+    float vxNear; // densidade do fluxo: enorme nos olhos dos vortices, onde a cor nao cabe mais num pixel
+    vec3 vortexCell(vec2 cell, vec2 field) {
       vec4 m = texture2D(u_vxMap, (cell + 0.5) * u_vxMapPx);
-      float row = (m.r * 65280.0 + m.g * 255.0) / 65535.0 * 256.0;
-      float room = m.b <= 0.0 ? 0.0 : exp2(m.b * 14.0 - 6.0), ray = m.a * m.a / 0.055;
+      float row = (m.r * 65280.0 + m.g * 255.0) / 65535.0 * 256.0, room = m.b <= 0.0 ? 0.0 : exp2(m.b * 14.0 - 6.0);
+      // Em que volta da espiral este ponto esta, e quanto a fileira do fractal se afasta do fluxo liso.
+      // Perto dos troncos ela se afasta muito: ali a textura original fica; no resto so aparece se pedirem
+      float lap = floor((row - field.x) / u_vxTurn.x + 0.5), bare = field.x + lap * u_vxTurn.x, lane = field.y + lap * u_vxTurn.y;
+      float low = mix(1.45, -0.75, u_vxTex), show = max(smoothstep(low, low + 0.75, row - bare), 1.0 - step(0.001, m.b));
+      show *= max(smoothstep(0.034, 0.010, vxWall) * smoothstep(1.15, 0.55, vxFar), smoothstep(0.0, 0.25, u_vxTex)); // so rente aos troncos
+      // A corrente anda mais devagar encostada nos troncos e nao e perfeita: as faixas de cor se curvam em vez de virar raios de roda
+      bare += (2.3 * exp(-vxFar * 1.9) + 0.9 * (vnoise(vec2(lane * 1.1, bare * 0.42)) - 0.5) + 0.45 * (vnoise(vec2(lane * 2.7 + 9.0, bare * 1.1)) - 0.5)) * (1.0 - u_vxTex);
+      row = mix(bare, row, show);
       // Cada batida corre pelo fluxo como uma onda: empurra as cores, acende e faz brotar os raios atras dela
       vec3 gone = u_vxWavePos - row, front = gone / 4.5;
       float wave = dot(u_vxWavePow, exp(-front * front));
       float sprout = dot(u_vxWavePow, smoothstep(0.0, 5.0, gone) * exp(-max(gone, 0.0) / 20.0));
-      // Galho que ainda nao nasceu some: a cor em volta continua por cima dele. Quando o crescimento chega ele
-      // aparece como um fio no meio, engorda de dentro para fora e, no fim, afina de volta ate sumir
-      float hide = vxOpen * u_vxLive, width = 17.0 * vxGrown * vxGrown;
-      float seen = vxGrown <= 0.003 ? 0.0 : 1.0 - smoothstep(0.30 * width, width + 0.001, room);
-      float show = mix(1.0, max(seen, smoothstep(10.0, 22.0, room)), hide);
-      row = mix(vxBare, row, show);
       vec3 tone = texture2D(u_vxPal, vec2(u_vxFlow + 0.10 * wave - row / u_vxBands, 0.5)).rgb;
-      float body = mix(2.2, mix(4.5, 1.05, vxGrown) * (1.0 - 0.45 * vxHead), u_vxLive); // a ponta e mais gorda, como um broto
-      vec3 col = tone * mix(1.0, 1.0 - exp(-pow(room * body, 0.8)), show);
-      float line = exp(-ray * ray) * smoothstep(0.4, 5.0, room) * mix(1.0, smoothstep(5.0, 14.0, room), hide * (1.0 - seen)) * u_vxRays * (0.10 + 1.15 * sprout);
-      float rim = smoothstep(0.02, 0.22, room) * exp(-room * 0.9) * show * 0.45 * u_vxHigh; // agudos: o contorno dos galhos faisca
-      rim += smoothstep(0.10, 0.9, room) * exp(-room * 0.55) * 0.55 * vxHead * u_vxLive; // e a ponta que avanca vem levemente acesa
+      vec3 col = tone * mix(1.0, 1.0 - exp(-pow(room * 2.2, 0.8)), show);
+      // Raios: fios de luz que seguem a corrente
+      float thread = abs(fract(lane * 2.6 + 0.22 * sin(row * 0.55 + lane * 1.7)) - 0.5) / (2.6 * max(vxNear, 1e-4)) * u_resolution.y / 720.0;
+      float line = exp(-thread * thread * 0.55) * (1.0 - show) * u_vxRays * (0.07 + 1.10 * sprout) * smoothstep(0.35, 0.10, vxNear);
+      float rim = smoothstep(0.02, 0.22, room) * exp(-room * 0.9) * show * 0.45 * u_vxHigh; // agudos: o contorno dos troncos faisca
       col *= 1.0 + 0.5 * line + 0.8 * wave + 0.10 * u_vxBeat;
       return col + vec3(0.90, 0.95, 1.0) * line * (0.30 + 0.5 * wave + 0.45 * u_vxSpark) + (tone * 0.9 + vec3(0.32, 0.27, 0.20)) * rim;
     }
-    // Terreno: RG = fileira sem os galhos, B = quanto espaco ha em volta. Interpolado a mao porque RG e um numero so
-    vec2 vortexGround(vec2 at) {
-      vec2 g = at / u_vxTerrainPx - 0.5, i = floor(g), f = g - i, sum = vec2(0.0);
-      for (int k = 0; k < 4; k++) {
-        vec2 o = vec2(k == 1 || k == 3 ? 1.0 : 0.0, k > 1 ? 1.0 : 0.0);
-        vec3 t = texture2D(u_vxTerrain, (i + o + 0.5) * u_vxTerrainPx).rgb;
-        sum += vec2((t.r * 65280.0 + t.g * 255.0) / 65535.0 * 256.0, t.b) * abs((1.0 - o.x - f.x) * (1.0 - o.y - f.y));
-      }
-      return sum;
-    }
     vec3 renderStyle6(vec2 shift) {
-      vec2 c = u_circleEnable ? u_circleCenter : vec2(0.5);
-      vec2 at = ((gl_FragCoord.xy + shift * min(u_resolution.x, u_resolution.y)) / u_resolution - c) + c;
-      // Os galhos ondulam devagar, mais nos vaos do que no miolo; o grave da um empurrao
-      vec2 ground = vortexGround(at);
-      vec2 hop = u_vxTerrainPx * 2.5;
-      float rough = length(vec2(vortexGround(at + vec2(hop.x, 0.0)).x - vortexGround(at - vec2(hop.x, 0.0)).x, vortexGround(at + vec2(0.0, hop.y)).x - vortexGround(at - vec2(0.0, hop.y)).x));
-      vxOpen = smoothstep(0.500, 0.585, ground.y) * (1.0 - smoothstep(1.6, 3.4, rough)); // terreno que varia demais fica como e
+      float minRes = min(u_resolution.x, u_resolution.y);
+      vec2 at = (gl_FragCoord.xy + shift * minRes) / u_resolution, g = at / u_vxMapPx - 0.5, i = floor(g), f = g - i;
+      vec3 field = vxField(at);
+      vxNear = field.z / minRes; field.x += u_vxStart;
+      vxWall = texture2D(u_vxWall, at).r * 0.125; vxFar = vxWall * field.z;
+      vec3 col = mix(mix(vortexCell(i, field.xy), vortexCell(i + vec2(1.0, 0.0), field.xy), f.x),
+                     mix(vortexCell(i + vec2(0.0, 1.0), field.xy), vortexCell(i + vec2(1.0, 1.0), field.xy), f.x), f.y);
+      col *= 1.0 - smoothstep(0.10, 0.45, vxNear / u_vxBands * 6.0); // os olhos dos vortices fecham no escuro
+      // Micelio: fios escuros com o contorno levemente aceso e a ponta que cresce em brasa. Ondulam devagar; o grave empurra
       vec2 q = at * vec2(u_resolution.x / u_resolution.y, 1.0);
       vec2 sway = vec2(sin(q.y * 9.0 + u_vxSway * 1.1) + 0.6 * sin(q.y * 21.0 - q.x * 8.0 + u_vxSway * 1.7), sin(q.x * 8.0 - u_vxSway * 0.9) + 0.6 * sin(q.x * 19.0 + q.y * 10.0 - u_vxSway * 1.5));
-      at += sway * vec2(u_resolution.y / u_resolution.x, 1.0) * u_vxBend * (0.10 + 0.90 * vxOpen) * u_vxLive;
-      vxBare = vortexGround(at).x;
-      vec2 g = at / u_vxMapPx - 0.5, i = floor(g), f = g - i;
-      vec3 life = texture2D(u_vxSpread, at).rgb;
-      vxGrown = smoothstep(0.02, 0.46, life.b);
-      vxHead = smoothstep(0.90, 0.99, life.r);
-      vec3 col = mix(mix(vortexCell(i), vortexCell(i + vec2(1.0, 0.0)), f.x),
-                     mix(vortexCell(i + vec2(0.0, 1.0)), vortexCell(i + vec2(1.0, 1.0)), f.x), f.y);
+      vec3 h = texture2D(u_vxHypha, at + sway * vec2(u_resolution.y / u_resolution.x, 1.0) * u_vxBend).rgb;
+      vec3 glow = col * 0.9 + vec3(0.30, 0.26, 0.20) * max(col.r, max(col.g, col.b));
+      col *= (1.0 - 0.97 * h.r) * (1.0 - 0.30 * h.g);
+      col += glow * h.g * (1.0 - h.r) * (0.22 + 0.85 * u_vxHigh) + (glow + vec3(0.30, 0.28, 0.22)) * h.b * (0.35 + 0.65 * u_vxBeat + 0.5 * u_vxSpark);
       col *= u_vxGlow * clamp(u_masterBright, 0.2, 2.5) / 1.35;
       float top = max(col.r, max(col.g, col.b)); // acima do maximo clareia sem trocar a cor
       return top > 1.0 ? col / top + (1.0 - exp(1.0 - top)) * 0.35 * (1.0 - col / top) : col;
@@ -3168,31 +3122,25 @@
     }
     #elif defined(PASS_VORTEX)
     #define VX_P 14
-    uniform vec2 u_vxOrbit[VX_P];
-    uniform vec2 u_vxAxis, u_vxOff;
-    uniform float u_vxZoom, u_vxSide;
-    vec2 cmul(vec2 a, vec2 b) { return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
+    uniform vec2 u_vxOrbit[VX_P], u_vxOrbit2[VX_P];
     void main() {
       float minRes = min(u_resolution.x, u_resolution.y);
       vec2 uv = (vUv - (u_circleEnable ? u_circleCenter : vec2(0.5))) * u_resolution / minRes;
       gl_FragColor = vec4(1.0, 1.0, 0.0, 1.0);
       if (u_circleEnable && length(uv) > u_circleRadius + 0.06) return;
-      if (u_fisheye > 0.001) {
-        float k = u_fisheye * 1.65, maxR = fisheyeMaxR();
-        uv *= (1.0 + k * dot(uv, uv) / (maxR * maxR)) / (1.0 + k * 0.42);
-      }
-      uv /= u_vxZoom;
       // d = distancia ate a orbita do centro do vortice de cima: assim 32 bits bastam para a area minuscula
-      vec2 d = cmul(u_vxAxis, vec2(uv.x * u_vxSide, -uv.y)) + u_vxOff, slope = vec2(1.0, 0.0), z = vec2(0.0);
+      vec2 d = vxPlane(vUv), slope = vec2(1.0, 0.0), z = vec2(0.0);
       float n = 0.0, size = 0.0;
-      bool gone = false;
+      bool gone = false, two = dot(d - u_vxGap, d - u_vxGap) < dot(d, d);
+      if (two) d -= u_vxGap;
       for (int j = 0; j < 330; j++) {
         for (int i = 0; i < VX_P; i++) {
-          z = u_vxOrbit[i] + d;
+          vec2 o = two ? u_vxOrbit2[i] : u_vxOrbit[i];
+          z = o + d;
           size = dot(z, z);
           if (size > 1e8) { gone = true; break; }
           slope = 2.0 * cmul(z, slope);
-          d = cmul(d, z + u_vxOrbit[i]);
+          d = cmul(d, z + o);
           n += 1.0;
         }
         if (gone) break;
@@ -3620,6 +3568,23 @@
       vec3 white = mix(tone, vec3(0.93, 0.95, 1.0), clamp(0.30 + 0.45 * look.x, 0.0, 0.85) * (1.0 - 0.72 * look.y));
       vec3 col = mix(white * core * 1.35 + tone * skin, tone * puff + white * core * 0.35, look.w) * heat * cut;
       gl_FragColor = vec4(sqrt(clamp(col / 1.7, 0.0, 1.0)), 1.0);
+    }
+  </script>
+
+  <!-- Micelio do Vortex: usa os retangulos de vs-bolt. R = fio, G = contorno em volta, B = ponta que esta crescendo -->
+  <script id="fs-hypha" type="x-shader/x-fragment">
+    precision highp float;
+    varying vec2 v_at, v_a, v_b;
+    varying vec4 v_la, v_lb;
+    varying vec2 v_za, v_zb;
+    uniform float u_least, u_px;
+    void main() {
+      vec2 ab = v_b - v_a;
+      float h = clamp(dot(v_at - v_a, ab) / max(dot(ab, ab), 1e-10), 0.0, 1.0), d = length(v_at - v_a - ab * h);
+      float raw = mix(v_za.y, v_zb.y, h), w = max(raw, u_least), thin = min(1.0, raw / u_least), tip = mix(v_la.y, v_lb.y, h);
+      float line = clamp((w - d) / u_px + 0.5, 0.0, 1.0) * thin, out1 = max(d - w, 0.0) / (w * 0.75 + 0.0011);
+      float edge = 1.0 - smoothstep(0.6, 1.0, d / (w * 4.6));
+      gl_FragColor = vec4(line, exp(-out1) * thin * edge, tip * exp(-d * d / (w * w * 3.0)) * edge, 1.0);
     }
   </script>
 
@@ -4252,13 +4217,12 @@
         style8: () => fsForStyle(8),
         ink: () => ({ vs: document.getElementById('vs-ink').text, fs: document.getElementById('fs-ink').text }),
         thick: () => document.getElementById('fs-thick').text,
+        hypha: () => ({ vs: document.getElementById('vs-bolt').text, fs: document.getElementById('fs-hypha').text }),
         bolts: () => ({ vs: document.getElementById('vs-bolt').text, fs: document.getElementById('fs-bolt').text }),
         morph: () => document.getElementById('fs-morph').text,
         look: () => document.getElementById('fs-look').text,
         flow: () => document.getElementById('fs-flow').text,
         vortexMap: () => fsForStyle(6, '#define PASS_VORTEX\n'),
-        terrain: () => document.getElementById('fs-terrain').text,
-        spread: () => document.getElementById('fs-spread').text,
         lens: () => fsForStyle(4, '#define PASS_LENS\n'),
         compose: () => document.getElementById('fs-compose').text,
         fade: () => document.getElementById('fs-fade').text,
@@ -4277,11 +4241,11 @@
         3: ['style3', 'waterCarry', 'waterForce', 'waterMass', 'waterDrift', 'waterFoam', 'waterSwell', 'waterLight', 'waterLightSoft'],
         4: ['style4', 'lens'],
         5: ['style5'],
-        6: ['style6', 'vortexMap', 'terrain', 'spread', 'fade'],
+        6: ['style6', 'vortexMap', 'hypha', 'fade'],
         7: ['style7', 'bolts'],
         8: ['style8', 'ink', 'thick']
       };
-      const warmupOrder = [4, 1, 2, 3, 5, 6, 7, 8].flatMap(k => programsByStyle[k]).concat('morph', 'look', 'flow');
+      const warmupOrder = ['morph', 'look', 'flow'].concat([4, 1, 2, 3, 5, 6, 7, 8].flatMap(k => programsByStyle[k]));
       let programs = {};
       let parallelExt = null;
       let audioTex = null;
@@ -4416,7 +4380,7 @@
       });
 
       const MODE_ORDER = [4, 1, 2, 3, 5, 6, 7, 8]; // a ordem dos botoes
-      const newAuto = () => ({ on: false, by: 'time', every: 60, beats: 64, shuffle: false, time: 1, wild: 1, manual: false, modes: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true } });
+      const newAuto = () => ({ on: false, by: 'time', every: 60, beats: 64, shuffle: false, time: 1, wild: 1, manual: true, rev: 2, modes: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true } });
       const AUTO_SLIDERS = [
         ['auto-every', 'every', x => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, '0')}`], ['auto-beats', 'beats', x => String(Math.round(x))],
         ['auto-time', 'time', x => x.toFixed(2) + ' s'], ['auto-wild', 'wild', x => x.toFixed(2)]
@@ -4458,7 +4422,7 @@
         },
         s3: { palette: 5, back: 5, ring: [0.50, 0.04, 1], ringOwn: false, perf: false, ...CARIBBEAN, custom: { ...CARIBBEAN } },
         s5: { palette: 0, col1: [0.00, 0.90, 1.00], col2: [0.29, 0.24, 1.00], col3: [1.00, 0.16, 0.83], zoom: 1.00, symmetry: 8, coreRadius: 0.22, outerReach: 1.25, twist: 0.65, speed: 0.55, rot: 0.25, glow: 1.45, ca: 0.85 },
-        s6: { palette: 0, col1: VORTEX_COLORS[0].slice(), col2: VORTEX_COLORS[1].slice(), col3: VORTEX_COLORS[2].slice(), react: 1, speed: 1, zoom: 1, spiral: 0.5, bands: 6, grow: 1, dist: 0.6, last: 8, rays: 1, glow: 1, flip: false },
+        s6: { palette: 0, col1: VORTEX_COLORS[0].slice(), col2: VORTEX_COLORS[1].slice(), col3: VORTEX_COLORS[2].slice(), react: 1, speed: 1, zoom: 1, spiral: 0.5, bands: 6, tex: 0, grow: 1, dist: 0.6, last: 8, rays: 1, glow: 1, flip: false },
         s7: newPlasmaLook(),
         s8: newFerroLook(),
         auto: newAuto(),
@@ -5003,7 +4967,7 @@
 
       // Vortex: mesma area e mesmos ajustes de som de fabrica do Solar
       perModeProfiles["6"] = JSON.parse(JSON.stringify({ ...perModeProfiles["5"], s5: undefined }));
-      perModeProfiles["6"].s6 = { palette: 0, col1: VORTEX_COLORS[0].slice(), col2: VORTEX_COLORS[1].slice(), col3: VORTEX_COLORS[2].slice(), react: 1, speed: 1, zoom: 1, spiral: 0.5, bands: 6, grow: 1, dist: 0.6, last: 8, rays: 1, glow: 1, flip: false, own: VORTEX_COLORS.map(c => c.slice()) };
+      perModeProfiles["6"].s6 = { palette: 0, col1: VORTEX_COLORS[0].slice(), col2: VORTEX_COLORS[1].slice(), col3: VORTEX_COLORS[2].slice(), react: 1, speed: 1, zoom: 1, spiral: 0.5, bands: 6, tex: 0, grow: 1, dist: 0.6, last: 8, rays: 1, glow: 1, flip: false, own: VORTEX_COLORS.map(c => c.slice()) };
       // Plasma: mesma area e mesmos ajustes de som de fabrica do Solar
       perModeProfiles["7"] = JSON.parse(JSON.stringify({ ...perModeProfiles["5"], s5: undefined }));
       perModeProfiles["7"].s7 = { ...newPlasmaLook(), own: PLASMA_PALETTES[0].map(c => c.slice()) };
@@ -5172,8 +5136,8 @@
 
       const ownPaletteOf = (prof, styleKey) => ({ 1: prof.s1, 4: prof.kd, 5: prof.s5, 6: prof.s6, 7: prof.s7, 8: prof.s8 })[styleKey];
       const sunAngleText = (a) => '→↗↑↖←↙↓↘'[Math.round(a / 45) % 8] + ' ' + Math.round(a) + '°'; // seta aponta para onde o sol esta
-      const VORTEX_SLIDERS = ['react', 'speed', 'zoom', 'spiral', 'bands', 'grow', 'dist', 'last', 'rays', 'glow'];
-      const vortexText = (k) => k === 'dist' ? (x => Math.round(x * 100) + '%') : k === 'last' ? (x => x.toFixed(1) + ' s') : (x => x.toFixed(2));
+      const VORTEX_SLIDERS = ['react', 'speed', 'zoom', 'spiral', 'bands', 'tex', 'grow', 'dist', 'last', 'rays', 'glow'];
+      const vortexText = (k) => k === 'dist' || k === 'tex' ? (x => Math.round(x * 100) + '%') : k === 'last' ? (x => x.toFixed(1) + ' s') : (x => x.toFixed(2));
       const syncVortexSide = () => setTxtAll('btn-p6-side', `FLUXO: ${state.s6.flip ? '→' : '←'}`);
       const FERRO_SLIDERS = ['react', 'magnet', 'stretch', 'splash', 'ripple', 'idle', 'touch', 'amount', 'zoom', 'tension', 'visc', 'gravity', 'speed', 'spikes', 'spikeCount', 'field', 'lines', 'spin', 'gloss', 'light'];
       const ferroText = (k) => ['idle', 'spikes', 'field', 'spin'].includes(k) ? x => Math.round(x * 100) + '%' : ['spikeCount', 'lines'].includes(k) ? x => String(Math.round(x)) : x => x.toFixed(2);
@@ -6868,10 +6832,14 @@
         if (state.circleEnable) setCircleMode(false);
         if (state.fisheye > 0.5) window.__setFisheyeMode(false);
       };
-      const selectStyleMode = (style) => {
+      const selectStyleMode = (style, tries = 25) => {
         if (state.style === style) return; // reaplicar o perfil salvo apagaria os ajustes atuais
         resetAutoRun();
-        if (state.auto.manual && beginMorph(style)) return;
+        clearTimeout(selectStyleMode.timer); clearTimeout(askNextMode.timer);
+        if (state.auto.manual && !state.isGrid && beginMorph(style)) return;
+        if (state.auto.manual && !state.isGrid && !contextLost && tries > 0) { // logo ao abrir, o modo ainda esta carregando: espera um pouco em vez de cortar seco
+          selectStyleMode.timer = setTimeout(() => selectStyleMode(style, tries - 1), 60); return;
+        }
         endMorph();
         commitWheel();
         saveCurrentModeProfile(state.style);
@@ -6952,6 +6920,8 @@
         endMorph();
         state.auto = { ...mergeSaved(newAuto(), saved?.auto), on: false }; // sempre volta desligada
         state.auto.modes = { ...state.auto.modes };
+        if (!(saved?.auto?.rev >= 2)) state.auto.manual = true; // antes vinha desligada e ficava salva assim em cada endereco
+        state.auto.rev = 2;
         state.auto.time = state.auto.time > 1.5 ? 1 : Math.max(0.5, state.auto.time);
         quality.on = saved?.autoQuality !== false; quality.modes = {};
         setCheckedAll('p-auto-quality', quality.on);
@@ -7380,7 +7350,7 @@
       const PLANET_TURN_S = 20; // segundos por volta em 100%
       const planetTurn = () => state.fisheye > 0.001 ? (state.ripple.turn || 0) : 0;
       // VORTEX: o som empurra o fluxo, acende os raios e solta ondas de luz que correm pelas fileiras
-      const vortex = { map: null, next: null, ground: null, spreadA: null, spreadB: null, seeds: [], turn: 0, sway: 0, due: 0, tone: null, toneKey: '', rowsDone: 0, budget: 5e5, surge: 0, thump: 0, beat: 0, spark: 0, waves: [], drive: 0, kick: [0, 0, 0] };
+      const vortex = { map: null, next: null, hypha: null, wall: null, sway: 0, due: 0, tone: null, toneKey: '', rowsDone: 0, budget: 5e5, surge: 0, thump: 0, beat: 0, spark: 0, waves: [], drive: 0, kick: [0, 0, 0] };
       const moveVortex = (ph, dt) => {
         const s = state.s6, v = vortex, hits = audio.readHits(dt), [low, mid, high] = hits.bands.map(b => b.hit);
         const ease = (now, goal, up, down) => now + (goal - now) * (1 - Math.exp(-dt / (goal > now ? up : down)));
@@ -7421,13 +7391,16 @@
         const a = fixed(add(z, half)), b = fixed(add(z, half, -1));
         let axis = mul(add(a, b, -1), [0, -424 / 267]);
         if (mul(axis, bend)[0] < 0) axis = axis.map(v => -v);
-        const orbit = []; let w = a;
-        for (let i = 0; i < 14; i++) { orbit.push(w[0], w[1]); w = add(mul(w, w), c); }
-        return { orbit, axis, off: add(add(a, b), a, -2).map(v => v / 2) };
+        const walk = (w) => { const o = []; for (let i = 0; i < 14; i++) { o.push(w[0], w[1]); w = add(mul(w, w), c); } return o; }, orbit = walk(a), orbit2 = walk(b); let w = a;
+        // Multiplicador do ponto fixo: dele sai o fluxo liso entre os dois centros (vxField)
+        let lam = [1, 0]; w = a;
+        for (let i = 0; i < 14; i++) { lam = mul(lam, w).map(v => v * 2); w = add(mul(w, w), c); }
+        const log = [Math.log(Math.hypot(...lam)), Math.atan2(lam[1], lam[0])], turn = div([0, 2 * Math.PI], log);
+        return { orbit, orbit2, axis, gap: add(b, a, -1), log, turn, off: add(add(a, b), a, -2).map(v => v / 2) };
       };
       const freeVortexMap = (name) => { if (vortex[name]) { gl.deleteFramebuffer(vortex[name].fb); gl.deleteTexture(vortex[name].tex); vortex[name] = null; } };
-      const freeVortex = () => { freeVortexMap('map'); freeVortexMap('next'); freeVortexMap('ground'); freeVortexMap('spreadA'); freeVortexMap('spreadB'); };
-      onContextReady = () => { vortex.map = vortex.next = vortex.tone = vortex.ground = vortex.spreadA = vortex.spreadB = null; };
+      const freeVortex = () => { freeVortexMap('map'); freeVortexMap('next'); freeVortexMap('hypha'); freeVortexMap('wall'); };
+      onContextReady = () => { vortex.map = vortex.next = vortex.tone = vortex.hypha = vortex.wall = vortex.buffer = null; vortex.inst = null; };
       const vortexTones = () => {
         const s = state.s6, key = s.palette === 4 ? [s.col1, s.col2, s.col3].join() : 'original';
         if (vortex.tone && vortex.toneKey === key) return;
@@ -7471,7 +7444,7 @@
         const rows = Math.min(m.h - v.rowsDone, Math.max(1, Math.round(v.budget / m.w)));
         gl.bindFramebuffer(gl.FRAMEBUFFER, m.fb); gl.viewport(0, 0, m.w, m.h);
         gl.useProgram(p); setCommonUniforms(u);
-        gl.uniform2fv(u('u_vxOrbit[0]'), m.shape.orbit); gl.uniform2fv(u('u_vxAxis'), m.shape.axis); gl.uniform2fv(u('u_vxOff'), m.shape.off);
+        gl.uniform2fv(u('u_vxOrbit[0]'), m.shape.orbit); gl.uniform2fv(u('u_vxOrbit2[0]'), m.shape.orbit2); gl.uniform2fv(u('u_vxGap'), m.shape.gap); gl.uniform2fv(u('u_vxAxis'), m.shape.axis); gl.uniform2fv(u('u_vxOff'), m.shape.off);
         gl.uniform1f(u('u_vxZoom'), m.zoom); gl.uniform1f(u('u_vxSide'), m.side);
         gl.enable(gl.SCISSOR_TEST); gl.scissor(0, v.rowsDone, m.w, rows);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
@@ -7480,102 +7453,188 @@
         if (v.rowsDone >= m.h) { freeVortexMap('map'); v.map = m; v.next = null; surveyVortex(); }
       };
 
-      // GALHOS VIVOS do Vortex. Os galhos escuros sao do proprio fractal; aqui eles nascem, engordam, ondulam e somem,
-      // como um fungo em camera rapida. O crescimento sai da base e anda so por cima do desenho do galho (fs-spread).
+      // MICELIO do Vortex. Cada colonia nasce num tronco da espiral (ou de um esporo no espaco aberto), cresce pela ponta,
+      // se divide em angulos irregulares, desvia dos troncos e dos fios vizinhos e no fim afina e some. Nenhuma e igual a outra.
       // Tudo so anda com som: grave planta e empurra, medio planta mais, agudo acende o contorno.
-      const trails = { spots: [], open: null, w: 1, h: 1 };
+      const HYPHA_ROWS = 270, HYPHA_POINTS = 26000;
+      const trails = { w: 1, h: 1, wall: null, dist: null, busy: null, roots: [], open: [], colonies: [], ids: 1 };
       const pick = (list) => list[Math.floor(Math.random() * list.length)];
-      // Le o mapa pronto em tamanho pequeno, uma vez por geometria: onde ha espaco aberto e onde ficam as beiradas
+      const cellOf = (x, y) => { // x, y em alturas de tela a partir do meio
+        const t = trails, i = Math.floor(x * HYPHA_ROWS + t.w / 2), j = Math.floor(y * HYPHA_ROWS + t.h / 2);
+        return i < 0 || j < 0 || i >= t.w || j >= t.h ? -1 : j * t.w + i;
+      };
+      const spaceAt = (x, y) => { const c = cellOf(x, y); return c < 0 ? 0 : trails.dist[c]; };
+      // Le o mapa pronto em tamanho pequeno, uma vez por geometria: acha os troncos e quanto espaco ha ate eles
       const surveyVortex = () => {
-        const m = vortex.map, t = trails, minRes = Math.min(cvs.width, cvs.height), w = Math.round(135 * cvs.width / minRes), h = Math.round(135 * cvs.height / minRes);
+        const m = vortex.map, t = trails, minRes = Math.min(cvs.width, cvs.height), w = Math.round(HYPHA_ROWS * cvs.width / minRes), h = Math.round(HYPHA_ROWS * cvs.height / minRes);
         const rt = createTarget(gl, w, h), px = new Uint8Array(w * h * 4), { p, u } = programs.fade;
         gl.bindFramebuffer(gl.FRAMEBUFFER, rt.fb); gl.viewport(0, 0, w, h); gl.useProgram(p);
-        bindTex(0, m.tex, u('u_prev')); gl.uniform1f(u('u_decay'), 1);
+        bindTex(0, m.tex, u('u_prev')); gl.uniform1f(u('u_decay'), 1); gl.uniform1f(u('u_keep'), 1);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
         gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
         gl.deleteFramebuffer(rt.fb); gl.deleteTexture(rt.tex);
-        const room = new Float32Array(w * h), spots = [];
-        for (let i = 0; i < w * h; i++) room[i] = Math.pow(2, px[i * 4 + 2] / 255 * 14 - 6);
-        const cx = state.circleEnable ? state.circleCenter.x : 0.5, cy = state.circleEnable ? state.circleCenter.y : 0.5;
-        for (let y = 3; y < h - 3; y++) for (let x = 3; x < w - 3; x++) {
-          const i = y * w + x;
-          if (room[i] > 1.6) continue;
-          const near = Math.max(room[i + 3], room[i - 3], room[i + 3 * w], room[i - 3 * w]);
-          const at = [(x + 0.5 - w / 2) / 135, (y + 0.5 - h / 2) / 135];
-          let crowd = 0; // na base do galho ha mais galho em volta do que na ponta
-          if (near > 4) for (let b = -6; b <= 6; b += 2) for (let a = -6; a <= 6; a += 2) if ((room[Math.max(0, Math.min(h - 1, y + b)) * w + Math.max(0, Math.min(w - 1, x + a))]) < 2) crowd++;
-          at.push(crowd);
-          if (near > 4 && (!state.circleEnable || Math.hypot((x + 0.5) / w * cvs.width / minRes - cx * cvs.width / minRes, (y + 0.5) / h * cvs.height / minRes - cy * cvs.height / minRes) < state.circleRadius * 0.95)) spots.push(at);
+        // A mesma conta de vxField, para saber em que volta da espiral cada ponto esta
+        const S = m.shape, n = w * h, row = new Float32Array(n), time = new Float32Array(n), far = new Uint8Array(n), c = state.circleEnable ? state.circleCenter : { x: 0.5, y: 0.5 };
+        const lens = state.fisheye * 1.65, R = state.circleEnable ? Math.max(state.circleRadius, 0.15) : 0.72, lg = S.log, lg2 = lg[0] * lg[0] + lg[1] * lg[1];
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const i = y * w + x; let a = ((x + 0.5) / w - c.x) * cvs.width / minRes, b = ((y + 0.5) / h - c.y) * cvs.height / minRes;
+          if (state.circleEnable && Math.hypot(a, b) > state.circleRadius * 0.98) far[i] = 1;
+          const k = lens > 0.001 ? (1 + lens * (a * a + b * b) / (R * R)) / (1 + lens * 0.42) : 1; a *= k / m.zoom * m.side; b *= -k / m.zoom;
+          const dx = S.axis[0] * a - S.axis[1] * b + S.off[0], dy = S.axis[0] * b + S.axis[1] * a + S.off[1], ex = dx - S.gap[0], ey = dy - S.gap[1], e2 = ex * ex + ey * ey;
+          const rx = (dx * ex + dy * ey) / e2, ry = (dy * ex - dx * ey) / e2, l0 = 0.5 * Math.log(Math.max(1e-20, rx * rx + ry * ry)), l1 = Math.atan2(ry, rx);
+          time[i] = -(l0 * lg[0] + l1 * lg[1]) / lg2;
+          row[i] = (px[i * 4] * 256 + px[i * 4 + 1]) / 65535 * 256;
         }
-        Object.assign(t, { open: room, w, h, spots });
-        // Nasce na base dos galhos que dao para os vaos grandes
-        const roomy = spots.filter((q) => { for (let i = 0; i < 12; i++) if (roomAt(q[0] + Math.cos(i * 0.5236) * 0.045, q[1] + Math.sin(i * 0.5236) * 0.045) > 8) return true; return false; });
-        t.roots = roomy.sort((a, b) => b[2] - a[2]).slice(0, Math.max(30, Math.round(roomy.length * 0.45)));
-        // Terreno sem galhos: usado para esconder o que ainda nao nasceu
-        const rows = 300, cols = Math.round(300 * w / h), near = (rt) => { gl.bindTexture(gl.TEXTURE_2D, rt.tex); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); return rt; };
-        freeVortexMap('ground'); gl.activeTexture(gl.TEXTURE0);
-        let a = near(createTarget(gl, cols, rows)), b = near(createTarget(gl, cols, rows)), from = m.tex;
-        const { p: tp, u: tu } = programs.terrain;
-        gl.viewport(0, 0, cols, rows); gl.useProgram(tp);
-        for (const [dx, dy, soft] of [[1, 0, 0], [0, 1, 0], [1, 0, 1], [0, 1, 1]]) {
-          gl.bindFramebuffer(gl.FRAMEBUFFER, a.fb); bindTex(0, from, tu('u_from'));
-          gl.uniform2f(tu('u_step'), dx / cols, dy / rows); gl.uniform1f(tu('u_soft'), soft);
-          gl.drawArrays(gl.TRIANGLES, 0, 6);
-          from = a.tex; [a, b] = [b, a];
+        // De onde o fluxo comeca a contar: o valor que melhor casa a formula com o mapa
+        const turn = S.turn[0]; let best = 1e9;
+        for (let q = 0; q < 160; q++) {
+          const o = q / 160 * Math.abs(turn); let sum = 0;
+          for (let i = 37; i < n; i += 97) { if (px[i * 4 + 2] < 130) continue; const v = row[i] - time[i] - o; sum += Math.min(3, Math.abs(v - Math.round(v / turn) * turn)); }
+          if (sum < best) { best = sum; m.start = o; }
         }
-        vortex.ground = b;
-        gl.deleteFramebuffer(a.fb); gl.deleteTexture(a.tex);
+        const bare = time.map((v, i) => { const q = v + m.start; return q + Math.round((row[i] - q) / turn) * turn; });
+        // Tronco = onde a espiral pula de volta. Depois, distancia ate o tronco mais proximo (duas varridas)
+        const wall = new Uint8Array(n), dist = new Float32Array(n).fill(9), jump = Math.abs(turn) * 0.45, step = 1 / HYPHA_ROWS;
+        for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+          const i = y * w + x; let hits = 0;
+          for (const o of [1, -1, w, -w]) if (Math.abs(bare[i] - bare[i + o]) > jump) hits++;
+          if (hits || far[i]) wall[i] = 1;
+        }
+        for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { // ponto solto e ruido, nao tronco
+          const i = y * w + x; if (!wall[i] || far[i]) continue;
+          let near = 0; for (const o of [1, -1, w, -w, w + 1, w - 1, 1 - w, -w - 1, 2, -2, 2 * w, -2 * w]) near += wall[i + o] || 0;
+          if (near > 3) dist[i] = 0;
+        }
+        for (let i = 0; i < n; i++) if (far[i]) dist[i] = 0;
+        for (let y = 1; y < h; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; dist[i] = Math.min(dist[i], dist[i - 1] + step, dist[i - w] + step, dist[i - w - 1] + step * 1.41, dist[i - w + 1] + step * 1.41); }
+        for (let y = h - 2; y >= 0; y--) for (let x = w - 2; x > 0; x--) { const i = y * w + x; dist[i] = Math.min(dist[i], dist[i + 1] + step, dist[i + w] + step, dist[i + w + 1] + step * 1.41, dist[i + w - 1] + step * 1.41); }
+        for (let x = 0; x < w; x++) { dist[x] = dist[x + w]; dist[n - 1 - x] = dist[n - 1 - x - w]; }
+        for (let y = 0; y < h; y++) { dist[y * w] = dist[y * w + 1]; dist[y * w + w - 1] = dist[y * w + w - 2]; }
+        freeVortexMap('wall'); // a mesma distancia, para o shader: some com a textura longe do tronco e curva a corrente
+        const tex = gl.createTexture(), bytes = Uint8Array.from(dist, d => Math.min(255, Math.round(d * 8 * 255)));
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, w, h, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, bytes); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+        for (const [k, f] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, f);
+        vortex.wall = { tex, fb: null, w, h };
+        const roots = [], open = [];
+        for (let y = 4; y < h - 4; y += 2) for (let x = 4; x < w - 4; x += 2) {
+          const i = y * w + x, at = [(x + 0.5 - w / 2) / HYPHA_ROWS, (y + 0.5 - h / 2) / HYPHA_ROWS];
+          if (dist[i] > 0.004 && dist[i] < 0.012) roots.push(at); else if (dist[i] > 0.085) open.push(at);
+        }
+        Object.assign(t, { w, h, dist, busy: new Uint16Array(n), roots, open, colonies: [], fresh: true });
       };
-      const roomAt = (x, y) => {
-        const t = trails, i = Math.floor(x * 135 + t.w / 2), j = Math.floor(y * 135 + t.h / 2);
-        return i < 0 || j < 0 || i >= t.w || j >= t.h ? -1 : t.open[j * t.w + i];
+      // Faz a arvore inteira de uma vez; o que aparece a cada momento depende so de quanto ela ja cresceu
+      const growColony = (x, y, spore) => {
+        const t = trails, s = state.s6, id = (t.ids = t.ids % 65000 + 1), pts = [], tips = [], TURN = Math.PI * 2;
+        const slope = (x, y) => { const e = 0.008; return [spaceAt(x + e, y) - spaceAt(x - e, y), spaceAt(x, y + e) - spaceAt(x, y - e)]; };
+        // O tamanho acompanha o lugar: pequena no miolo apertado, grande nos vaos
+        let g = slope(x, y), a = Math.atan2(g[1], g[0]), room = 0;
+        for (let k = 1; k <= 12; k++) for (const o of [-0.6, 0, 0.6]) room = Math.max(room, spaceAt(x + Math.cos(a + o) * k * 0.02, y + Math.sin(a + o) * k * 0.02));
+        const size = Math.max(0.16, Math.min(1.15, room / 0.13)), ds = 0.0055 * (0.45 + 0.55 * size), reach = s.dist / 0.6 * (0.055 + 0.30 * size) * (0.75 + 0.6 * Math.random());
+        const count = spore ? 3 + Math.floor(Math.random() * 3) : 1, base = Math.random() * TURN;
+        for (let k = 0; k < count; k++) tips.push({ x, y, a: spore ? base + k / count * TURN + (Math.random() - 0.5) * 0.7 : a + (Math.random() - 0.5) * 1.3, order: 0, left: reach * (spore ? 0.62 : 1), t: 0, w: 1 });
+        while (tips.length && pts.length < 760 * 5) {
+          const q = tips.shift(), first = q.t, whole = q.left, path = [], side0 = Math.random() < 0.5 ? 1 : -1; const curl = (Math.random() - 0.5) * 0.085; let bend = 0, side = side0, since = -Math.random() * 0.02, i = 0;
+          path.push([q.x, q.y, q.t, q.w]);
+          for (; q.left > 0 && i < 260; i++) {
+            bend = bend * 0.92 + (Math.random() - 0.5) * 0.115; q.a += bend * 0.62 + curl * Math.sin(i * 0.11 + side0); // o fio vagueia, sem quina
+            const here = spaceAt(q.x, q.y), ahead = spaceAt(q.x + Math.cos(q.a) * ds * 4, q.y + Math.sin(q.a) * ds * 4);
+            if (i > 5 && ahead < here && ahead < 0.024 * size + 0.006) { // chegando num tronco: escorrega ao longo dele
+              g = slope(q.x, q.y); const away = Math.atan2(g[1], g[0]), turn = Math.atan2(Math.sin(away - q.a), Math.cos(away - q.a)); q.a += Math.max(-0.30, Math.min(0.30, turn * 0.35));
+              if (ahead < 0.005) break;
+            }
+            if (i > 4) { // fio vizinho a frente: desvia para o lado livre; cercado, para
+              const look = (o) => { for (let r = Math.max(ds * 1.4, 0.0045); r < ds * 5 + 0.002; r += 0.0025) { const c = cellOf(q.x + Math.cos(q.a + o) * r, q.y + Math.sin(q.a + o) * r); if (c >= 0 && t.busy[c]) return true; } return false; };
+              if (look(0) || look(0.45) || look(-0.45)) { const l = look(0.9), r = look(-0.9); if (l && r) break; q.a += (l ? -1 : r ? 1 : side0) * 0.24; if (t.busy[cellOf(q.x + Math.cos(q.a) * 0.006, q.y + Math.sin(q.a) * 0.006)]) break; }
+            }
+            q.x += Math.cos(q.a) * ds; q.y += Math.sin(q.a) * ds; q.t += ds; q.left -= ds; since += ds;
+            path.push([q.x, q.y, q.t, q.w]);
+            // Divide: mais perto do fim, mais dividido. Os lados quase se alternam, os angulos e tamanhos nunca se repetem
+            const gap = (0.034 - 0.004 * q.order) * (0.35 + 0.65 * size) * (0.65 + 0.9 * Math.random());
+            if (q.order < 4 && since > gap && q.left > ds * 5 && i > 3) {
+              since = 0; if (Math.random() < 0.72) side = -side;
+              const open = 0.50 + 0.55 * Math.random(), long = q.left * (0.40 + 0.50 * Math.random());
+              tips.push({ x: q.x, y: q.y, a: q.a + side * open, order: q.order + 1, left: long, t: q.t, w: q.w * 0.70 });
+              q.a -= side * open * 0.22; // a haste reage para o outro lado, como num galho de verdade
+            }
+          }
+          if (path.length < 4) continue;
+          q.me = (t.ids = t.ids % 65000 + 1);
+          path.forEach(([px, py], k) => { const n = path[k + 1] || path[k]; for (const f of [0, 0.5]) { const c = cellOf(px + (n[0] - px) * f, py + (n[1] - py) * f); if (c >= 0) t.busy[c] = q.me; } });
+          const total = path[path.length - 1][2] - first || 1;
+          path.forEach((v, k) => pts.push(v[0], v[1], v[2], v[3] * (1 - 0.62 * (v[2] - first) / total), k < path.length - 1 ? 1 : 0));
+          if (pts.length > 760 * 5) break;
+        }
+        if (pts.length < 40) return null;
+        let end = 0; for (let k = 2; k < pts.length; k += 5) end = Math.max(end, pts[k]);
+        return { x, y, pts: Float32Array.from(pts), end, grown: 0, age: 0, fade: 1, size, pace: 0.75 + 0.6 * Math.random(), last: s.last * (0.7 + 0.7 * Math.random()) };
       };
-      // Toque: planta nos galhos mais proximos do dedo
+      const freeCells = () => { // colonia que sumiu devolve o lugar
+        const t = trails; t.busy.fill(0); let id = 1;
+        for (const c of t.colonies) { for (let k = 0; k < c.pts.length; k += 5) { const i = cellOf(c.pts[k], c.pts[k + 1]); if (i >= 0) t.busy[i] = id; } id++; }
+      };
+      const plantColony = () => {
+        const t = trails, spore = t.open.length && Math.random() < 0.22, from = spore ? t.open : t.roots; let best = null, top = -1;
+        if (!from.length) return;
+        for (let k = 0; k < 9; k++) { // entre alguns lugares sorteados, o mais vazio e com mais espaco
+          const q = pick(from); let near = 0.35;
+          for (const c of t.colonies) near = Math.min(near, Math.hypot(c.x - q[0], c.y - q[1]));
+          let room = 0; for (let i = 0; i < 6; i++) room = Math.max(room, spaceAt(q[0] + Math.cos(i * 1.047) * 0.05, q[1] + Math.sin(i * 1.047) * 0.05));
+          const v = near * (0.25 + Math.min(1, room / 0.08)); if (v > top) { top = v; best = q; }
+        }
+        const c = growColony(best[0], best[1], spore); if (c) t.colonies.push(c);
+        return c;
+      };
+      // Toque: solta um esporo embaixo do dedo
       const plantVortex = (x, y) => {
-        const close = trails.spots.map(q => [Math.hypot(q[0] - x, q[1] - y), q]).filter(q => q[0] < 0.16).sort((a, b) => a[0] - b[0]);
-        for (let i = 0, last = null; i < close.length && vortex.seeds.length < 24; i++) {
-          const q = close[i][1];
-          if (last && Math.hypot(q[0] - last[0], q[1] - last[1]) < 0.03) continue;
-          vortex.seeds.push([q[0], q[1], 0.020]); last = q;
-          if (i > 60) break;
-        }
+        const t = trails; if (!t.dist || spaceAt(x, y) <= 0 || t.colonies.some(c => c.age < 1.5 && Math.hypot(c.x - x, c.y - y) < 0.06)) return;
+        const c = growColony(x, y, spaceAt(x, y) > 0.03); if (c) { c.pace = 2.2; t.colonies.push(c); }
       };
       const stepTrails = (dt) => {
-        const v = vortex, t = trails, s = state.s6, life = audio.life, react = Math.max(0, s.react), push = s.grow * (0.35 + 0.65 * react);
-        const [low, mid] = v.kick; v.kick = [0, 0, 0];
-        if (!v.map || !v.ground || !t.roots) return;
+        const v = vortex, t = trails, s = state.s6, life = audio.life, react = Math.max(0, s.react), [low, mid] = v.kick; v.kick = [0, 0, 0];
+        if (!v.map || !t.dist) return;
         v.sway += dt * life * (0.55 + 0.9 * v.drive + 2.2 * v.surge * Math.min(1.5, react));
-        const rows = document.body.classList.contains('layout-mobile') ? 320 : 540, w = Math.round(rows * t.w / t.h), { p, u } = programs.spread;
-        if (!v.spreadA || v.spreadA.w !== w || v.spreadA.h !== rows) {
-          freeVortexMap('spreadA'); freeVortexMap('spreadB'); gl.activeTexture(gl.TEXTURE0);
-          for (const k of ['spreadA', 'spreadB']) { v[k] = createTarget(gl, w, rows); gl.bindFramebuffer(gl.FRAMEBUFFER, v[k].fb); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+        const want = Math.round(22 * s.grow * (0.75 + 0.25 * Math.min(2, react))), alive = t.colonies.filter(c => c.age < c.last).length;
+        if (t.fresh) { t.fresh = false; for (let k = 0; k < want * 0.8; k++) { const c = plantColony(); if (c) { c.age = Math.random() * c.last * 0.7; c.grown = c.end * (0.35 + 0.65 * Math.random()); } } }
+        v.due = Math.min(3, v.due + (dt * want / Math.max(1, s.last) * (0.5 + 1.1 * v.drive) + (low ? 0.5 * low : 0) + (mid ? 0.2 * mid : 0)) * life);
+        for (let k = 0; v.due >= 1 && k < 2; k++) { v.due--; if (alive + k < want * 1.15) plantColony(); }
+        const push = dt * life * (0.030 + 0.10 * v.drive + 0.42 * v.surge * Math.min(1.5, react)) * (0.55 + 0.45 * Math.min(2, s.speed));
+        const count = t.colonies.length;
+        for (const c of t.colonies) {
+          c.age += dt * (life > 0.05 ? 1 : 2.5);
+          c.tip = c.grown < c.end ? 1 : Math.max(0, (c.tip || 0) - dt * 2);
+          c.grown = Math.min(c.end + 0.10, c.grown + push * c.pace * (0.45 + 0.55 * c.size));
+          if (c.age > c.last || alive > want * 1.3 && c === t.colonies[0]) c.fade -= dt / 1.8;
         }
-        if (life < 0.05) v.seeds = [];
-        else if (t.roots.length) {
-          v.due = Math.min(8, v.due + (dt * v.drive * 0.35 + (low ? 0.35 + 0.65 * low : 0) + (mid ? 0.25 * mid : 0)) * push);
-          for (; v.due >= 1; v.due--) { const q = pick(t.roots); v.seeds.push([q[0], q[1], 0.013]); }
+        t.colonies = t.colonies.filter(c => c.fade > 0);
+        if (t.colonies.length < count) freeCells();
+        // Desenho: os mesmos retangulos dos raios do Plasma, somados pelo maximo
+        const minRes = Math.min(cvs.width, cvs.height), scale = Math.min(1, 1440 / minRes), W = Math.round(cvs.width * scale), H = Math.round(cvs.height * scale), px = 1 / Math.min(W, H);
+        if (!v.hypha || v.hypha.w !== W || v.hypha.h !== H) { freeVortexMap('hypha'); gl.activeTexture(gl.TEXTURE0); v.hypha = createTarget(gl, W, H); }
+        const out = v.points || (v.points = new Float32Array(HYPHA_POINTS * 8)); let n = 0;
+        for (const c of t.colonies) {
+          const a = c.pts; if (n + a.length / 5 > HYPHA_POINTS) break;
+          const wide = 0.0032 * (0.42 + 0.58 * c.size) * (0.25 + 0.75 * c.fade) * Math.min(1, c.fade * 3), shown = c.grown * (0.55 + 0.45 * Math.min(1, c.fade * 1.4));
+          for (let k = 0; k < a.length; k += 5, n++) {
+            const o = n * 8, old = shown - a[k + 2], young = Math.max(0, Math.min(1, old / 0.09)); // recem-nascido e um fio; engorda da base para a ponta
+            out[o] = a[k]; out[o + 1] = a[k + 1]; out[o + 2] = 0; out[o + 3] = old > 0 ? wide * a[k + 3] * (0.34 + 0.66 * young) : 0;
+            out[o + 4] = old > 0 ? 1 : 0; out[o + 5] = old > 0 ? Math.exp(-old / 0.010) * c.tip : 0; out[o + 6] = old > 0 ? a[k + 4] : 0; out[o + 7] = 0;
+          }
         }
-        // O passo e medido em pontos da malha: a mesma velocidade em qualquer tela
-        const scale = rows / 540, hold = Math.max(1, s.last);
-        v.walk = Math.min(9, (v.walk || 0) + dt * scale * (12 + 34 * v.drive + 120 * v.surge * Math.min(1.5, react)) * (0.55 + 0.45 * Math.min(2, s.speed)) * life);
-        v.wane = (v.wane || 0) + dt * 255 / hold * (1 + 3 * (1 - life));
-        const steps = Math.floor(v.walk), runs = Math.max(1, steps); v.walk -= steps;
-        gl.viewport(0, 0, w, rows); gl.useProgram(p);
-        gl.uniform2f(u('u_px'), 1 / w, 1 / rows); gl.uniform1f(u('u_aspect'), w / rows);
-        gl.uniform1f(u('u_go'), steps ? 1 : 0); gl.uniform1f(u('u_fresh'), 1 - Math.min(0.5, 0.45 / hold));
-        gl.uniform1f(u('u_cost'), 255 / Math.max(6, s.dist * rows)); gl.uniform1f(u('u_swell'), Math.max(1.01 / 255, dt / 0.45 / runs));
-        for (let i = 0; i < runs; i++) {
-          const fall = i ? 0 : Math.floor(v.wane), seeds = new Float32Array(24);
-          v.wane -= fall;
-          if (steps) for (let k = 0; k < 6; k++) { const q = v.seeds.shift(); if (q) seeds.set([q[0] * t.h / t.w + 0.5, q[1] + 0.5, q[2], 0], k * 4); }
-          gl.bindFramebuffer(gl.FRAMEBUFFER, v.spreadB.fb);
-          bindTex(0, v.spreadA.tex, u('u_state')); bindTex(1, v.map.tex, u('u_vxMap'));
-          gl.uniform1f(u('u_fall'), fall / 255); gl.uniform1f(u('u_turn'), (v.turn = (v.turn + 1.618) % 97));
-          gl.uniform4fv(u('u_seeds[0]'), seeds);
-          gl.drawArrays(gl.TRIANGLES, 0, 6);
-          [v.spreadA, v.spreadB] = [v.spreadB, v.spreadA];
-        }
-        if (v.seeds.length > 30) v.seeds.splice(0, v.seeds.length - 30);
+        const inst = v.inst || (v.inst = gl.getExtension('ANGLE_instanced_arrays')), peak = gl.getExtension('EXT_blend_minmax'), { p, u } = programs.hypha;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, v.hypha.fb); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+        if (!inst || n < 2) return;
+        if (!v.buffer) { v.buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v.buffer); gl.bufferData(gl.ARRAY_BUFFER, out.byteLength, gl.DYNAMIC_DRAW); }
+        gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, v.buffer); gl.bufferSubData(gl.ARRAY_BUFFER, 0, out.subarray(0, n * 8));
+        const locs = ['a_pos', 'a_look', 'b_pos', 'b_look'].map(k => gl.getAttribLocation(p, k));
+        locs.forEach((l, i) => { if (l < 0) return; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 32, i * 16); inst.vertexAttribDivisorANGLE(l, 1); });
+        gl.uniform2f(u('u_scale'), 2 * minRes / cvs.width, 2 * minRes / cvs.height); gl.uniform2f(u('u_shift'), 0, 0);
+        gl.uniform1f(u('u_wide'), 4.6); gl.uniform1f(u('u_least'), 0.55 * px); gl.uniform1f(u('u_cap'), 1); gl.uniform1f(u('u_px'), px * 1.2);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); if (peak) gl.blendEquation(peak.MAX_EXT);
+        inst.drawArraysInstancedANGLE(gl.TRIANGLES, 0, 6, n - 1);
+        gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND);
+        locs.forEach(l => { if (l < 0) return; inst.vertexAttribDivisorANGLE(l, 0); gl.disableVertexAttribArray(l); });
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
       };
 
       // PLASMA: bola de plasma. Cada raio e um caminho em 3D que sai do centro e termina no vidro, calculado aqui a
@@ -8118,9 +8177,13 @@
           gl.uniform2f(u('u_vxMapPx'), m ? 1 / m.w : 1, m ? 1 / m.h : 1);
           gl.uniform1f(u('u_vxFlow'), phases[6].flow); gl.uniform1f(u('u_vxBands'), s.bands);
           gl.uniform1f(u('u_vxRays'), s.rays); gl.uniform1f(u('u_vxGlow'), m ? s.glow : 0);
-          bindTex(5, v.ground ? v.ground.tex : null, u('u_vxTerrain')); bindTex(6, v.spreadA ? v.spreadA.tex : null, u('u_vxSpread'));
-          gl.uniform2f(u('u_vxTerrainPx'), v.ground ? 1 / v.ground.w : 1, v.ground ? 1 / v.ground.h : 1);
-          gl.uniform1f(u('u_vxLive'), s.grow > 0 && v.ground ? 1 : 0); gl.uniform1f(u('u_vxSway'), v.sway % (Math.PI * 200)); gl.uniform1f(u('u_vxBend'), 0.0032 + 0.0030 * v.beat * boost);
+          bindTex(5, v.hypha ? v.hypha.tex : null, u('u_vxHypha')); bindTex(6, v.wall ? v.wall.tex : null, u('u_vxWall'));
+          if (m) {
+            const S = m.shape;
+            gl.uniform2fv(u('u_vxAxis'), S.axis); gl.uniform2fv(u('u_vxOff'), S.off); gl.uniform2fv(u('u_vxGap'), S.gap); gl.uniform2fv(u('u_vxLog'), S.log); gl.uniform2fv(u('u_vxTurn'), S.turn);
+            gl.uniform1f(u('u_vxZoom'), m.zoom); gl.uniform1f(u('u_vxSide'), m.side); gl.uniform1f(u('u_vxStart'), m.start || 0);
+          }
+          gl.uniform1f(u('u_vxTex'), s.tex); gl.uniform1f(u('u_vxSway'), v.sway % (Math.PI * 200)); gl.uniform1f(u('u_vxBend'), 0.0022 + 0.0024 * v.beat * boost);
           gl.uniform1f(u('u_vxHigh'), Math.min(1.2, softSat(audio.energy.treble, 1.2) * 0.9 + v.spark * 0.5) * boost * audio.life);
           gl.uniform1f(u('u_vxBeat'), v.beat * boost); gl.uniform1f(u('u_vxSpark'), v.spark * boost);
           gl.uniform3fv(u('u_vxWavePos'), [0, 1, 2].map(i => v.waves[i]?.pos ?? -99));
