@@ -33,17 +33,21 @@
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
     body, html { width: 100%; height: 100%; overflow: hidden; background: #000; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; color: var(--text); }
 
-    #projection-stage { position: absolute; inset: 0; width: 100vw; height: 100vh; overflow: hidden; background: #000; touch-action: none; }
+    #projection-stage { position: absolute; inset: 0; width: 100vw; height: var(--stage-h, 100vh); overflow: hidden; background: #000; touch-action: none; }
     body.hud-is-hidden.hud-sleeping #projection-stage { cursor: none; }
 
     #surfaces-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .surface-canvas {
-      position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
+      position: absolute; top: 0; left: 0; width: 100vw; height: var(--stage-h, 100vh);
       display: block; pointer-events: none; transform-origin: 0 0; will-change: transform;
     }
 
+    /* Moldura que aparece enquanto o corte da TV e ajustado: as quatro linhas marcam o fim da imagem */
+    #stage-edge { position: absolute; inset: 0; border: 4px solid #00f5d4; opacity: 0; transition: opacity 0.4s ease; pointer-events: none; z-index: 5; }
+    #stage-edge.on { opacity: 1; transition: none; }
+
     #warp-outline-svg {
-      position: absolute; inset: 0; width: 100vw; height: 100vh;
+      position: absolute; inset: 0; width: 100vw; height: var(--stage-h, 100vh);
       pointer-events: none; z-index: 1500;
       transition: opacity 0.25s ease;
     }
@@ -165,7 +169,7 @@
     }
     .drawer-drag-bar:active { cursor: grabbing; }
     .drawer-drag-actions { display: flex; gap: 6px; align-items: center; }
-    .drawer-mini-btn { background: rgba(255, 255, 255, 0.10); border: 1px solid var(--border); color: #fff; border-radius: 6px; padding: 3px 7px; font-size: 9.5px; font-family: var(--font-mono); cursor: pointer; }
+    .drawer-mini-btn { white-space: nowrap; background: rgba(255, 255, 255, 0.10); border: 1px solid var(--border); color: #fff; border-radius: 6px; padding: 3px 7px; font-size: 9.5px; font-family: var(--font-mono); cursor: pointer; }
     .drawer-mini-btn:hover { background: rgba(255, 255, 255, 0.22); }
 
     #sidebar-drawer {
@@ -192,7 +196,7 @@
     body.move-area #projection-stage { cursor: move; }
     body.is-pip-mode.hud-sleeping #projection-stage { cursor: none; }
 
-    /* Seletor de modos (visivel no PiP, logo abaixo de Resolucao e Formato) */
+    /* Seletor de modos (visivel no PiP) */
     #mode-selector-bar {
       display: none;
       padding: 8px 14px;
@@ -471,10 +475,9 @@
     .device-mini i { position: absolute; top: calc(100% + 7px); left: 50%; transform: translateX(-50%); padding: 4px 8px; border-radius: 6px; background: #0b0d13; color: #fff; border: 1px solid rgba(255,255,255,0.18); font: 600 10px var(--font-mono); opacity: 0; pointer-events: none; transition: opacity 0.12s; z-index: 5; }
     .device-mini button.told i { opacity: 1; } @media (hover: hover) { .device-mini button:hover i { opacity: 1; } }
     body.layout-mobile .device-mini button { width: 32px; height: 28px; } body.layout-mobile .device-mini svg { width: 16px; height: 16px; }
-    @media (max-width: 720px) { /* tela estreita: audio e ajustes numa linha, modos noutra que desliza, e o painel comeca embaixo delas */
-      #top-bar { flex-wrap: wrap; row-gap: 6px; } #top-bar .top-right { order: -1; width: 100%; justify-content: flex-end; } #top-bar .top-left { width: 100%; }
-      #top-bar .style-group { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; } #top-bar .style-group .btn-pill { flex: 0 0 auto; white-space: nowrap; }
-      body:not(.is-pip-mode) #sidebar-drawer { top: 104px !important; left: 8px !important; right: 8px !important; width: auto !important; max-width: none !important; max-height: calc(100dvh - 160px) !important; }
+    @media (max-width: 720px) { /* tela estreita: tudo numa linha e o painel logo embaixo */
+      #top-bar { flex-wrap: nowrap; gap: 5px; } #top-bar .top-left, #top-bar .top-right { flex-wrap: nowrap; gap: 5px; } #top-bar .btn-mic { padding: 7px 8px; white-space: nowrap; }
+      body:not(.is-pip-mode) #sidebar-drawer { top: 56px !important; left: 8px !important; right: 8px !important; width: auto !important; max-width: none !important; max-height: calc(100dvh - 112px) !important; }
     }
     .fold-title { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 6px 0; background: none; border: 0; color: var(--accent-cyan); font: 700 9.5px var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; text-align: left; cursor: pointer; }
     .fold-title svg { width: 12px; height: 12px; transition: transform 0.18s; } .fold-title[aria-expanded="true"] svg { transform: rotate(180deg); } .fold-body[hidden] { display: none !important; }
@@ -627,6 +630,34 @@
     }
     body.menu-light .theme-switch .icon-sun { display: block; }
     body.menu-light .theme-switch .icon-moon { display: none; }
+
+    .theme-btn, #btn-toggle-drawer { display: inline-flex; align-items: center; justify-content: center; }
+    .theme-btn svg { width: 13px; height: 13px; display: block; } #btn-toggle-drawer { padding: 5px 9px; } #btn-toggle-drawer svg { width: 17px; height: 17px; display: block; }
+    .theme-btn .icon-moon, body.menu-light .theme-btn .icon-sun { display: none; } body.menu-light .theme-btn .icon-moon { display: block; } /* o icone mostra para onde vai */
+    #btn-drawer-reset-pos, body.menu-light #sidebar-drawer #btn-drawer-reset-pos { background: none; border-color: transparent; padding: 3px 4px; font-size: 13px; line-height: 1; }
+    #btn-drawer-pip.is-pip { display: none; } /* na janela solta, o X ja acopla */
+    .ctrl-row + .band-eq-title, .check-row + .band-eq-title { margin-top: 6px; }
+    body.menu-light:not(.hud-light-font) #top-bar .btn-mic { color: #8a1c2c; } body.menu-light:not(.hud-light-font) #top-bar .btn-mic.active { color: #003830; border-color: rgba(0, 107, 93, 0.55); }
+    /* Modo atual: um botao so; a lista abre ao clicar */
+    .top-left { position: relative; }
+    .mode-now, .mode-fold { display: inline-flex; align-items: center; gap: 7px; } .mode-now { padding: 6px 10px; }
+    .mode-now b, .mode-fold b { font-weight: 700; } .mode-now b { color: #fff; }
+    .mode-now-count { font: 600 9px var(--font-mono); opacity: 0.65; }
+    .mode-now svg, .mode-fold svg { width: 11px; height: 11px; transition: transform 0.18s; } [aria-expanded="true"].mode-now svg, [aria-expanded="true"].mode-fold svg { transform: rotate(180deg); }
+    #top-bar #mode-list { position: absolute; top: calc(100% + 6px); left: 0; flex-direction: column; min-width: 150px; overflow: visible; }
+    #top-bar #mode-list .btn-pill { text-align: left; padding: 8px 12px; } #mode-list[hidden], .mode-selector-pills[hidden] { display: none !important; }
+    body.menu-light:not(.hud-light-font) .mode-now b { color: #0f172a; }
+    .mode-fold { width: 100%; padding: 4px 0; background: none; border: 0; color: inherit; font: 600 11px var(--font-mono); cursor: pointer; } .mode-fold b { color: var(--accent-cyan); } .mode-fold svg { margin-left: auto; }
+    body.menu-light .mode-fold b { color: #006b5d; }
+
+    /* Chavinha da TV de tubo, ao lado do claro/escuro */
+    .tv-switch { display: inline-flex; align-items: center; gap: 4px; padding: 2px 5px; height: 22px; flex-shrink: 0; }
+    .tv-switch svg { width: 13px; height: 13px; display: block; }
+    .tv-switch-track { width: 20px; height: 11px; border-radius: 99px; background: rgba(128, 136, 152, 0.45); padding: 1.5px; display: block; }
+    .tv-switch-track span { display: block; width: 8px; height: 8px; border-radius: 50%; background: #fff; transition: transform 0.18s ease; }
+    .tv-switch.on { border-color: rgba(0, 245, 212, 0.55); color: var(--accent-cyan); background: rgba(0, 245, 212, 0.16); }
+    .tv-switch.on .tv-switch-track { background: #00a991; } .tv-switch.on .tv-switch-track span { transform: translateX(9px); }
+    body.menu-light:not(.hud-light-font) .tv-switch.on { color: #006b5d; border-color: rgba(0, 107, 93, 0.55); }
 
     /* --- Melhoria visual dos seletores (<select>) --- */
     select {
@@ -1158,6 +1189,7 @@
 
   <div id="projection-stage">
     <div id="surfaces-layer"></div>
+    <div id="stage-edge"></div>
     <svg id="warp-outline-svg" preserveAspectRatio="none">
       <polygon id="warp-outline-poly" points="0,0 100,0 100,100 0,100"></polygon>
     </svg>
@@ -1202,7 +1234,8 @@
 
   <header id="top-bar">
     <div class="top-left">
-      <div class="style-group">
+      <button type="button" id="btn-mode-menu" class="btn-top mode-now" aria-expanded="false" aria-controls="mode-list" title="Ver todos os modos"><b class="mode-now-name">Reflex</b><span class="mode-now-count">1/7</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+      <div class="style-group" id="mode-list" hidden>
         <button class="btn-pill active" id="btn-select-s4" title="Atalho: 1">1 · Reflex</button>
         <button class="btn-pill" id="btn-select-s1" title="Atalho: 2">2 · Pulse</button>
         <button class="btn-pill" id="btn-select-s2" title="Atalho: 3">3 · Oscilloscope</button>
@@ -1213,9 +1246,9 @@
       </div>
     </div>
     <div class="top-right">
-      <button type="button" id="btn-demo" class="btn-mic" aria-pressed="false" title="Liga ou desliga um som de teste, sem abrir outra aba. Os instrumentos e o volume ficam em Fonte e Processamento de Áudio">♫ DEMO OFF</button>
+      <button type="button" id="btn-demo" class="btn-mic" aria-pressed="false" title="Liga ou desliga um som de teste, sem abrir outra aba. O volume fica em Áudio">♫ DEMO OFF</button>
       <button id="btn-toggle-mic" class="btn-mic" title="Atalho: A (liga/desliga o áudio)">ÁUDIO OFF</button>
-      <button id="btn-toggle-drawer" class="btn-top active">AJUSTES</button>
+      <button type="button" id="btn-toggle-drawer" class="btn-top active" title="Ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.8-1.17l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.09 14H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.17-2.8l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.8 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.91 10H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
     </div>
   </header>
 
@@ -1223,17 +1256,19 @@
     <div class="drawer-drag-bar" id="drawer-drag-handle" title="Arraste para mover o painel">
       <span id="drawer-title-text">AJUSTES</span>
       <div class="drawer-drag-actions">
-        <button type="button" class="drawer-mini-btn is-docked" id="btn-drawer-pip" title="Atalho: Tab. Abrir em Picture-in-Picture / janela flutuante ou acoplar">PIP / DESACOPLAR</button>
-                <button type="button" class="theme-switch" id="btn-theme-toggle" title="Alternar modo claro/escuro do menu" aria-label="Alternar modo claro/escuro do menu">
-          <span class="theme-switch-thumb">
+        <button type="button" class="drawer-mini-btn is-docked" id="btn-drawer-pip" title="Atalho: Tab. Abrir o painel em uma janela solta. Para acoplar de volta, feche a janela">ABRIR PIP</button>
+        <button type="button" class="drawer-mini-btn theme-btn" id="btn-theme-toggle" title="Menu claro ou escuro" aria-label="Menu claro ou escuro">
             <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
             <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-          </span>
+          
         </button>
         <div class="device-mini" role="group" aria-label="Modo de interface">
           <button type="button" id="btn-mode-desktop" class="active" aria-label="Desktop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><i>Desktop</i></button>
           <button type="button" id="btn-mode-mobile" aria-label="Celular"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.2h2"/></svg><i>Celular</i></button>
         </div>
+        <button type="button" class="drawer-mini-btn tv-switch" id="btn-tv-toggle" role="switch" aria-checked="false" title="Atalho: V. TV de tubo: usa 30% menos branco em todos os modos. Desligado, tudo volta como estava" aria-label="Modo TV analógica">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12.5" rx="2.5"/><path d="M7.5 3 12 8l4.5-5"/><path d="M17.5 12v.01M17.5 15.5v.01"/></svg><span class="tv-switch-track"><span></span></span>
+        </button>
         <button type="button" class="drawer-mini-btn" id="btn-diag" title="Atalho: D. Diagnóstico: FPS, placa de vídeo, processador e latência em uma linha embaixo da tela" aria-label="Diagnóstico">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg>
         </button>
@@ -1244,51 +1279,11 @@
     <!-- No PiP recebe os controles do topo da tela: dispositivo, audio e saida da grade -->
     <div id="pip-hud-bar"></div>
 
-    <details open class="hud-res-top-box">
-      <summary>Resolução e Formato</summary>
-      <div class="section-body">
-        <div class="ctrl-row">
-          <label style="color:#fff;">Qualidade</label>
-          <select id="p-render-res" style="max-width:62%; padding:5px 8px; font-size:10.5px;">
-            <option value="720">720p (Mínima / Leve)</option>
-            <option value="1080">1080p (Padrão)</option>
-            <option value="1440">1440p (Alta / 2K)</option>
-            <option value="2160" selected>2160p (4K / Máxima)</option>
-          </select>
-        </div>
-        <label class="check-row" style="font-size:10px; color:var(--text-muted);" title="Só a qualidade da imagem. Círculo e Olho de Peixe são de cada modo. O Vortex mantém a própria qualidade">
-          <input type="checkbox" id="p-res-apply-all" checked>
-          <span>Aplicar qualidade para todos os modos</span>
-        </label>
-        <div class="format-btn-row">
-          <button type="button" id="btn-circle-mode-top" class="btn-circle-highlight" title="Atalho: C. Vale só para o modo atual">
-            CÍRCULO (C): OFF
-          </button>
-          <button type="button" id="btn-fisheye-toggle" class="btn-circle-highlight" title="Atalho: O. Vale só para o modo atual">
-            OLHO PEIXE (O): OFF
-          </button>
-        </div>
-        <button type="button" id="btn-clean-screen" class="btn-sub" title="Atalho: L. Desliga o Círculo e o Olho de Peixe de uma vez">Tela cheia limpa (L)</button>
-        <div id="circle-proj-controls" style="display:none; flex-direction:column; gap:7px; padding:8px 10px; border-radius:10px; background:rgba(0,245,212,0.07); border:1px solid rgba(0,245,212,0.28);">
-          <div class="ctrl-row"><label>Raio Círculo</label><input type="range" id="p-circle-radius" min="0.10" max="0.50" step="0.01" value="0.44"><span class="ctrl-val" id="v-circle-radius">44%</span></div>
-          <div class="ctrl-row"><label>Vinheta</label><input type="range" id="p-circle-feather" min="0.00" max="0.20" step="0.005" value="0.08"><span class="ctrl-val" id="v-circle-feather">40%</span></div>
-          <div class="ctrl-row"><label>Suavizar Borda</label><input type="range" id="p-circle-blur" min="0.00" max="1.00" step="0.01" value="0.00"><span class="ctrl-val" id="v-circle-blur">0%</span></div>
-        </div>
-        <label class="check-row" title="Para computadores simples: ajusta a resolução de cada modo, alivia os cálculos que não se notam e simplifica o fundo do menu. Desligado, tudo volta à qualidade cheia">
-          <input type="checkbox" id="p-perf">
-          <span style="color:var(--accent-cyan); font-weight:700;">Modo Desempenho <span id="v-perf" style="font-weight:400;"></span></span>
-        </label>
-        <label class="check-row" style="font-size:10px; color:var(--text-muted);" title="Se a imagem engasgar, baixa a resolução sozinha e tenta voltar depois. Nunca passa da qualidade escolhida acima">
-          <input type="checkbox" id="p-auto-quality" checked>
-          <span>Qualidade automática <span id="v-auto-quality"></span></span>
-        </label>
-      </div>
-    </details>
 
-    <!-- Seletor de modos no PiP: logo abaixo de Resolucao e Formato, acima da Fonte de Audio -->
+    <!-- Seletor de modos no PiP: mostra o atual e abre a lista ao clicar -->
     <div id="mode-selector-bar" aria-label="Modos Visuais">
-      <span class="mode-selector-label">Modo Visual</span>
-      <div class="mode-selector-pills">
+      <button type="button" id="btn-mode-fold" class="mode-fold" aria-expanded="false" aria-controls="mode-pills"><span class="mode-selector-label">Modo</span><b class="mode-now-name">Reflex</b><span class="mode-now-count">1/7</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+      <div class="mode-selector-pills" id="mode-pills" hidden>
         <button type="button" class="mode-selector-btn active" data-mode-style="4" title="1 · Reflex">Reflex</button>
         <button type="button" class="mode-selector-btn" data-mode-style="1" title="2 · Pulse">Pulse</button>
         <button type="button" class="mode-selector-btn" data-mode-style="2" title="3 · Oscilloscope">Oscilloscope</button>
@@ -1299,82 +1294,67 @@
       </div>
     </div>
 
-    <details>
-      <summary>Troca Automática de Modos</summary>
+    <details open class="hud-res-top-box">
+      <summary>Imagem</summary>
       <div class="section-body">
-        <button type="button" id="btn-auto-mode" class="btn-sub">TROCA AUTOMÁTICA: OFF</button>
-        <div id="auto-status" style="font-size:9.5px; font-family:var(--font-mono); color:var(--accent-cyan);">Desligada. Tecla N: ir para o próximo modo agora</div>
-        <div class="ctrl-row"><label>O Que Troca</label>
-          <select id="auto-by" style="max-width:62%;">
-            <option value="time" selected>Tempo</option>
-            <option value="timebeat">Tempo, na batida</option>
+        <div class="ctrl-row">
+          <label style="color:#fff;">Qualidade</label>
+          <select id="p-render-res" style="max-width:62%; padding:5px 8px; font-size:10.5px;">
+            <option value="720">720p (Mínima / Leve)</option>
+            <option value="1080">1080p (Padrão)</option>
+            <option value="1440">1440p (Alta / 2K)</option>
+            <option value="2160" selected>2160p (4K / Máxima)</option>
           </select>
         </div>
-        <div class="ctrl-row" id="auto-every-row"><label id="auto-every-label">Trocar a Cada</label><input type="range" id="auto-every" min="10" max="600" step="5" value="60"><span class="ctrl-val" id="v-auto-every">1:00</span></div>
-        <div class="ctrl-row"><label>Ordem</label>
-          <select id="auto-order" style="max-width:62%;">
-            <option value="line" selected>Em sequência</option>
-            <option value="shuffle">Aleatória</option>
-          </select>
-        </div>
-        <button type="button" id="btn-auto-modes" class="fold-title" aria-expanded="false"><span>Modos que participam</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
-        <div class="preset-row fold-body" id="auto-modes-body" hidden>
-          <button type="button" class="preset-chip auto-chip active" data-style="4">Reflex</button>
-          <button type="button" class="preset-chip auto-chip active" data-style="1">Pulse</button>
-          <button type="button" class="preset-chip auto-chip active" data-style="2">Oscill.</button>
-          <button type="button" class="preset-chip auto-chip active" data-style="3">Liquid</button>
-          <button type="button" class="preset-chip auto-chip active" data-style="5">Anemone</button>
-          <button type="button" class="preset-chip auto-chip active" data-style="6">Vortex</button>
-          <button type="button" class="preset-chip auto-chip active" data-style="8">Ferrofluid</button>
-        </div>
-        <div class="band-eq-title">Transformação de um modo no outro</div>
-        <div class="ctrl-row"><label title="Ao clicar num modo, usar as teclas 1 a 8 ou a tecla N">Duração na Mão</label><input type="range" id="auto-quick" min="0.05" max="1.5" step="0.05" value="0.5"><span class="ctrl-val" id="v-auto-quick">0.50 s</span></div>
-        <div class="ctrl-row"><label title="Quando a Troca Automática muda o modo sozinha">Duração Automática</label><input type="range" id="auto-time" min="0.05" max="5" step="0.05" value="2"><span class="ctrl-val" id="v-auto-time">2.00 s</span></div>
-        <div class="ctrl-row"><label title="Quanto as formas ondulam e se torcem no caminho. 0 deixa a passagem mais direta">Movimento</label><input type="range" id="auto-wild" min="0" max="3" step="0.05" value="1"><span class="ctrl-val" id="v-auto-wild">1.00</span></div>
-        <label class="check-row">
-          <input type="checkbox" id="auto-manual" checked>
-          <span>Usar também ao trocar de modo na mão</span>
+        <div class="ctrl-row"><label title="Suaviza a imagem quando a resolução está reduzida: menos quadradinhos, serrilhado e granulado. Vale até 1080p; acima disso não faz diferença">Redução de Ruído</label><input type="range" id="p-noise" min="0" max="100" step="5" value="50"><span class="ctrl-val" id="v-noise">50%</span></div>
+        <label class="check-row" style="font-size:10px; color:var(--text-muted);" title="Só a qualidade da imagem. Círculo e Olho de Peixe são de cada modo. O Vortex mantém a própria qualidade">
+          <input type="checkbox" id="p-res-apply-all" checked>
+          <span>Aplicar qualidade para todos os modos</span>
         </label>
-        <button type="button" id="btn-auto-next" class="btn-sub" title="Atalho: N">Próximo modo agora (N)</button>
+        <label class="check-row" style="font-size:10px; color:var(--text-muted);" title="Se a imagem engasgar, baixa a resolução sozinha e tenta voltar depois. Nunca passa da qualidade escolhida acima">
+          <input type="checkbox" id="p-auto-quality" checked>
+          <span>Qualidade automática <span id="v-auto-quality"></span></span>
+        </label>
+        <label class="check-row" title="Para computadores simples: ajusta a resolução de cada modo, alivia os cálculos que não se notam e simplifica o fundo do menu. Desligado, tudo volta à qualidade cheia">
+          <input type="checkbox" id="p-perf">
+          <span style="color:var(--accent-cyan); font-weight:700;">Modo Desempenho <span id="v-perf" style="font-weight:400;"></span></span>
+        </label>
+        <div class="band-eq-title">Cor e luz</div>
+        <div class="ctrl-row"><label>Brilho</label><input type="range" id="p-master-brightness" min="0.20" max="2.50" step="0.05" value="1.95"><span class="ctrl-val" id="v-master-brightness">1.95</span></div>
+        <div class="ctrl-row"><label>Saturação</label><input type="range" id="p-master-saturation" min="0" max="150" step="1" value="100"><span class="ctrl-val" id="v-master-saturation">100%</span></div>
+        <div class="ctrl-row"><label title="Teto do branco. Baixar segura as partes estouradas e mantém as cores vivas">Branco</label><input type="range" id="p-tone-white" min="20" max="100" step="1" value="100"><span class="ctrl-val" id="v-tone-white">100%</span></div>
+        <div class="ctrl-row"><label title="Sombras. Para a esquerda o preto fica mais fechado; para a direita aparecem os detalhes escuros. O preto puro não vira cinza">Preto</label><input type="range" id="p-tone-black" min="-100" max="100" step="1" value="0"><span class="ctrl-val" id="v-tone-black">0</span></div>
+        <label class="check-row" style="font-size:10px; color:var(--text-muted);" title="Copia o Branco e o Preto deste modo para os outros. Enquanto estiver marcada, o que você ajustar vale para todos">
+          <input type="checkbox" id="p-tone-all">
+          <span>Aplicar balanço de branco/preto pra todos os modos</span>
+        </label>
+        <div class="ctrl-row"><label title="Rastro que a imagem deixa ao se mover">Persistência</label><input type="range" id="p-persistence" min="0.00" max="0.92" step="0.01" value="0.00"><span class="ctrl-val" id="v-persistence">0%</span></div>
+        <div class="band-eq-title">Menu</div>
+        <div class="ctrl-row"><label>Transparência</label><input type="range" id="p-hud-opacity" min="0" max="100" step="1" value="100"><span class="ctrl-val" id="v-hud-opacity">100%</span></div>
       </div>
     </details>
 
-    <details>
-      <summary>HUD</summary>
-      <div class="section-body" style="padding: 0; gap: 0;">
-        <div class="hud-glass-bar">
-          <span>Transparência HUD</span>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <input type="range" id="p-hud-opacity" min="0" max="100" step="1" value="100">
-            <span id="v-hud-opacity" style="min-width:34px; text-align:right; color:#fff;">100%</span>
-          </div>
+    <details open>
+      <summary>Formato</summary>
+      <div class="section-body">
+        <div class="format-btn-row">
+          <button type="button" id="btn-circle-mode-top" class="btn-circle-highlight" title="Atalho: C. Vale só para o modo atual">
+            CÍRCULO (C): OFF
+          </button>
+          <button type="button" id="btn-fisheye-toggle" class="btn-circle-highlight" title="Atalho: O. Vale só para o modo atual">
+            OLHO PEIXE (O): OFF
+          </button>
         </div>
-        <div class="hud-glass-bar" style="background: rgba(255, 255, 255, 0.05);">
-          <span>Brilho Master</span>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <input type="range" id="p-master-brightness" min="0.20" max="2.50" step="0.05" value="1.95">
-            <span id="v-master-brightness" style="min-width:38px; text-align:right; color:#fff;">1.95</span>
-          </div>
-        </div>
-        <div class="hud-glass-bar" style="background: rgba(255, 255, 255, 0.04);">
-          <span>Saturação</span>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <input type="range" id="p-master-saturation" min="0" max="150" step="1" value="100">
-            <span id="v-master-saturation" style="min-width:38px; text-align:right; color:#fff;">100%</span>
-          </div>
-        </div>
-        <div class="hud-glass-bar" style="background: rgba(255, 255, 255, 0.04);">
-          <span>Persistência</span>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <input type="range" id="p-persistence" min="0.00" max="0.92" step="0.01" value="0.00">
-            <span id="v-persistence" style="min-width:38px; text-align:right; color:#fff;">0%</span>
-          </div>
+        <div id="circle-proj-controls" style="display:none; flex-direction:column; gap:7px; padding:8px 10px; border-radius:10px; background:rgba(0,245,212,0.07); border:1px solid rgba(0,245,212,0.28);">
+          <div class="ctrl-row"><label>Raio Círculo</label><input type="range" id="p-circle-radius" min="0.10" max="0.50" step="0.01" value="0.44"><span class="ctrl-val" id="v-circle-radius">44%</span></div>
+          <div class="ctrl-row"><label>Vinheta</label><input type="range" id="p-circle-feather" min="0.00" max="0.20" step="0.005" value="0.08"><span class="ctrl-val" id="v-circle-feather">40%</span></div>
+          <div class="ctrl-row"><label>Suavizar Borda</label><input type="range" id="p-circle-blur" min="0.00" max="1.00" step="0.01" value="0.00"><span class="ctrl-val" id="v-circle-blur">0%</span></div>
         </div>
       </div>
     </details>
 
     <details open class="hud-audio-top-box">
-      <summary>Fonte e Processamento de Áudio</summary>
+      <summary>Áudio</summary>
       <div class="section-body">
         <div class="ctrl-row"><label>Origem Áudio</label>
           <select id="select-audio-source" style="max-width:58%;">
@@ -1385,17 +1365,7 @@
         <div id="audio-system-hint" style="display:block; font-size:10px; color:var(--text-muted); font-family:var(--font-mono); line-height:1.35;">
           Ao ativar, selecione a Aba/Janela/Tela e marque "Compartilhar áudio".
         </div>
-        <div class="band-eq-title">Demo de Som</div>
-        <div class="preset-row" id="demo-bands">
-          <button type="button" class="preset-chip" data-demo="drums" aria-pressed="false" title="Liga ou desliga só a bateria do demo. Ela comanda a batida e o brilho">Bateria</button>
-          <button type="button" class="preset-chip" data-demo="bass" aria-pressed="false" title="Liga ou desliga só o baixo do demo. Ele comanda o peso, junto com o bumbo">Baixo</button>
-          <button type="button" class="preset-chip" data-demo="guitar" aria-pressed="false" title="Liga ou desliga só a guitarra do demo. Ela comanda o movimento">Guitarra</button>
-        </div>
-        <div class="ctrl-row"><label title="Só o que você ouve. Em 0% fica mudo e o visual continua reagindo">Volume do Demo</label><input type="range" id="p-demo-volume" min="0" max="100" step="1" value="35"><span class="ctrl-val" id="v-demo-volume">35%</span></div>
-        <div class="ctrl-row"><label title="Quanto o visual reage a este instrumento. O som não muda. Em 0% o visual ignora ele">Reação: Bateria</label><input type="range" id="p-demo-react-drums" min="0" max="200" step="5" value="100"><span class="ctrl-val" id="v-demo-react-drums">100%</span></div>
-        <div class="ctrl-row"><label title="Quanto o visual reage a este instrumento. O som não muda. Em 0% o visual ignora ele">Reação: Baixo</label><input type="range" id="p-demo-react-bass" min="0" max="200" step="5" value="100"><span class="ctrl-val" id="v-demo-react-bass">100%</span></div>
-        <div class="ctrl-row"><label title="Quanto o visual reage a este instrumento. O som não muda. Em 0% o visual ignora ele">Reação: Guitarra</label><input type="range" id="p-demo-react-guitar" min="0" max="200" step="5" value="100"><span class="ctrl-val" id="v-demo-react-guitar">100%</span></div>
-        <div class="ctrl-row"><label title="Quanto o visual vibra a cada nota rápida da guitarra. Em 0% ele segue só o volume dela">Tremolo</label><input type="range" id="p-demo-react-tremolo" min="0" max="200" step="5" value="10"><span class="ctrl-val" id="v-demo-react-tremolo">10%</span></div>
+        <div class="ctrl-row"><label title="Só o que você ouve. Em 0% fica mudo e o visual continua reagindo">Volume da Demo</label><input type="range" id="p-demo-volume" min="0" max="100" step="1" value="35"><span class="ctrl-val" id="v-demo-volume">35%</span></div>
         <div class="ctrl-row"><label>Sensibilidade</label><input type="range" id="p-audio-sens" min="0.1" max="8.0" step="0.1" value="0.8"><span class="ctrl-val" id="v-audio-sens">10%</span></div>
         <div class="ctrl-row"><label>Ganho</label><input type="range" id="p-audio-gain" min="0.1" max="3" step="0.1" value="1.5"><span class="ctrl-val" id="v-audio-gain">1.5</span></div>
         <div class="ctrl-row"><label>Noise Gate</label><input type="range" id="p-noise-gate" min="0.0" max="0.25" step="0.01" value="0.09"><span class="ctrl-val" id="v-noise-gate">0.09</span></div>
@@ -1752,7 +1722,7 @@
     </div>
 
     <details>
-      <summary>Mapeamento e Projetor</summary>
+      <summary>Projetor e TV</summary>
       <div class="section-body">
         <button id="btn-mode-grid" class="btn-sub btn-sub-cyan">MODO GRADE ALINHAMENTO</button>
         <div style="display:flex; gap:6px;">
@@ -1768,6 +1738,13 @@
         </div>
         <div class="ctrl-row"><label title="Esquerda: topo mais estreito. Direita: base mais estreita">Trapézio Vertical</label><input type="range" id="p-key-v" min="-60" max="60" step="1" value="0"><span class="ctrl-val" id="v-key-v">0%</span></div>
         <div class="ctrl-row"><label title="Esquerda: lado direito mais baixo. Direita: lado esquerdo mais baixo">Trapézio Horizontal</label><input type="range" id="p-key-h" min="-60" max="60" step="1" value="0"><span class="ctrl-val" id="v-key-h">0%</span></div>
+        <div class="band-eq-title">TV de tubo</div>
+        <label class="check-row" title="Para saída em TV 4:3 com conversor que espreme a imagem: ela sai esticada no computador e fica certa na TV">
+          <input type="checkbox" id="p-tv-square">
+          <span>Corrigir proporção para TV 4:3</span>
+        </label>
+        <div class="ctrl-row"><label title="Para TV que esconde a parte de baixo da imagem. Suba até a linha de baixo da moldura aparecer na TV: a imagem inteira passa a caber, sem achatar">Corte Embaixo</label><input type="range" id="p-tv-cut" min="0" max="30" step="0.5" value="0"><span class="ctrl-val" id="v-tv-cut">0%</span></div>
+        <div class="band-eq-title">Tela e ajustes salvos</div>
         <div style="display:flex; gap:6px;">
           <button id="btn-fullscreen" class="btn-sub" style="flex:1;">Tela Cheia (F)</button>
           <button id="btn-undo-global" class="btn-sub" style="flex:1;">Desfazer (Ctrl+Z)</button>
@@ -3475,6 +3452,60 @@
     #endif
   </script>
 
+  <!-- Etapa final da imagem, igual em todos os modos: Reducao de ruido, Branco e Preto -->
+  <script id="fs-tone" type="x-shader/x-fragment">
+    precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D u_src;
+    uniform vec2 u_tone;   // x = teto do branco (1 = original), y = preto (-1 fecha, 0 original, 1 abre)
+    uniform vec3 u_soft;   // x = reducao de ruido (0 a 1), yz = um ponto do desenho
+    const vec3 LUMA = vec3(0.299, 0.587, 0.114);
+    vec3 pick(vec2 at) { return texture2D(u_src, at).rgb; }
+    vec3 smoothed(vec2 uv, vec3 c) {
+      vec2 px = u_soft.yz;
+      // 1. Ampliacao em curva (B-spline) no lugar da linha reta do navegador: sem quadradinhos
+      vec2 st = uv / px - 0.5, i = floor(st), f = st - i, f2 = f * f, f3 = f2 * f;
+      vec2 w0 = (1.0 - 3.0 * f + 3.0 * f2 - f3) / 6.0, w1 = (4.0 - 6.0 * f2 + 3.0 * f3) / 6.0, w3 = f3 / 6.0, w2 = 1.0 - w0 - w1 - w3;
+      vec2 g0 = w0 + w1, g1 = w2 + w3, a = (i - 0.5 + w1 / g0) * px, b = (i + 1.5 + w3 / g1) * px;
+      vec3 round4 = (pick(a) * g0.x + pick(vec2(b.x, a.y)) * g1.x) * g0.y + (pick(vec2(a.x, b.y)) * g0.x + pick(b) * g1.x) * g1.y;
+      // 2. Serrilhado: descobre para onde a borda corre e mistura so ao longo dela, sem borrar atravessado
+      vec3 nw = pick(uv + vec2(-1.0, 1.0) * px), ne = pick(uv + px), sw = pick(uv - px), se = pick(uv + vec2(1.0, -1.0) * px);
+      float lw = dot(nw, LUMA), le = dot(ne, LUMA), lv = dot(sw, LUMA), lz = dot(se, LUMA), lc = dot(c, LUMA);
+      float lo = min(lc, min(min(lw, le), min(lv, lz))), hi = max(lc, max(max(lw, le), max(lv, lz)));
+      vec2 dir = vec2((lv + lz) - (lw + le), (lw + lv) - (le + lz)); dir.y = -dir.y; // a borda e perpendicular a subida da luz
+      dir = vec2(dir.x, dir.y) / (min(abs(dir.x), abs(dir.y)) + max((lw + le + lv + lz) * 0.03, 0.008));
+      dir = clamp(dir, -5.0, 5.0) * px;
+      vec3 near2 = (pick(uv - dir / 6.0) + pick(uv + dir / 6.0)) * 0.5, far4 = near2 * 0.5 + (pick(uv - dir * 0.5) + pick(uv + dir * 0.5)) * 0.25;
+      float lf = dot(far4, LUMA);
+      vec3 along = lf < lo || lf > hi ? near2 : far4;
+      vec3 calm = mix(round4, along * 0.6 + round4 * 0.4, smoothstep(0.03, 0.15, hi - lo));
+      // 3. Acima da metade do controle, tambem apaga o granulado fino
+      if (u_soft.x > 0.5) {
+        vec2 h = vec2(2.0 * px.x, 0.0), k = vec2(0.0, 2.0 * px.y);
+        vec3 wide = calm * 0.24 + (nw + ne + sw + se) * 0.115 + (pick(uv + h) + pick(uv - h) + pick(uv + k) + pick(uv - k)) * 0.075;
+        calm = mix(calm, wide, u_soft.x * 2.0 - 1.0);
+      }
+      return mix(c, calm, min(1.0, u_soft.x * 2.0));
+    }
+    void main() {
+      vec3 c = pick(vUv);
+      if (u_soft.x > 0.0) c = smoothed(vUv, c);
+      float top = max(c.r, max(c.g, c.b));
+      if (top > 0.0005) {
+        // Preto: fecha ou abre so as sombras. O preto puro continua preto e o branco nao muda
+        float v = u_tone.y < 0.0 ? top * smoothstep(0.0, -u_tone.y * 0.6, top) : pow(top, 1.0 - 0.45 * u_tone.y);
+        // Branco: teto com curva suave, so para o que e claro e sem cor. Cor viva fica inteira ate 60%; dai para baixo ela
+        // cede junto, senao o centro branco de um brilho ficaria mais escuro que a cor em volta
+        float pale = smoothstep(0.22, 0.70, min(c.r, min(c.g, c.b)) / top), roof = 1.0 - (1.0 - u_tone.x) * mix(clamp(1.0 - u_tone.x / 0.6, 0.0, 1.0), 1.0, pale);
+        float knee = roof * 0.5, room = (roof - knee) / (1.0 - knee);
+        if (v > knee) v = knee + (roof - knee) * (1.0 - pow(max(0.0, 1.0 - (v - knee) / (1.0 - knee)), 1.0 / room));
+        c *= v / top;
+      }
+      float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5; // evita degraus na sombra
+      gl_FragColor = vec4(c + grain / 255.0 * step(0.004, top), 1.0);
+    }
+  </script>
+
   <script id="fs-compose" type="x-shader/x-fragment">
     precision highp float;
     varying vec2 vUv;
@@ -4219,7 +4250,6 @@
         this.activeSource = 'demo'; this.isReady = true; this.isMuted = false;
       }
       setDemoVolume(v) { this.demoVolume = v; if (this.demo) this.demo.out.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02); }
-      setDemoReact(k, v) { this.demoReact[k] = v; this.demo?.parts[k]?.react.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02); }
       stopDemo() {
         this.demoAsk = null;
         if (!this.demo) return;
@@ -4546,10 +4576,14 @@
       ];
     }
 
+    // Altura usada pela imagem. Uma TV de tubo pode esconder uma faixa embaixo: a imagem inteira termina antes dela
+    let stageCut = 0;
+    const stageH = () => Math.round(window.innerHeight * (1 - stageCut));
+
     window.addEventListener('DOMContentLoaded', () => {
       const audio = new AudioEngine();
       const stage = document.getElementById('surfaces-layer');
-      const cvs = document.createElement('canvas');
+      const cvs = document.createElement('canvas'), drawSize = { width: 300, height: 150 }; // drawSize: tamanho em que o efeito e desenhado; a tela pode ser maior
       cvs.className = 'surface-canvas';
       stage.appendChild(cvs);
 
@@ -4585,6 +4619,7 @@
         lens: () => fsForStyle(4, '#define PASS_LENS\n'),
         compose: () => document.getElementById('fs-compose').text,
         fade: () => document.getElementById('fs-fade').text,
+        tone: () => document.getElementById('fs-tone').text,
         waterCarry: () => waterPass(0),
         waterForce: () => waterPass(1),
         waterMass: () => waterPass(2),
@@ -4603,7 +4638,7 @@
         6: ['style6', 'vortexMap', 'hypha', 'fade'],
         8: ['style8', 'ink', 'thick'],
       };
-      const warmupOrder = ['morph', 'look', 'flow', 'mean'].concat([4, 1, 2, 3, 5, 6, 8].flatMap(k => programsByStyle[k]));
+      const warmupOrder = ['tone', 'morph', 'look', 'flow', 'mean'].concat([4, 1, 2, 3, 5, 6, 8].flatMap(k => programsByStyle[k]));
       let programs = {};
       let parallelExt = null;
       let audioTex = null;
@@ -4648,7 +4683,7 @@
         audioTexBytes[i * 4 + 1] = waveVal;
       }
 
-      const targets = { curr: null, trailA: null, trailB: null };
+      const targets = { curr: null, trailA: null, trailB: null, tone: null };
 
       let water = null, quadBuffer = null, lightMesh = null;
       // Malha dos feixes de luz: um vertice por quadradinho da superficie
@@ -4713,7 +4748,7 @@
         water = null;
         onContextReady?.();
         waterFormat = findWaterFormat();
-        targets.curr = targets.trailA = targets.trailB = null;
+        targets.curr = targets.trailA = targets.trailB = targets.tone = null;
         parallelExt = gl.getExtension('KHR_parallel_shader_compile');
         lightMesh = null;
         quadBuffer = gl.createBuffer();
@@ -4748,10 +4783,6 @@
 
       const MODE_ORDER = [4, 1, 2, 3, 5, 6, 8]; // a ordem dos botoes
       const newAuto = () => ({ on: false, by: 'time', every: 60, beats: 64, shuffle: false, time: 2, quick: 0.5, wild: 1, manual: true, rev: 8, modes: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 8: true } });
-      const AUTO_SLIDERS = [
-        ['auto-every', 'every', x => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, '0')}`], 
-        ['auto-time', 'time', x => x.toFixed(2) + ' s'], ['auto-quick', 'quick', x => x.toFixed(2) + ' s'], ['auto-wild', 'wild', x => x.toFixed(2)]
-      ];
       const QUALITY_STEPS = [2160, 1440, 1080, 900, 720];
       const quality = { on: true, modes: {}, style: 0, height: 0, settle: 3000, frames: 0, time: 0 };
       // MODO DESEMPENHO: tudo o que ele muda pergunta a perfMode.on. Teto de altura por modo, conforme o peso de cada um
@@ -4759,7 +4790,7 @@
       const perfSteps = () => PERF_STEPS.filter(h => h >= PERF_FLOOR[state.style]); // tracos finos (Reflex, Ferrofluid) embacam abaixo de 900; agua e chamas aguentam menos
       const perfMode = { on: false, tick: 0, caps: {} };
       try { perfMode.caps = JSON.parse(localStorage.getItem('audioview-perf-caps-2') || '{}') || {}; } catch (_) {}
-      const perfTop = () => Math.min(state.resHeight, PERF_TOP[state.style] || 900, Math.max(540, Math.round((window.innerHeight || 1080) * (window.devicePixelRatio || 1))));
+      const perfTop = () => Math.min(state.resHeight, PERF_TOP[state.style] || 900, Math.max(540, Math.round((stageH() || 1080) * (window.devicePixelRatio || 1))));
       let morph = null;      // transicao em andamento
       let morphHold = 0;     // modo antigo que ainda esta na tela: as texturas dele nao podem ser soltas
       let screenFb = null;   // para onde vai a imagem final: null = tela
@@ -4845,6 +4876,11 @@
       let corners = cloneCorners(defaultCorners);
       let savedRectCorners = cloneCorners(defaultCorners);
 
+      // BRANCO E PRETO: cada modo guarda dois pares, o normal e o da TV de tubo (30% menos branco). A chavinha so troca o par em uso
+      const TONE_DEFAULTS = { white: 100, black: 0, whiteTv: 70, blackTv: 0 }, TV_DEFAULTS = { on: false, square: false, cut: 0 }, TV_ASPECT = 4 / 3;
+      const tone = { ...TONE_DEFAULTS }, tv = { ...TV_DEFAULTS }, toneNow = { white: 1, black: 0, set: false };
+      let toneAll = false; // o mesmo balanco em todos os modos
+      const SMOOTH_TOP = 1080, SMOOTH_DEFAULT = 50, smoothing = { amount: SMOOTH_DEFAULT, on: false, broken: false }; // acima de 1080p nao ha o que suavizar
       const perModeProfiles = {
             "1": {
                   "audio": {
@@ -5347,6 +5383,7 @@
       Object.assign(perModeProfiles["8"].audio, { bandBass: 2.15, bandMid: 1.40, bandTreb: 1.90, presetKey: 'manual' });
       Object.assign(perModeProfiles["8"].format, { circleEnable: true, circleRadius: 0.46, fisheye: 1 }); // prato inteiro dentro da tela, com Olho de Peixe
       perModeProfiles["6"].hud.resHeight = 1080; // Vortex: sempre abre em 1080p, mesmo com os outros em 4K
+      for (const prof of Object.values(perModeProfiles)) Object.assign(prof.hud, TONE_DEFAULTS);
       for (const prof of Object.values(perModeProfiles)) prof.savedRectCorners = JSON.parse(JSON.stringify(prof.corners)); // desligar o circulo volta para a tela cheia
       const perModeFormat = {
         4: { circleEnable: false, circleCenter: { x: 0.5, y: 0.5 }, circleRadius: 0.44, circleFeather: 0.08,
@@ -5405,7 +5442,26 @@
         return out;
       };
 
+      const MODE_NAMES = { 4: 'Reflex', 1: 'Pulse', 2: 'Oscilloscope', 3: 'Liquid', 5: 'Anemone', 6: 'Vortex', 8: 'Ferrofluid' };
+      // Lista de modos: aberta so enquanto se escolhe
+      const foldModes = (open, only) => {
+        for (const [btn, list] of [['btn-mode-menu', 'mode-list'], ['btn-mode-fold', 'mode-pills']]) {
+          if (only && only !== btn) continue;
+          for (const el of getByIdAllRoots(btn)) el.setAttribute('aria-expanded', String(open));
+          for (const el of getByIdAllRoots(list)) el.hidden = !open;
+        }
+      };
+      const bindModeMenu = (root) => {
+        for (const id of ['btn-mode-menu', 'btn-mode-fold']) {
+          const el = root.getElementById(id);
+          if (el && !el.dataset.bound) { el.dataset.bound = '1'; el.onclick = () => foldModes(el.getAttribute('aria-expanded') !== 'true', id); }
+        }
+        for (const el of root.querySelectorAll('#mode-list button, #mode-pills button')) el.addEventListener('click', () => foldModes(false));
+      };
+      window.addEventListener('pointerdown', (e) => { if (!e.target.closest?.('.top-left')) foldModes(false, 'btn-mode-menu'); }, true);
       const syncModeMarkersEverywhere = (style) => {
+        for (const el of queryAllRoots('.mode-now-name')) el.textContent = MODE_NAMES[style] || '';
+        for (const el of queryAllRoots('.mode-now-count')) el.textContent = `${MODE_ORDER.indexOf(style) + 1}/${MODE_ORDER.length}`;
         const styleButtons = [
           { id: 'btn-select-s4', style: 4 },
           { id: 'btn-select-s1', style: 1 },
@@ -5561,7 +5617,7 @@
           hudOpacity: Number.isFinite(hudOp) ? hudOp : 0,
           bright: state.bright,
           sat: state.sat,
-          resHeight: state.resHeight
+          resHeight: state.resHeight, ...tone
         };
         prof.format = {
           circleEnable: state.circleEnable,
@@ -5648,6 +5704,36 @@
         }
         try { localStorage.setItem('audioview-menu-light', on ? '1' : '0'); } catch (_) {}
       };
+      const toneKeys = () => tv.on ? ['whiteTv', 'blackTv'] : ['white', 'black'];
+      const signed = (x) => (x > 0 ? '+' : '') + Math.round(x);
+      const syncTone = () => {
+        const [w, b] = toneKeys();
+        setValAll('p-tone-white', tone[w]); setTxtAll('v-tone-white', Math.round(tone[w]) + '%');
+        setValAll('p-tone-black', tone[b]); setTxtAll('v-tone-black', signed(tone[b]));
+      };
+      const syncTv = () => {
+        for (const el of getByIdAllRoots('btn-tv-toggle')) { el.classList.toggle('on', tv.on); el.setAttribute('aria-checked', String(tv.on)); }
+        setValAll('p-tv-cut', tv.cut); setTxtAll('v-tv-cut', tv.cut + '%');
+        setCheckedAll('p-tv-square', tv.square); setCheckedAll('p-tone-all', toneAll);
+        setValAll('p-noise', smoothing.amount); setTxtAll('v-noise', Math.round(smoothing.amount) + '%');
+        syncTone();
+      };
+      const shareTone = () => { if (toneAll) for (const prof of Object.values(perModeProfiles)) Object.assign(prof.hud, tone); };
+      const setCut = (v) => {
+        tv.cut = Math.max(0, Math.min(30, v)); stageCut = tv.cut / 100;
+        document.documentElement.style.setProperty('--stage-h', `${stageH()}px`);
+        applyResolution(state.resHeight);
+      };
+      const showEdge = () => {
+        const el = document.getElementById('stage-edge'); el.classList.add('on');
+        clearTimeout(showEdge.timer); showEdge.timer = setTimeout(() => el.classList.remove('on'), 4000);
+      };
+      const setTv = (on) => { tv.on = Boolean(on); syncTv(); };
+      const loadTv = (saved) => {
+        Object.assign(tv, mergeSaved(TV_DEFAULTS, saved?.tv)); toneAll = saved?.toneAll === true;
+        smoothing.amount = Number.isFinite(saved?.noise) ? Math.max(0, Math.min(100, saved.noise)) : SMOOTH_DEFAULT;
+        toneNow.set = false; setCut(tv.cut); syncTv();
+      };
       const initMenuTheme = () => {
         let savedLight = false;
         try { savedLight = localStorage.getItem('audioview-menu-light') === '1'; } catch (_) {}
@@ -5698,6 +5784,8 @@
 
         const h = prof.hud;
         state.bright = h.bright; state.sat = h.sat;
+        for (const k of Object.keys(TONE_DEFAULTS)) tone[k] = h[k] ?? TONE_DEFAULTS[k];
+        syncTone();
         // Transparência do HUD é global para o menu: não sobrescrever ao trocar de modo
         setValAll('p-master-brightness', h.bright.toFixed(2)); setTxtAll('v-master-brightness', h.bright.toFixed(2));
         setValAll('p-master-saturation', h.sat); setTxtAll('v-master-saturation', Math.round(h.sat)+'%');
@@ -5844,14 +5932,16 @@
       // ALCAS: os quatro pontos que a pessoa arrasta. Sem circulo sao os cantos da imagem; com circulo, os do quadrado em volta dele,
       // para ficarem perto do que se ve. Mover uma alca recalcula os cantos da imagem inteira, sem perder a perspectiva.
       const FULL_BOX = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
+      const tvStretch = () => tv.square ? Math.max(0.3, (window.innerWidth || 16) / Math.max(1, window.innerHeight || 9)) / TV_ASPECT : 1; // quanto a imagem sai mais larga que na TV
       const discShape = () => { // centro e raio em pixels da tela, antes da deformacao
-        const vw = window.innerWidth || 1280, vh = window.innerHeight || 720, c = state.circleEnable ? state.circleCenter : { x: 0.5, y: 0.5 };
-        return { x: c.x * vw, y: (1 - c.y) * vh, r: Math.min(vw, vh) * (state.disc.on ? state.disc.size * 0.5 : Math.min(0.495, state.circleRadius)), vw, vh };
+        const vw = window.innerWidth || 1280, vh = stageH() || 720, c = state.circleEnable ? state.circleCenter : { x: 0.5, y: 0.5 };
+        const wide = tvStretch();
+        return { x: c.x * vw, y: (1 - c.y) * vh, wide, r: Math.min(vw / wide, vh) * (state.disc.on ? state.disc.size * 0.5 : Math.min(0.495, state.circleRadius)), vw, vh };
       };
       const handleBox = () => {
         if (!state.disc.on && !state.circleEnable) return FULL_BOX;
-        const { x, y, r, vw, vh } = discShape();
-        return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => ({ x: (x + a * r) / vw, y: (y + b * r) / vh }));
+        const { x, y, r, vw, vh, wide } = discShape();
+        return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => ({ x: (x + a * r * wide) / vw, y: (y + b * r) / vh }));
       };
       const warpWith = (from, to) => { // matriz do solveHomography em coordenadas de 0 a 1
         const m = solveHomography(from, to); if (!m) return null;
@@ -5876,7 +5966,7 @@
       };
       const coarse = matchMedia('(pointer: coarse)');
       const positionEdgeHandles = (dst) => {
-        const visible = handlesShown(), T = coarse.matches ? 36 : 14, vw = window.innerWidth || 1280, vh = window.innerHeight || 720;
+        const visible = handlesShown(), T = coarse.matches ? 36 : 14, vw = window.innerWidth || 1280, vh = stageH() || 720;
         [edgeTop, edgeBottom, edgeLeft, edgeRight].forEach(el => {
           if (el) el.style.display = visible ? 'block' : 'none';
         });
@@ -5917,7 +6007,7 @@
       };
       const applyTransform = () => {
         const vw = window.innerWidth || 1280;
-        const vh = window.innerHeight || 720;
+        const vh = stageH() || 720;
         const src = [{ x: 0, y: 0 }, { x: vw, y: 0 }, { x: vw, y: vh }, { x: 0, y: vh }];
         const dst = corners.map(c => ({ x: c.x * vw, y: c.y * vh }));
 
@@ -5933,13 +6023,13 @@
         if (outlineSvg && outlinePoly) {
           outlineSvg.style.display = handlesShown() || state.moveArea ? 'block' : 'none';
           const go = round && warpWith(FULL_BOX, corners);
-          const line = go ? Array.from({ length: 72 }, (_, i) => go({ x: (disc.x + Math.cos(i * Math.PI / 36) * disc.r) / vw, y: (disc.y + Math.sin(i * Math.PI / 36) * disc.r) / vh })).map(p => ({ x: p.x * vw, y: p.y * vh })) : dst;
+          const line = go ? Array.from({ length: 72 }, (_, i) => go({ x: (disc.x + Math.cos(i * Math.PI / 36) * disc.r * disc.wide) / vw, y: (disc.y + Math.sin(i * Math.PI / 36) * disc.r) / vh })).map(p => ({ x: p.x * vw, y: p.y * vh })) : dst;
           outlinePoly.setAttribute('points', line.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
         }
 
         positionEdgeHandles(hold); markPicked(); syncKeystone(hold);
         // Projecao circular: recorte na propria imagem, entao ele se deforma junto com ela
-        const cut = state.disc.on ? `radial-gradient(circle at ${disc.x.toFixed(1)}px ${disc.y.toFixed(1)}px, #000 ${Math.max(0, disc.r * (1 - 0.6 * state.disc.soft) - 1).toFixed(1)}px, transparent ${disc.r.toFixed(1)}px)` : '';
+        const cut = state.disc.on ? `radial-gradient(${(disc.r * disc.wide).toFixed(1)}px ${disc.r.toFixed(1)}px at ${disc.x.toFixed(1)}px ${disc.y.toFixed(1)}px, #000 ${Math.max(0, (1 - 0.6 * state.disc.soft) * 100 - 100 / Math.max(1, disc.r)).toFixed(2)}%, transparent 100%)` : '';
         if (cvs.dataset.cut !== cut) { cvs.dataset.cut = cut; cvs.style.webkitMaskImage = cut; cvs.style.maskImage = cut; }
 
         const m = solveHomography(src, morph ? shownCorners().map(c => ({ x: c.x * vw, y: c.y * vh })) : dst);
@@ -5999,7 +6089,7 @@
       };
       // Posicao do mouse dentro da imagem, desfazendo a deformacao da area.
       const screenToCanvas = (e) => {
-        const vw = window.innerWidth || 1, vh = window.innerHeight || 1;
+        const vw = window.innerWidth || 1, vh = stageH() || 1;
         const m = solveHomography(
           corners.map(c => ({ x: c.x * vw, y: c.y * vh })),
           [{ x: 0, y: 0 }, { x: vw, y: 0 }, { x: vw, y: vh }, { x: 0, y: vh }]
@@ -6029,7 +6119,7 @@
         });
         el.addEventListener('pointermove', (e) => {
           if (activePinIdx !== idx || !pinDragStart) return;
-          const vw = window.innerWidth || 1, vh = window.innerHeight || 1;
+          const vw = window.innerWidth || 1, vh = stageH() || 1;
           const { baseCorners, cx, cy, r0 } = pinDragStart;
           const px = baseCorners[idx].x + (e.clientX - pinDragStart.x) / vw, py = baseCorners[idx].y + (e.clientY - pinDragStart.y) / vh;
           if (pinDragStart.single) { // Shift: so este canto (correcao de perspectiva)
@@ -6074,7 +6164,7 @@
         });
         el.addEventListener('pointermove', (e) => {
           if (!activeEdge || !edgeStart) return;
-          const vw = window.innerWidth || 1, vh = window.innerHeight || 1;
+          const vw = window.innerWidth || 1, vh = stageH() || 1;
           const dx = (e.clientX - edgeStart.x) / vw;
           const dy = (e.clientY - edgeStart.y) / vh;
           const b = edgeStart.base;
@@ -6156,7 +6246,7 @@
         side: 'Arraste perto de um lado para esticar ou encolher.', keystone: 'Perto do topo ou da base, arraste para os lados. Perto das laterais, para cima ou para baixo.'
       };
       const nearestPick = (e, tool) => {
-        const vw = window.innerWidth || 1, vh = window.innerHeight || 1, h = getHandles(), away = (x, y) => Math.hypot(x * vw - e.clientX, y * vh - e.clientY);
+        const vw = window.innerWidth || 1, vh = stageH() || 1, h = getHandles(), away = (x, y) => Math.hypot(x * vw - e.clientX, y * vh - e.clientY);
         const spots = tool === 'corner' ? h.map((c, i) => [i, c.x, c.y]) : Object.entries(EDGE_CORNERS).map(([k, [i, j]]) => [k, (h[i].x + h[j].x) / 2, (h[i].y + h[j].y) / 2]);
         return spots.reduce((best, s) => away(s[1], s[2]) < away(best[1], best[2]) ? s : best)[0];
       };
@@ -6173,17 +6263,17 @@
         const at = nearestPick(e, state.tool), base = getHandles();
         state.pick = { tool: state.tool, at };
         let half = 1;
-        if (state.tool === 'keystone') { const [i, j] = EDGE_CORNERS[at], flat = at === 'top' || at === 'bottom'; half = flat ? (e.clientX / (window.innerWidth || 1) < (base[i].x + base[j].x) / 2 ? -1 : 1) : (e.clientY / (window.innerHeight || 1) < (base[i].y + base[j].y) / 2 ? -1 : 1); }
+        if (state.tool === 'keystone') { const [i, j] = EDGE_CORNERS[at], flat = at === 'top' || at === 'bottom'; half = flat ? (e.clientX / (window.innerWidth || 1) < (base[i].x + base[j].x) / 2 ? -1 : 1) : (e.clientY / (stageH() || 1) < (base[i].y + base[j].y) / 2 ? -1 : 1); }
         toolDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, base, undo: cloneCorners(corners), pick: state.pick, half };
         applyTransform();
       };
       const moveTool = (e) => {
         if (e.pointerId !== toolDrag.id) return;
         const t = toolDrag;
-        moveCornersSafely(pullPick(t.pick, t.base, (e.clientX - t.x) / (window.innerWidth || 1), (e.clientY - t.y) / (window.innerHeight || 1), t.half)); applyTransform();
+        moveCornersSafely(pullPick(t.pick, t.base, (e.clientX - t.x) / (window.innerWidth || 1), (e.clientY - t.y) / (stageH() || 1), t.half)); applyTransform();
       };
       const nudgeArea = (sx, sy) => {
-        const dx = sx / (window.innerWidth || 1), dy = sy / (window.innerHeight || 1), p = state.pick;
+        const dx = sx / (window.innerWidth || 1), dy = sy / (stageH() || 1), p = state.pick;
         if (state.tool === 'move') {
           if (state.circleEnable && !state.disc.on) { state.circleCenter.x = Math.max(0.05, Math.min(0.95, state.circleCenter.x + dx)); state.circleCenter.y = Math.max(0.05, Math.min(0.95, state.circleCenter.y - dy)); storeFormat(); }
           else { groupUndo(); slideArea(corners, getHandles(), dx, dy); }
@@ -6197,7 +6287,7 @@
       // CHACOALHAR: a area arrastada passa a propria inercia para o liquido (Ferrofluid e Liquid). push = empurrao, em unidades da imagem por s2
       const shake = { dx: 0, dy: 0, v: [0, 0], push: [0, 0], device: [0, 0] };
       const stepShake = (dt) => {
-        const t = Math.max(dt, 0.004), minRes = Math.min(window.innerWidth || 1, window.innerHeight || 1), want = [shake.dx / minRes / t, -shake.dy / minRes / t];
+        const t = Math.max(dt, 0.004), minRes = Math.min(window.innerWidth || 1, stageH() || 1), want = [shake.dx / minRes / t, -shake.dy / minRes / t];
         shake.dx = shake.dy = 0;
         for (const i of [0, 1]) {
           const next = shake.v[i] + (want[i] - shake.v[i]) * (1 - Math.exp(-t / 0.035)), force = -(next - shake.v[i]) / t * 0.7 + shake.device[i];
@@ -6239,7 +6329,7 @@
         if (!pinch.swallow) return;
         e.stopPropagation();
         if (!pinch.base || pinch.fingers.size < 2) return;
-        const b = pinch.base, now = pinchView(), vw = window.innerWidth || 1, vh = window.innerHeight || 1, size = areaSize(b.handles);
+        const b = pinch.base, now = pinchView(), vw = window.innerWidth || 1, vh = stageH() || 1, size = areaSize(b.handles);
         const k = Math.max(0.08 / size, Math.min(Math.max(1, 4 / size), now.d / b.d)), at = (c) => ({ x: (b.x + (c.x * vw - b.x) * k) / vw, y: (b.y + (c.y * vh - b.y) * k) / vh });
         slideArea(b.corners.map(at), b.handles.map(at), (now.x - b.x) / vw, (now.y - b.y) / vh);
         if (state.moveArea) { shake.dx += now.x - pinch.last.x; shake.dy += now.y - pinch.last.y; }
@@ -6284,7 +6374,7 @@
 
       let planting = null;
       const plantAt = (e) => {
-        const vw = window.innerWidth || 1, vh = window.innerHeight || 1, minRes = Math.min(vw, vh), p = screenToCanvas(e);
+        const vw = window.innerWidth || 1, vh = stageH() || 1, minRes = Math.min(vw, vh), p = screenToCanvas(e);
         const at = [(p.x - vw * 0.5) / minRes, (vh * 0.5 - p.y) / minRes];
         if (Math.hypot(at[0] - planting[0], at[1] - planting[1]) < 0.035) return;
         planting = at;
@@ -6296,7 +6386,7 @@
         commitWheel();
         if (e.target.closest('.warp-pin, .warp-edge-hit')) return;
         if (state.style === 3 && (e.ctrlKey || (!state.moveArea && !state.isGrid))) {
-          const vw = window.innerWidth || 1, vh = window.innerHeight || 1;
+          const vw = window.innerWidth || 1, vh = stageH() || 1;
           const minRes = Math.min(vw, vh);
           const centerPxX = state.circleEnable ? state.circleCenter.x * vw : vw * 0.5;
           const centerPxY = state.circleEnable ? (1.0 - state.circleCenter.y) * vh : vh * 0.5;
@@ -6318,7 +6408,7 @@
           return;
         }
         if (state.style === 2 && (e.ctrlKey || (!state.moveArea && !state.isGrid))) {
-          const vw = window.innerWidth || 1, vh = window.innerHeight || 1;
+          const vw = window.innerWidth || 1, vh = stageH() || 1;
           const minRes = Math.min(vw, vh);
           const zoomScale = Math.max(0.4, Math.min(2.4, state.s2.zoom));
           const pointerY = screenToCanvas(e).y;
@@ -6356,14 +6446,14 @@
         if (toolDrag) { moveTool(e); return; }
         if (planting) { plantAt(e); return; }
         if (draggingOscLine !== -1) {
-          const minRes = Math.min(window.innerWidth || 1, window.innerHeight || 1);
+          const minRes = Math.min(window.innerWidth || 1, stageH() || 1);
           const zoomScale = Math.max(0.4, Math.min(2.4, state.s2.zoom));
           const dy = -(screenToCanvas(e).y - oscDragStartY) / (minRes * zoomScale);
           state.s2.lineOffsets[draggingOscLine] = Math.max(-0.85, Math.min(0.85, oscLineStartOffset + dy));
           return;
         }
         if (state.ripple.active) {
-          const vw = window.innerWidth || 1, vh = window.innerHeight || 1;
+          const vw = window.innerWidth || 1, vh = stageH() || 1;
           const minRes = Math.min(vw, vh);
           const centerPxX = state.circleEnable ? state.circleCenter.x * vw : vw * 0.5;
           const centerPxY = state.circleEnable ? (1.0 - state.circleCenter.y) * vh : vh * 0.5;
@@ -6381,14 +6471,14 @@
           return;
         }
         if (draggingOscRing !== -1) {
-          const minRes = Math.min(window.innerWidth || 1, window.innerHeight || 1);
+          const minRes = Math.min(window.innerWidth || 1, stageH() || 1);
           const zoomScale = Math.max(0.4, Math.min(2.4, state.s2.zoom));
           const dr = -(e.clientY - oscDragStartY) / (minRes * zoomScale);
           state.s2.ringOffsets[draggingOscRing] = Math.max(-0.45, Math.min(0.65, oscLineStartOffset + dr));
           return;
         }
         if (!draggingStage) return;
-        const vw = window.innerWidth || 1, vh = window.innerHeight || 1;
+        const vw = window.innerWidth || 1, vh = stageH() || 1;
         const dx = (e.clientX - stageStart.x) / vw;
         const dy = (e.clientY - stageStart.y) / vh;
         if (state.moveArea) { shake.dx += e.clientX - stageLast.x; shake.dy += e.clientY - stageLast.y; }
@@ -6418,7 +6508,7 @@
 
       // Ponto do toque em unidades da imagem, a partir do centro
       const stagePoint = (e) => {
-        const vw = window.innerWidth || 1, vh = window.innerHeight || 1, minRes = Math.min(vw, vh), p = screenToCanvas(e);
+        const vw = window.innerWidth || 1, vh = stageH() || 1, minRes = Math.min(vw, vh), p = screenToCanvas(e);
         const c = state.circleEnable ? state.circleCenter : { x: 0.5, y: 0.5 };
         return { x: (p.x - c.x * vw) / minRes, y: ((1 - c.y) * vh - p.y) / minRes };
       };
@@ -6435,17 +6525,31 @@
       window.addEventListener('blur', () => { ferro.touches.clear(); });
 
       const fillScreen = () => {
-        const before = cloneCorners(corners);
-        corners = [{ x: 0.0, y: 0.0 }, { x: 1.0, y: 0.0 }, { x: 1.0, y: 1.0 }, { x: 0.0, y: 1.0 }];
-        pushUndoIfChanged(before);
+        commitWheel();
+        // Mover a area com o Circulo ligado desloca ele dentro da imagem, e a beirada o corta reto. Aqui ele volta ao centro, em todos os modos
+        const centers = Object.fromEntries(Object.entries(perModeFormat).map(([k, f]) => [k, { ...f.circleCenter }])); centers[state.style] = { ...state.circleCenter };
+        const before = Object.assign(cloneCorners(corners), { centers });
+        corners = cloneCorners(FULL_BOX);
+        setCenters(Object.fromEntries(Object.keys(centers).map(k => [k, { x: 0.5, y: 0.5 }])));
+        if (before.some((c, i) => Math.hypot(c.x - corners[i].x, c.y - corners[i].y) > 1e-5) || Object.values(centers).some(c => Math.hypot(c.x - 0.5, c.y - 0.5) > 1e-5)) {
+          const stack = currentUndoStack(); stack.push(before); if (stack.length > 15) stack.shift();
+        }
         applyTransform();
+      };
+      const setCenters = (centers) => {
+        for (const [k, c] of Object.entries(centers)) {
+          if (perModeFormat[k]) perModeFormat[k].circleCenter = { ...c };
+          if (perModeProfiles[k]?.format) perModeProfiles[k].format.circleCenter = { ...c };
+        }
+        if (centers[state.style]) state.circleCenter = { ...centers[state.style] };
       };
 
       const undoCorner = () => {
         commitWheel();
         const stack = currentUndoStack();
         if (!stack.length) return;
-        corners = stack.pop();
+        const was = stack.pop();
+        corners = cloneCorners(was); if (was.centers) setCenters(was.centers);
         applyTransform();
       };
 
@@ -6489,9 +6593,9 @@
       // Criados so quando o modo usa, no tamanho atual do canvas (textura nova ja nasce preta).
       const getTarget = (name) => {
         const rt = targets[name];
-        if (rt && rt.w === cvs.width && rt.h === cvs.height) return rt;
+        if (rt && rt.w === drawSize.width && rt.h === drawSize.height) return rt;
         freeTarget(name);
-        targets[name] = createTarget(gl, cvs.width, cvs.height);
+        targets[name] = createTarget(gl, drawSize.width, drawSize.height);
         return targets[name];
       };
       const freeUnusedTargets = (style) => {
@@ -6515,10 +6619,15 @@
       const applyResolution = (h) => {
         const height = Math.max(720, Math.min(2160, Number(h) || 1080));
         state.resHeight = height;
-        const aspect = Math.max(0.3, (window.innerWidth || 16) / Math.max(1, window.innerHeight || 9));
+        const screenAspect = Math.max(0.3, (window.innerWidth || 16) / Math.max(1, stageH() || 9)), aspect = screenAspect / tvStretch(); // na TV o desenho nasce 4:3 e a tela larga so estica
         const cap = quality.modes[state.style]?.cap ?? 9999, real = perfMode.on ? Math.min(perfTop(), perfMode.caps[state.style] ?? 9999, cap) : quality.on ? Math.min(height, cap) : height;
         const width = Math.round(real * aspect);
-        if (cvs.width !== width || cvs.height !== real) { cvs.width = width; cvs.height = real; }
+        drawSize.width = width; drawSize.height = real;
+        // Reducao de ruido: a tela fica no tamanho real dela e a etapa final amplia o desenho pequeno com suavidade
+        const soft = smoothing.amount > 0 && real <= SMOOTH_TOP && !smoothing.broken, outH = soft ? Math.max(real, Math.min(2160, Math.round((stageH() || 720) * (window.devicePixelRatio || 1)))) : real;
+        const outW = outH > real ? Math.round(outH * screenAspect) : width;
+        smoothing.on = soft;
+        if (cvs.width !== outW || cvs.height !== outH) { cvs.width = outW; cvs.height = outH; }
         setTxtAll('v-auto-quality', !perfMode.on && real < height ? `(agora em ${real}p)` : ''); setTxtAll('v-perf', perfMode.on ? `(agora em ${real}p)` : '');
         applyTransform();
       };
@@ -6530,6 +6639,7 @@
       };
       let resizeTimer = 0;
       window.addEventListener('resize', () => {
+        document.documentElement.style.setProperty('--stage-h', `${stageH()}px`);
         applyTransform();
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => applyResolution(state.resHeight), 150);
@@ -6983,12 +7093,6 @@
           bDemo.dataset.bound = '1';
           bDemo.onclick = () => { const on = !audio.demo && !audio.demoAsk; audio.setDemo({ drums: on, bass: on, guitar: on }); syncAudioButton(); };
         }
-        root.querySelectorAll('#demo-bands .preset-chip').forEach(btn => {
-          if (btn.dataset.bound) return;
-          btn.dataset.bound = '1';
-          btn.onclick = () => { const k = btn.dataset.demo, now = audio.demo?.bands || audio.demoAsk || {}; audio.setDemo({ ...now, [k]: !now[k] }); syncAudioButton(); };
-        });
-        for (const k of [...DEMO_PARTS, 'tremolo']) bindRRoot('p-demo-react-' + k, 'v-demo-react-' + k, v => audio.setDemoReact(k, v / 100), x => Math.round(x) + '%');
         bindRRoot('p-demo-volume', 'v-demo-volume', v => audio.setDemoVolume(v / 100), x => Math.round(x) + '%');
 
         // Osciloscopio
@@ -7222,6 +7326,14 @@
           bTheme.dataset.bound = '1';
           bTheme.onclick = () => setMenuLight(!document.body.classList.contains('menu-light'));
         }
+        const bTv = root.getElementById('btn-tv-toggle'), boxTv = root.getElementById('p-tv-square'), boxTone = root.getElementById('p-tone-all');
+        if (bTv && !bTv.dataset.bound) { bTv.dataset.bound = '1'; bTv.onclick = () => setTv(!tv.on); }
+        if (boxTv && !boxTv.dataset.bound) { boxTv.dataset.bound = '1'; boxTv.onchange = (e) => { tv.square = e.target.checked; setCheckedAll('p-tv-square', tv.square); applyResolution(state.resHeight); }; }
+        if (boxTone && !boxTone.dataset.bound) { boxTone.dataset.bound = '1'; boxTone.onchange = (e) => { toneAll = e.target.checked; setCheckedAll('p-tone-all', toneAll); shareTone(); }; }
+        bindRRoot('p-tone-white', 'v-tone-white', v => { tone[toneKeys()[0]] = v; shareTone(); }, x => Math.round(x) + '%');
+        bindRRoot('p-tone-black', 'v-tone-black', v => { tone[toneKeys()[1]] = v; shareTone(); }, signed);
+        bindRRoot('p-tv-cut', 'v-tv-cut', v => { setCut(v); showEdge(); }, x => x + '%');
+        bindRRoot('p-noise', 'v-noise', v => { const was = smoothing.amount > 0; smoothing.amount = v; if (was !== v > 0) applyResolution(state.resHeight); }, x => Math.round(x) + '%');
         bindRRoot('p-master-brightness', 'v-master-brightness', v => state.bright = v);
         bindRRoot('p-master-saturation', 'v-master-saturation', v => { state.sat = v; applyTransform(); }, x => Math.round(x)+'%');
         bindRRoot('p-persistence', 'v-persistence', v => { state.persistence = Math.max(0, Math.min(0.92, v)); clearTargets(); }, x => Math.round(x*100)+'%');
@@ -7237,22 +7349,7 @@
         }
         const boxP = root.getElementById('p-perf');
         if (boxP) { boxP.checked = perfMode.on; boxP.onchange = (e) => { perfMode.caps = {}; try { localStorage.removeItem('audioview-perf-caps-2'); } catch (_) {} setPerf(e.target.checked); }; }
-        const bClean = root.getElementById('btn-clean-screen');
-        if (bClean && !bClean.dataset.bound) { bClean.dataset.bound = '1'; bClean.onclick = () => cleanScreen(); }
-        // Troca automatica
-        for (const [id, k, fmt] of AUTO_SLIDERS) bindRRoot(id, `v-${id}`, v => { state.auto[k] = v; }, fmt);
-        const bindOnce = (id, name, fn) => { const el = root.getElementById(id); if (el && !el.dataset.bound) { el.dataset.bound = '1'; el[name] = fn; } };
-        bindOnce('btn-auto-mode', 'onclick', () => setAuto(!state.auto.on));
-        bindOnce('btn-auto-next', 'onclick', () => askNextMode());
-        bindOnce('auto-by', 'onchange', (e) => { state.auto.by = e.target.value; resetAutoRun(); syncAutoUI(); });
-        bindOnce('auto-order', 'onchange', (e) => { state.auto.shuffle = e.target.value === 'shuffle'; syncAutoUI(); });
-        bindOnce('auto-manual', 'onchange', (e) => { state.auto.manual = e.target.checked; syncAutoUI(); });
-        bindOnce('btn-auto-modes', 'onclick', (e) => { const b = e.currentTarget, body = b.ownerDocument.getElementById('auto-modes-body'), open = body.hidden; body.hidden = !open; b.setAttribute('aria-expanded', String(open)); });
-        root.querySelectorAll('.auto-chip').forEach(btn => {
-          if (btn.dataset.bound) return;
-          btn.dataset.bound = '1';
-          btn.onclick = () => { const k = btn.dataset.style; state.auto.modes[k] = !state.auto.modes[k]; syncAutoUI(); };
-        });
+        bindModeMenu(root);
         const resApplyAllCb = root.getElementById('p-res-apply-all');
         if (resApplyAllCb && !resApplyAllCb.dataset.bound) {
           resApplyAllCb.dataset.bound = '1';
@@ -7401,13 +7498,8 @@
         clearTargets();
       };
 
-      const cleanScreen = () => {
-        if (state.circleEnable) setCircleMode(false);
-        if (state.fisheye > 0.5) window.__setFisheyeMode(false);
-      };
       const selectStyleMode = (style, tries = 25) => {
         if (state.style === style) return; // reaplicar o perfil salvo apagaria os ajustes atuais
-        resetAutoRun();
         clearTimeout(selectStyleMode.timer); clearTimeout(askNextMode.timer);
         if (state.auto.manual && !state.isGrid && beginMorph(style)) return;
         if (state.auto.manual && !state.isGrid && !contextLost && tries > 0) { // logo ao abrir, o modo ainda esta carregando: espera um pouco em vez de cortar seco
@@ -7446,7 +7538,7 @@
         saveCurrentModeProfile(state.style);
         return {
           style: state.style, resApplyAll: state.resApplyAll, source: audio.sourceMode,
-          mobile: document.body.classList.contains('layout-mobile'), autoQuality: quality.on, perfMode: perfMode.on, auto: { ...state.auto, on: false }, liquidRev: 1, ferroRev: 1, formatRev: 1, oscRev: 1, disc: state.disc, profiles: perModeProfiles
+          mobile: document.body.classList.contains('layout-mobile'), autoQuality: quality.on, perfMode: perfMode.on, auto: { ...state.auto, on: false }, liquidRev: 1, ferroRev: 1, formatRev: 1, oscRev: 1, disc: state.disc, tv: { ...tv }, tvRev: 1, toneAll, noise: smoothing.amount, profiles: perModeProfiles
         };
       };
       const saveSettings = () => {
@@ -7499,19 +7591,26 @@
         const oldSun = saved?.profiles?.[5]?.s5;
         if (oldSun && oldSun.coreRadius <= 0.05 && !(saved.auto?.rev >= 5)) saved = { ...saved, profiles: { ...saved.profiles, 5: { ...saved.profiles[5], s5: { ...oldSun, coreRadius: 1 } } } };
         if (saved?.profiles) { const { 7: _p, 9: _s, ...rest } = saved.profiles; saved = { ...saved, profiles: rest }; } // sobras dos modos retirados
+        state.auto.manual = true; // a transformacao entre modos vale sempre
         delete state.auto.modes[7]; delete state.auto.modes[9]; state.auto.rev = 8;
         state.auto.quick = Math.max(0.05, Math.min(1.5, state.auto.quick)); state.auto.time = Math.max(0.05, Math.min(5, state.auto.time));
         quality.on = saved?.autoQuality !== false; quality.modes = {};
         setCheckedAll('p-auto-quality', quality.on);
         setPerf(saved?.perfMode === true);
-        syncAutoUI();
         setLayoutMobile(saved?.mobile === true);
         if (!audioOn()) { // com o audio ligado, a fonte em uso continua
           const source = saved?.source === 'mic' || !AudioEngine.canCaptureSystem ? 'mic' : 'system';
           audio.sourceMode = source;
           setValAll('select-audio-source', source);
         }
-        loadDisc(saved?.disc);
+        // A primeira versao do modo TV mexia em mais coisas: fica so o branco 30% abaixo do normal de cada modo
+        if (saved?.tv && !(saved.tvRev >= 1)) {
+          saved = { ...saved, tv: { on: saved.tv.on === true, square: saved.tv.on === true && saved.tv.square !== false }, profiles: Object.fromEntries(Object.entries(saved.profiles || {}).map(([k, p]) => {
+            const h = p?.hud, white = Number.isFinite(h?.white) ? h.white : 100;
+            return [k, h ? { ...p, hud: { ...h, whiteTv: Math.max(20, Math.round(white * 0.7)), blackTv: Number.isFinite(h.black) ? h.black : 0 } } : p];
+          })) };
+        }
+        loadDisc(saved?.disc); loadTv(saved);
         loadProfiles(saved?.profiles, perModeProfiles[saved?.style] ? saved.style : 4, typeof saved?.resApplyAll === 'boolean' ? saved.resApplyAll : true);
       };
       const restoreSettings = () => {
@@ -7591,8 +7690,8 @@
         setTxtAll('btn-reset-all', RESET_LABEL);
         commitWheel();
         for (const k of Object.keys(undoStacks)) delete undoStacks[k];
-        endMorph(); state.auto = newAuto(); quality.on = true; quality.modes = {}; setCheckedAll('p-auto-quality', true); setPerf(false); syncAutoUI();
-        loadDisc(null);
+        endMorph(); state.auto = newAuto(); quality.on = true; quality.modes = {}; setCheckedAll('p-auto-quality', true); setPerf(false);
+        loadDisc(null); loadTv(null);
         loadProfiles(null, 4, true);
         saveSettings();
       };
@@ -7640,7 +7739,6 @@
         const demoOn = audio.demo?.bands || audio.demoAsk; // ligado ou abrindo
         setTxtAll('btn-demo', demoOn ? '♫ DEMO ON' : '♫ DEMO OFF');
         for (const b of getByIdAllRoots('btn-demo')) { b.classList.toggle('active', !!demoOn); b.setAttribute('aria-pressed', String(!!demoOn)); }
-        for (const b of queryAllRoots('#demo-bands .preset-chip')) { const lit = !!demoOn?.[b.dataset.demo]; b.classList.toggle('active', lit); b.setAttribute('aria-pressed', String(lit)); }
         keepScreenAwake();
       };
       audio.onEnded = syncAudioButton;
@@ -7702,7 +7800,7 @@
         moveHudBack(); diagHome.after(diagLine);
         if (!hudHidden) document.body.classList.remove('hud-sleeping');
         movePickerTo(document);
-        drawer.style.cssText = ''; btnPip.textContent='PIP / DESACOPLAR'; btnPip.classList.add('is-docked'); btnPip.classList.remove('is-pip'); pipWin = null;
+        drawer.style.cssText = ''; btnPip.classList.add('is-docked'); btnPip.classList.remove('is-pip'); pipWin = null;
         syncModeMarkersEverywhere(state.style);
       };
       let draggingDrawer = false, dStart = { x: 0, y: 0 }, dPos = { left: 0, top: 0 };
@@ -7762,7 +7860,7 @@
           setMenuLight(document.body.classList.contains('menu-light')); pipWin.document.body.classList.toggle('perf-mode', perfMode.on);
           applyHudOpacity(parseFloat(drawer.querySelector('#p-hud-opacity').value));
           setLayoutMobile(document.body.classList.contains('layout-mobile'));
-          btnPip.textContent='ACOPLAR'; btnPip.classList.remove('is-docked'); btnPip.classList.add('is-pip');
+          btnPip.classList.remove('is-docked'); btnPip.classList.add('is-pip');
           bindControlsForRoot(pipWin.document);
           syncModeMarkersEverywhere(state.style);
           syncCircleUIEverywhere();
@@ -7886,10 +7984,10 @@
         else if (k==='5') selectStyleMode(5);
         else if (k==='6') selectStyleMode(6);
         else if (k==='7') selectStyleMode(8);
-        else if (k==='l') { e.preventDefault(); cleanScreen(); }
         else if (k==='n') { e.preventDefault(); askNextMode(); }
+        else if (k==='v') { e.preventDefault(); setTv(!tv.on); }
         else if (k==='escape') {
-          closeAllSelectMenus();
+          closeAllSelectMenus(); foldModes(false);
           pop.classList.remove('open');
           if (document.fullscreenElement) document.exitFullscreen?.().catch(()=>{});
           if (!pipWin) { drawer.classList.add('collapsed'); btnDrawer.classList.remove('active'); }
@@ -8078,14 +8176,14 @@
         vortexTones();
         const s = state.s6, v = vortex, c = state.circleCenter;
         const light = perfMode.on || document.body.classList.contains('layout-mobile') || matchMedia('(pointer: coarse)').matches;
-        const turning = Math.round(s.tilt) % 360 !== 0 || s.spin !== 0 || (v.angle || 0) > 0.001, minRes = Math.min(cvs.width, cvs.height);
+        const turning = Math.round(s.tilt) % 360 !== 0 || s.spin !== 0 || (v.angle || 0) > 0.001, minRes = Math.min(drawSize.width, drawSize.height);
         if (s.spin === 0 && v.angle) { v.angle += (v.angle > Math.PI ? FULL_TURN - v.angle : -v.angle) * (1 - Math.exp(-dt / 0.5)); if (v.angle < 0.002 || v.angle > FULL_TURN - 0.002) v.angle = 0; } // parou de girar: volta suave ao angulo escolhido
-        const key = [cvs.width, cvs.height, light, state.fisheye, state.circleEnable, state.circleEnable && [turning ? 0 : c.x, turning ? 0 : c.y, state.circleRadius], s.zoom, s.spiral, s.flip, turning].join();
+        const key = [drawSize.width, drawSize.height, light, state.fisheye, state.circleEnable, state.circleEnable && [turning ? 0 : c.x, turning ? 0 : c.y, state.circleRadius], s.zoom, s.spiral, s.flip, turning].join();
         if (!v.next) {
           if (v.map?.key === key) return;
           // Com folga, dois pontos do mapa por ponto da tela em cada eixo: contorno liso sem custo por quadro
-          const side = turning ? (state.circleEnable ? Math.min(0.5, state.circleRadius) * 2.04 : Math.hypot(cvs.width, cvs.height) / minRes) : 0;
-          const frame = turning ? { w: side, h: side, cx: 0.5, cy: 0.5, side } : { w: cvs.width / minRes, h: cvs.height / minRes, cx: state.circleEnable ? c.x : 0.5, cy: state.circleEnable ? c.y : 0.5, side: 0 };
+          const side = turning ? (state.circleEnable ? Math.min(0.5, state.circleRadius) * 2.04 : Math.hypot(drawSize.width, drawSize.height) / minRes) : 0;
+          const frame = turning ? { w: side, h: side, cx: 0.5, cy: 0.5, side } : { w: drawSize.width / minRes, h: drawSize.height / minRes, cx: state.circleEnable ? c.x : 0.5, cy: state.circleEnable ? c.y : 0.5, side: 0 };
           let scale = Math.min(2, Math.sqrt((light ? 3.2e6 : turning ? 13e6 : 9e6) / (frame.w * frame.h * minRes * minRes)));
           if (scale < 1.25) scale = Math.min(1, scale);
           const w = Math.round(frame.w * minRes * scale), h = Math.round(frame.h * minRes * scale);
@@ -8320,7 +8418,7 @@
         }
         t.colonies = t.colonies.filter(c => c.fade > 0 || (dropColony(c), false));
         if (perfMode.on && v.hypha && (v.skip = !v.skip)) return; // o micelio cresce devagar: redesenha quadro sim, quadro nao
-        const F = v.map.frame, minRes = Math.min(cvs.width, cvs.height), scale = Math.min(1, (perfMode.on ? 900 : 1600) / minRes) * minRes, W = Math.round(F.w * scale), H = Math.round(F.h * scale), px = 1 / scale;
+        const F = v.map.frame, minRes = Math.min(drawSize.width, drawSize.height), scale = Math.min(1, (perfMode.on ? 900 : 1600) / minRes) * minRes, W = Math.round(F.w * scale), H = Math.round(F.h * scale), px = 1 / scale;
         if (!v.hypha || v.hypha.w !== W || v.hypha.h !== H) { freeVortexMap('hypha'); gl.activeTexture(gl.TEXTURE0); v.hypha = createTarget(gl, W, H); }
         const inst = v.inst || (v.inst = gl.getExtension('ANGLE_instanced_arrays')), peak = maxBlend(), { p, u } = programs.hypha;
         gl.bindFramebuffer(gl.FRAMEBUFFER, v.hypha.fb); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -8432,8 +8530,8 @@
       onContextReady = () => { forgetVortexGl?.(); ferro.field = ferro.thickA = ferro.thickB = ferro.buffer = null; };
       // Tamanho do recipiente em unidades do liquido: o circulo do projetor ou a tela
       const ferroSpace = () => {
-        const minRes = Math.min(cvs.width, cvs.height), zoom = state.s8.zoom * Math.sqrt(Math.max(1, state.s8.amount / 2)) * (state.circleEnable ? 1 - 0.12 * state.s8.dish : 1), lens = state.fisheye > 0.001 ? 1.5 : 1;
-        const view = [cvs.width / minRes, cvs.height / minRes], R = Math.max(0.05, Math.min(0.495, state.circleRadius));
+        const minRes = Math.min(drawSize.width, drawSize.height), zoom = state.s8.zoom * Math.sqrt(Math.max(1, state.s8.amount / 2)) * (state.circleEnable ? 1 - 0.12 * state.s8.dish : 1), lens = state.fisheye > 0.001 ? 1.5 : 1;
+        const view = [drawSize.width / minRes, drawSize.height / minRes], R = Math.max(0.05, Math.min(0.495, state.circleRadius));
         return { zoom, round: state.circleEnable ? R * (0.97 - 0.085 * state.s8.dish) * lens / zoom : 0, box: view.map(v => v * 0.49 * lens / zoom), span: view.map(v => v * (lens > 1 ? 1.75 : 1.04)) };
       };
       // A simulacao do Ferrofluid roda em paralelo (mesma conta, mesma ordem de passos), para nao disputar o quadro com o desenho.
@@ -8705,7 +8803,7 @@
       };
       // Uniforms que o programa nao usa voltam como null e o WebGL os ignora.
       const setCommonUniforms = (u) => {
-        gl.uniform2f(u('u_resolution'), cvs.width, cvs.height);
+        gl.uniform2f(u('u_resolution'), drawSize.width, drawSize.height);
         gl.uniform1i(u('u_isGrid'), state.isGrid ? 1 : 0);
         gl.uniform1f(u('u_audio'), audio.energy.total);
         gl.uniform1f(u('u_life'), audio.life || 0);
@@ -8792,9 +8890,9 @@
       const PLANET_ZOOM = 1.32;
       const planetR = () => (state.circleEnable ? Math.max(0.15, Math.min(0.495, state.circleRadius)) : 0.47) * (1 - 0.12 * Math.sqrt(state.s3.aura)); // com aura, o planeta encolhe um pouco para ela caber
       const stepWater = (dt) => {
-        const minRes = Math.min(cvs.width, cvs.height);
+        const minRes = Math.min(drawSize.width, drawSize.height);
         // A agua simulada passa bem da borda da tela: assim a margem dela nunca aparece
-        const planet = state.fisheye > 0.001, view = [cvs.width / minRes, cvs.height / minRes];
+        const planet = state.fisheye > 0.001, view = [drawSize.width / minRes, drawSize.height / minRes];
         const span = planet ? [2.4, 2.4] : [view[0] + 0.56, view[1] + 0.56];
         const perf = !!state.s3.perf || perfMode.on;
         const cell = Math.max(1 / (perf ? 160 : WATER_ROWS), Math.max(...span) / 512);
@@ -8932,7 +9030,7 @@
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 128, 1, gl.RGBA, gl.UNSIGNED_BYTE, audioTexBytes);
 
         gl.bindFramebuffer(gl.FRAMEBUFFER, scene ? scene.fb : screenFb);
-        gl.viewport(0, 0, cvs.width, cvs.height);
+        gl.viewport(0, 0, drawSize.width, drawSize.height);
         const prog = programs[`style${style}`];
         gl.useProgram(prog.p);
         setCommonUniforms(prog.u);
@@ -8943,7 +9041,7 @@
           if (useWater) { // a segunda imagem da fusao tem a propria ondulacao
             drawSwell();
             gl.bindFramebuffer(gl.FRAMEBUFFER, scene ? scene.fb : screenFb);
-            gl.viewport(0, 0, cvs.width, cvs.height);
+            gl.viewport(0, 0, drawSize.width, drawSize.height);
             gl.useProgram(prog.p);
           }
           const x = Math.min(1, phaseFade.time / PHASE_FADE_S);
@@ -9001,20 +9099,20 @@
         applyTransform();
       };
       const morphReady = () => ['morph', 'look', 'flow', 'mean'].map(requestProgram).every(e => programReady(gl, e, parallelExt));
-      const beginMorph = (style, alone = false) => { // alone: foi a troca automatica
+      const beginMorph = (style) => {
         if (style === state.style || state.isGrid || contextLost) return false;
         const ready = [morphReady(), styleProgramsReady(style)];
         if (!ready.every(Boolean)) return false;
         const before = morph, old = state.style, from = { view: viewNow(), corners: shownCorners().map(c => ({ ...c })), sat: state.sat };
         let still = null;
         if (before) { // troca no meio de outra: a imagem que esta na tela vira o ponto de partida
-          gl.activeTexture(gl.TEXTURE0); still = createTarget(gl, cvs.width, cvs.height); drawMorph(still.fb); endMorph();
+          gl.activeTexture(gl.TEXTURE0); still = createTarget(gl, drawSize.width, drawSize.height); drawMorph(still.fb); endMorph();
         }
         commitWheel();
         saveCurrentModeProfile(old);
         morphHold = old;
         showStyle(style);
-        morph = { time: alone ? state.auto.time : state.auto.quick, from, texA: still, still: !!still, old, go: 0, clock: Math.random() * 20, held: 0, beat: 0, frames: 0, owedA: 0, owedB: 0, seeded: false, pace: perfMode.on ? 0.030 : 0.016, pair: !still && [old, style].includes(8) && [old, style].includes(3), ball: null };
+        morph = { time: state.auto.quick, from, texA: still, still: !!still, old, go: 0, clock: Math.random() * 20, held: 0, beat: 0, frames: 0, owedA: 0, owedB: 0, seeded: false, pace: perfMode.on ? 0.030 : 0.016, pair: !still && [old, style].includes(8) && [old, style].includes(3), ball: null };
         applyTransform();
         return true;
       };
@@ -9027,11 +9125,11 @@
         return m[key];
       };
       const renderInto = (rt, dt) => {
-        screenFb = rt.fb; screenMatte = true;
-        try { renderFrame(dt); } finally { screenFb = null; screenMatte = false; }
+        const back = screenFb; screenFb = rt.fb; screenMatte = true;
+        try { renderFrame(dt); } finally { screenFb = back; screenMatte = false; }
       };
       const summarize = (tex, key, kind) => {
-        const h = LOOK_ROWS, w = Math.round(h * cvs.width / cvs.height), out = morphTarget(key, w, h, true), spare = morphTarget('spare', w, h, true), { p, u } = programs.look;
+        const h = LOOK_ROWS, w = Math.round(h * drawSize.width / drawSize.height), out = morphTarget(key, w, h, true), spare = morphTarget('spare', w, h, true), { p, u } = programs.look;
         gl.viewport(0, 0, w, h); gl.useProgram(p); gl.uniform1f(u('u_matte'), kind === 8 ? 1 : 0);
         for (const [to, from, dx, dy, first] of [[spare, tex, 1 / w, 1 / h, 1], [out, spare.tex, 1 / w, 0, 0], [spare, out.tex, 0, 1 / h, 0], [out, spare.tex, 0, 0, 0]]) {
           gl.bindFramebuffer(gl.FRAMEBUFFER, to.fb); bindTex(0, from, u('u_from'));
@@ -9053,7 +9151,7 @@
       };
       // Sorteia n pontos do desenho (em unidades do liquido), em ordem de angulo: cada gota anda pouco e sem cruzar as outras
       const pointsOf = (look, n, zoom, box) => {
-        const { w, h, px } = look, minRes = Math.min(cvs.width, cvs.height), c = state.circleEnable ? state.circleCenter : { x: 0.5, y: 0.5 }, sums = new Float32Array(w * h), out = [];
+        const { w, h, px } = look, minRes = Math.min(drawSize.width, drawSize.height), c = state.circleEnable ? state.circleCenter : { x: 0.5, y: 0.5 }, sums = new Float32Array(w * h), out = [];
         let total = 0, top = 0;
         for (let i = 3; i < px.length; i += 4) top = Math.max(top, px[i] / 255);
         const floor = top * 0.52; // so o desenho em si: nevoa e brilho fraco nao contam
@@ -9062,7 +9160,7 @@
         for (let k = 0, i = 0; k < n; k++) {
           const goal = (k + Math.random()) / n * total;
           while (i < w * h - 1 && sums[i] < goal) i++;
-          const x = (((i % w) + Math.random()) / w - c.x) * cvs.width / minRes / zoom, y = ((Math.floor(i / w) + Math.random()) / h - c.y) * cvs.height / minRes / zoom;
+          const x = (((i % w) + Math.random()) / w - c.x) * drawSize.width / minRes / zoom, y = ((Math.floor(i / w) + Math.random()) / h - c.y) * drawSize.height / minRes / zoom;
           out.push([x, y]);
         }
         return out.sort((a, b) => Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0]));
@@ -9100,22 +9198,22 @@
         for (let i = 0; i < n; i++) { cx += sim.x[i]; cy += sim.y[i]; } cx /= n; cy /= n;
         for (let i = 0; i < n; i++) rr += (sim.x[i] - cx) ** 2 + (sim.y[i] - cy) ** 2;
         const r = (Math.sqrt(2 * rr / n) + 0.010) * zoom, b = m.ball || (m.ball = {});
-        const fold = 1 / (1 + lens * r * r / (rim * rim)); const from = m.from.view, a0 = from.circleEnable ? from.circleCenter : { x: 0.5, y: 0.5 }, b0 = state.circleEnable ? state.circleCenter : { x: 0.5, y: 0.5 }, minRes = Math.min(cvs.width, cvs.height);
-        Object.assign(b, { x: cx * zoom + (out ? (a0.x - b0.x) * cvs.width / minRes : 0), y: cy * zoom + (out ? (a0.y - b0.y) * cvs.height / minRes : 0), r: Math.max(0.01, Math.min(0.46, r * fold)) });
+        const fold = 1 / (1 + lens * r * r / (rim * rim)); const from = m.from.view, a0 = from.circleEnable ? from.circleCenter : { x: 0.5, y: 0.5 }, b0 = state.circleEnable ? state.circleCenter : { x: 0.5, y: 0.5 }, minRes = Math.min(drawSize.width, drawSize.height);
+        Object.assign(b, { x: cx * zoom + (out ? (a0.x - b0.x) * drawSize.width / minRes : 0), y: cy * zoom + (out ? (a0.y - b0.y) * drawSize.height / minRes : 0), r: Math.max(0.01, Math.min(0.46, r * fold)) });
         b.planet = other(() => state.fisheye > 0.001);
-        b.goal = b.planet ? other(planetR) : other(() => state.circleEnable) ? other(() => state.circleRadius) * 1.02 : Math.hypot(cvs.width, cvs.height) / Math.min(cvs.width, cvs.height) / 2 * 1.12;
+        b.goal = b.planet ? other(planetR) : other(() => state.circleEnable) ? other(() => state.circleRadius) * 1.02 : Math.hypot(drawSize.width, drawSize.height) / Math.min(drawSize.width, drawSize.height) / 2 * 1.12;
       };
       const plateOf = (kind, bright, other) => kind === 3 && other === 8 ? plateOf(8, bright) : kind === 8 ? [...state.s8.col1.map(c => c * Math.max(0.2, Math.min(2.5, bright)) / 1.35), state.s8.light] : [0, 0, 0, 0];
       const drawMorph = (fb) => {
-        const m = morph, { p, u } = programs.morph, minRes = Math.min(cvs.width, cvs.height), c = state.circleEnable ? state.circleCenter : { x: 0.5, y: 0.5 }, s2 = state.s2;
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, cvs.width, cvs.height); gl.useProgram(p);
+        const m = morph, { p, u } = programs.morph, minRes = Math.min(drawSize.width, drawSize.height), c = state.circleEnable ? state.circleCenter : { x: 0.5, y: 0.5 }, s2 = state.s2;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, drawSize.width, drawSize.height); gl.useProgram(p);
         bindTex(0, m.texA.tex, u('u_texA')); bindTex(1, (m.texB || m.texA).tex, u('u_texB'));
         bindTex(3, m.lookA ? m.lookA.tex : null, u('u_lookA')); bindTex(4, m.lookB ? m.lookB.tex : null, u('u_lookB')); bindTex(5, m.flowA ? m.flowA.tex : null, u('u_flow'));
-        gl.uniform2f(u('u_res'), cvs.width, cvs.height); gl.uniform2f(u('u_center'), c.x, c.y);
+        gl.uniform2f(u('u_res'), drawSize.width, drawSize.height); gl.uniform2f(u('u_center'), c.x, c.y);
         gl.uniform1f(u('u_go'), m.go); gl.uniform1f(u('u_clock'), m.clock); gl.uniform1f(u('u_wild'), state.auto.wild); gl.uniform1f(u('u_beat'), m.beat);
         gl.uniform1f(u('u_kindA'), m.still ? 0 : m.old); gl.uniform1f(u('u_kindB'), state.style);
         gl.uniform1f(u('u_flowOn'), waterFormat && m.flowA ? 1 : 0);
-        gl.uniform1f(u('u_reach'), state.circleEnable ? state.circleRadius : Math.hypot(cvs.width, cvs.height) / minRes / 2);
+        gl.uniform1f(u('u_reach'), state.circleEnable ? state.circleRadius : Math.hypot(drawSize.width, drawSize.height) / minRes / 2);
         bindTex(6, m.meanA ? m.meanA.tex : null, u('u_meanA')); bindTex(7, m.meanB ? m.meanB.tex : null, u('u_meanB'));
         const ball = m.pair && m.ball ? m.ball : null;
         gl.uniform1f(u('u_round'), ball ? 1 : 0);
@@ -9125,7 +9223,7 @@
         const firm = (k, f) => k === 8 ? f * (1 - 0.95 * state.s8.dish) : f; // o prato tem borda firme tambem na transicao
         gl.uniform4f(u('u_ring'), state.circleRadius, firm(state.style, state.circleFeather), state.circleEnable ? 1 : 0, state.style === 8 ? state.fisheye : 0);
         gl.uniform4f(u('u_ringA'), was.circleRadius, firm(m.old, was.circleFeather), was.circleEnable ? 1 : 0, m.old === 8 ? was.fisheye : 0);
-        gl.uniform2f(u('u_shift'), (wasAt.x - c.x) * cvs.width / minRes, (wasAt.y - c.y) * cvs.height / minRes);
+        gl.uniform2f(u('u_shift'), (wasAt.x - c.x) * drawSize.width / minRes, (wasAt.y - c.y) * drawSize.height / minRes);
         gl.uniform1f(u('u_clip'), state.circleEnable && m.from.view.circleEnable ? Math.min(0.5, Math.max(state.circleRadius, m.from.view.circleRadius)) : 0);
         const n = Math.max(1, Math.min(6, Math.round(s2.lineCount))), span = [0, 0.34, 0.56, 0.72, 0.82, 0.90][n - 1] * Math.max(0, s2.lineSpacing), z = Math.max(0.4, Math.min(2.4, s2.zoom));
         const rows = Array.from({ length: 6 }, (_, i) => i < n ? z * ((n === 1 ? 0 : span * (0.5 - i / (n - 1))) + (s2.lineOffsets[i] || 0)) : 0);
@@ -9143,10 +9241,10 @@
         if (m.pair) stepBall(m);
         m.frames++; m.owedA += dt; m.owedB += dt;
         if (!m.still && turnA) {
-          const rt = morphTarget('texA', cvs.width, cvs.height);
+          const rt = morphTarget('texA', drawSize.width, drawSize.height);
           withView(m.from.view, () => renderInto(rt, Math.min(0.05, m.owedA))); m.owedA = 0;
         }
-        if (both || !turnA) { renderInto(morphTarget('texB', cvs.width, cvs.height), Math.min(0.05, m.owedB)); m.owedB = 0; }
+        if (both || !turnA) { renderInto(morphTarget('texB', drawSize.width, drawSize.height), Math.min(0.05, m.owedB)); m.owedB = 0; }
         // Comeca a andar quando o modo novo ja tem imagem (o Vortex monta o mapa aos poucos); ate la o antigo segue normal
         const waiting = m.go === 0 && state.style === 6 && !vortex.map && m.held < 3;
         if (waiting) m.held += dt; else if (m.frames > 2) m.go += Math.min(dt, 0.034) / m.time; // um quadro lento nao vira salto
@@ -9169,72 +9267,44 @@
         if (state.style === 8 && !m.pair && !m.seeded && !waiting) { m.seeded = true; if (m.old !== 3) seedFerro(readLook(m.lookA)); }
         if (m.old === 8 && !m.pair && !m.still && !m.seeded && m.go > 0.10) { m.seeded = true; scatterFerro(readLook(m.lookB)); }
         applyTransform();
-        drawMorph(null);
+        drawMorph(screenFb);
         warmupNextProgram();
       };
-      const paintFrame = (dt) => { if (morph) renderMorph(dt); else renderFrame(dt); };
+      const paintScene = (dt) => { if (morph) renderMorph(dt); else renderFrame(dt); };
+      // Etapa final: a cena sai numa textura e passa por Reducao de ruido, Branco e Preto. Com tudo no original ela nem existe
+      const paintFrame = (dt) => {
+        const [w, b] = toneKeys(), white = tone[w] / 100, black = tone[b] / 100, k = toneNow.set ? 1 - Math.exp(-dt / 0.09) : 1; // a troca de modo passa sem degrau
+        const near = (now, goal) => Math.abs(goal - now) < 0.002 ? goal : now + (goal - now) * k;
+        toneNow.white = near(toneNow.white, white); toneNow.black = near(toneNow.black, black); toneNow.set = true;
+        const need = smoothing.on || toneNow.white !== 1 || toneNow.black !== 0;
+        if (!need) { freeTarget('tone'); paintScene(dt); return; }
+        const pass = requestProgram('tone');
+        if (!programReady(gl, pass, parallelExt)) { if (pass.failed) { if (!smoothing.broken) { smoothing.broken = true; applyResolution(state.resHeight); } paintScene(dt); } return; } // espera compilar: melhor que um clarao na TV
+        gl.activeTexture(gl.TEXTURE0);
+        const scene = getTarget('tone');
+        screenFb = scene.fb;
+        try { paintScene(dt); } finally { screenFb = null; }
+        const { p, u } = pass;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cvs.width, cvs.height); gl.disable(gl.BLEND); gl.useProgram(p);
+        bindTex(0, scene.tex, u('u_src'));
+        gl.uniform2f(u('u_tone'), toneNow.white, toneNow.black);
+        gl.uniform3f(u('u_soft'), smoothing.on ? smoothing.amount / 100 : 0, 1 / drawSize.width, 1 / drawSize.height);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      };
 
-      // TROCA AUTOMATICA: sempre comeca desligada
-      const autoRun = { time: 0, beats: 0, rest: 0, due: false, shown: 0, fast: null, slow: null, last: 0 };
-      const resetAutoRun = () => Object.assign(autoRun, { time: 0, beats: 0, due: false });
-      const nextStyle = () => {
-        const list = MODE_ORDER.filter(k => state.auto.modes[k] || k === state.style), others = list.filter(k => k !== state.style);
-        if (!others.length) return null;
-        if (!state.auto.shuffle) return list[(list.indexOf(state.style) + 1) % list.length];
-        const fresh = others.length > 1 ? others.filter(k => k !== autoRun.last) : others;
-        return fresh[Math.floor(Math.random() * fresh.length)];
-      };
-      const goNextMode = (alone = false) => {
-        const next = nextStyle(), now = state.style;
-        if (next === null) return true;
-        if (!beginMorph(next, alone)) return false;
-        autoRun.last = now; resetAutoRun();
-        return true;
-      };
-      // Botao e tecla N: se o proximo modo ainda esta carregando, tenta de novo por alguns segundos
+      // PROXIMO MODO (tecla N): se ele ainda esta carregando, tenta de novo por alguns segundos
       const askNextMode = (tries = 25) => {
         clearTimeout(askNextMode.timer);
-        if (!morph && !state.isGrid && !goNextMode() && tries > 0) askNextMode.timer = setTimeout(() => askNextMode(tries - 1), 200);
+        const next = MODE_ORDER[(MODE_ORDER.indexOf(state.style) + 1) % MODE_ORDER.length];
+        if (!morph && !state.isGrid && !beginMorph(next) && tries > 0) askNextMode.timer = setTimeout(() => askNextMode(tries - 1), 200);
       };
-      const stepAuto = (dt) => {
-        const a = state.auto, r = autoRun;
-        if (!a.on) return;
-        // Estes modos ja leram as batidas neste quadro; ler de novo estragaria a deteccao
-        const hits = state.style >= 6 || (state.style === 3 && waterFormat) ? audio.hits || audio.readHits(dt) : audio.readHits(dt);
-        const [low, mid] = hits.bands.map(b => b.hit), live = audio.life > 0.5;
-        r.rest = Math.max(0, r.rest - dt);
-        const beat = low > 0 && r.rest === 0;
-        if (beat) { r.rest = 0.25; r.beats++; }
-        if (morph || state.isGrid || pop.classList.contains('open') || activePinIdx !== -1 || activeEdge || draggingStage) return;
-        r.time += dt;
-        if (a.by === 'time') r.due = r.due || r.time >= a.every;
-        else if (a.by === 'timebeat') r.due = r.due || (r.time >= a.every && (beat || (!live && r.time >= a.every + 4)));
-        if (r.due) goNextMode(true);
-        const now = performance.now();
-        if (now - r.shown > 400) {
-          r.shown = now;
-          const left = Math.max(0, Math.ceil(a.every - r.time));
-          setTxtAll('auto-status', nextStyle() === null ? 'Marque pelo menos dois modos'
-            : left > 0 ? `${a.by === 'time' ? 'Próxima troca em' : 'Livre para trocar em'} ${left} s`
-            : 'Trocando...');
-        }
-      };
-      const syncAutoUI = () => {
-        const a = state.auto;
-        for (const el of getByIdAllRoots('btn-auto-mode')) { el.classList.toggle('active', a.on); el.textContent = a.on ? 'TROCA AUTOMÁTICA: ON' : 'TROCA AUTOMÁTICA: OFF'; }
-        for (const [id, k, fmt] of AUTO_SLIDERS) { setValAll(id, a[k]); setTxtAll(`v-${id}`, fmt(a[k])); }
-        setValAll('auto-by', a.by); setValAll('auto-order', a.shuffle ? 'shuffle' : 'line'); setCheckedAll('auto-manual', a.manual);
-        for (const el of queryAllRoots('.auto-chip')) el.classList.toggle('active', !!a.modes[el.dataset.style]);
-        if (!a.on) setTxtAll('auto-status', 'Desligada. Tecla N: ir para o próximo modo agora');
-      };
-      const setAuto = (on) => { state.auto.on = Boolean(on); resetAutoRun(); syncAutoUI(); };
 
       // QUALIDADE AUTOMATICA: baixa um degrau quando a placa nao acompanha e tenta voltar depois. A escolha do menu e o teto.
       const stepQuality = (ms) => {
         const q = quality, k = state.style;
         const goal = perfMode.on ? 50 : 40, steps = perfMode.on ? perfSteps() : QUALITY_STEPS, top = perfMode.on ? perfTop() : state.resHeight;
         if (!(q.on || perfMode.on) || morph || contextLost || ms > 400) { q.frames = q.time = 0; return; }
-        if (q.style !== k || q.height !== cvs.height) { q.style = k; q.height = cvs.height; q.settle = 3000; q.frames = q.time = 0; }
+        if (q.style !== k || q.height !== drawSize.height) { q.style = k; q.height = drawSize.height; q.settle = 3000; q.frames = q.time = 0; }
         if (q.settle > 0) { q.settle -= ms; return; }
         q.frames++; q.time += ms;
         if (q.time < 2500) return;
@@ -9245,20 +9315,20 @@
           const keep = () => { try { localStorage.setItem('audioview-perf-caps-2', JSON.stringify(perfMode.caps)); } catch (_) {} };
           if (perfMode.on) { // a tela so mostra quadros inteiros: um degrau pode nao aparecer no numero. Desiste so depois de tres
             if (fps >= before * 1.06 || fps >= goal) mode.fail = 0;
-            else if ((mode.fail = (mode.fail || 0) + 1) >= 3 || !steps.some(h => h < cvs.height)) { mode.stuck = true; mode.cap = mode.base; if (mode.base > 9000) delete perfMode.caps[k]; else perfMode.caps[k] = mode.base; keep(); applyResolution(state.resHeight); return; }
+            else if ((mode.fail = (mode.fail || 0) + 1) >= 3 || !steps.some(h => h < drawSize.height)) { mode.stuck = true; mode.cap = mode.base; if (mode.base > 9000) delete perfMode.caps[k]; else perfMode.caps[k] = mode.base; keep(); applyResolution(state.resHeight); return; }
           } else if (fps < before * 1.12 && fps < goal) { mode.stuck = true; mode.cap = mode.was; applyResolution(state.resHeight); return; } // o gargalo nao e a resolucao
         }
         if (fps < goal && !mode.stuck) {
-          const lower = steps.find(h => h < cvs.height);
+          const lower = steps.find(h => h < drawSize.height);
           if (!lower) return;
           if (mode.raised && now - mode.raised < 20000) mode.wait = Math.min(600000, mode.wait * 3); // subiu cedo demais
           if (!mode.fail) mode.base = mode.cap;
           Object.assign(mode, { was: mode.cap, cap: lower, trial: fps, good: 0, retry: now + mode.wait, raised: 0 });
           if (perfMode.on) { perfMode.caps[k] = lower; try { localStorage.setItem('audioview-perf-caps-2', JSON.stringify(perfMode.caps)); } catch (_) {} } // na proxima vez ja abre no ponto certo
           applyResolution(state.resHeight);
-        } else if (fps > (perfMode.on ? 57 : 54) && cvs.height < top && now > mode.retry) {
+        } else if (fps > (perfMode.on ? 57 : 54) && drawSize.height < top && now > mode.retry) {
           if (++mode.good < 4) return;
-          Object.assign(mode, { cap: steps.slice().reverse().find(h => h > cvs.height) || 9999, good: 0, raised: now }); if (perfMode.on) perfMode.caps[k] = mode.cap;
+          Object.assign(mode, { cap: steps.slice().reverse().find(h => h > drawSize.height) || 9999, good: 0, raised: now }); if (perfMode.on) perfMode.caps[k] = mode.cap;
           applyResolution(state.resHeight);
         }
       };
@@ -9368,7 +9438,7 @@
             part('Processador', `${Math.min(100, Math.round(cpu))}%${d.load ? ` (geral: ${{ nominal: 'folgado', fair: 'normal', serious: 'alto', critical: 'no limite' }[d.load] || d.load})` : ''}`, mark(cpu, 60, 85)),
             part('Latência', delay === null ? 'sem áudio' : `~${Math.round(delay)} ms`),
             part('Lentos', d.slow, mark(d.slow, 3, 12)),
-            part('Tela', `${cvs.width}×${cvs.height}`),
+            part('Tela', `${drawSize.width}×${drawSize.height}`),
             heap ? part('Memória', `${Math.round(heap / 1048576)} MB`) : '',
             audio.isReady ? part('Som', audio.life > 0.5 ? `${Math.round(audio.energy.total * 100)}%` : 'silêncio') : '',
             card ? part('GPU', card.replace(/[<>&]/g, '')) : ''
@@ -9427,7 +9497,6 @@
         const unseenBehindPip = pipWin && document.visibilityState === 'hidden';
         if (!contextLost && !unseenBehindPip) {
           diag.draw(() => { if (pipWin) renderFrameInPip(now, dt); else paintFrame(dt); });
-          stepAuto(dt);
         }
         stepQuality(gap);
         if (!pipWin) { if (!perfMode.on || perfMode.tick % 3 === 0) drawSpectrum(); }
