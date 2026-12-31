@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>AudioView - Multi-Surface Pro v5.3.7</title>
+  <title>AudioView - Multi-Surface Pro v5.4.0</title>
   <style>
     :root {
       --hud-alpha: 0.96;
@@ -1365,6 +1365,18 @@
         <div id="audio-system-hint" style="display:block; font-size:10px; color:var(--text-muted); font-family:var(--font-mono); line-height:1.35;">
           Ao ativar, selecione a Aba/Janela/Tela e marque "Compartilhar áudio".
         </div>
+        <label class="check-row" id="row-react-auto" title="Vale no Áudio do Sistema. Ajusta a reação sozinha para cada música: trecho calmo fica calmo, e a entrada do peso aparece. Segura os clarões">
+          <input type="checkbox" id="p-react-auto">
+          <span style="color:var(--accent-cyan); font-weight:700;">Reação AUTO</span>
+        </label>
+        <label class="check-row" id="row-react-room" style="display:none;" title="Vale no Microfone. Para banda alta captada pelo notebook: segue a energia da banda e tenta ignorar conversa e chiado entre as músicas">
+          <input type="checkbox" id="p-react-room">
+          <span style="color:var(--accent-cyan); font-weight:700;">Modo Ensaio</span>
+        </label>
+        <div id="react-panel" style="display:none;">
+          <div class="ctrl-row"><label title="Quanto o visual responde. 100% é o normal">Força da Reação</label><input type="range" id="p-react-force" min="20" max="150" step="5" value="100"><span class="ctrl-val" id="v-react-force">100%</span></div>
+          <div id="react-hint" style="margin-top:7px; font-size:10px; color:var(--text-muted); font-family:var(--font-mono); line-height:1.35;">Sensibilidade, Ganho, Noise Gate e a faixa do espectro ficam no automático.</div>
+        </div>
         <div class="ctrl-row"><label title="Só o que você ouve. Em 0% fica mudo e o visual continua reagindo">Volume da Demo</label><input type="range" id="p-demo-volume" min="0" max="100" step="1" value="35"><span class="ctrl-val" id="v-demo-volume">35%</span></div>
         <div class="ctrl-row"><label>Sensibilidade</label><input type="range" id="p-audio-sens" min="0.1" max="8.0" step="0.1" value="0.8"><span class="ctrl-val" id="v-audio-sens">10%</span></div>
         <div class="ctrl-row"><label>Ganho</label><input type="range" id="p-audio-gain" min="0.1" max="3" step="0.1" value="1.5"><span class="ctrl-val" id="v-audio-gain">1.5</span></div>
@@ -1381,15 +1393,7 @@
         </div>
         <div class="spec-range-label">
           <span id="v-spec-range">Faixa: 30 Hz - 16 kHz</span>
-          <span id="v-spec-preset">Destaque em: Tudo</span>
-        </div>
 
-        <div class="preset-row" id="audio-instrument-presets">
-          <button type="button" class="preset-chip active" data-inst="default">Tudo</button>
-          <button type="button" class="preset-chip" data-inst="vocal">Vocal</button>
-          <button type="button" class="preset-chip" data-inst="drums">Bateria</button>
-          <button type="button" class="preset-chip" data-inst="guitar">Guitarra</button>
-          <button type="button" class="preset-chip" data-inst="bass">Baixo</button>
         </div>
 
         <div class="band-eq-box">
@@ -4073,14 +4077,6 @@
     // Realce da batida: quanto cada faixa se destaca da propria media recente. Som continuo nao muda.
     const PUNCH = 2.0;
 
-    const INST_PRESETS = {
-      default: { label: 'Tudo',   start: 0.00,            end: 1.00,            bass: 1.90, mid: 1.40, treb: 1.90 },
-      vocal:   { label: 'Vocal',    start: hzToSpec(150),   end: hzToSpec(5000),  bass: 0.35, mid: 1.55, treb: 1.15 },
-      drums:   { label: 'Bateria',  start: hzToSpec(40),    end: hzToSpec(400),   bass: 1.65, mid: 0.70, treb: 1.35 },
-      guitar:  { label: 'Guitarra', start: hzToSpec(90),    end: hzToSpec(4000),  bass: 0.55, mid: 1.60, treb: 1.10 },
-      bass:    { label: 'Baixo',    start: hzToSpec(35),    end: hzToSpec(300),   bass: 1.75, mid: 0.55, treb: 0.25 }
-    };
-
     const KD_PALETTES = {
       0: [[0.98, 0.04, 0.08], [1.00, 0.42, 0.02], [1.00, 0.92, 0.18]],
       1: [[1.00, 0.42, 0.56], [0.06, 0.96, 0.50], [0.56, 0.04, 0.80]],
@@ -4146,9 +4142,102 @@
     // medio = guitarra, agudo e batida = bateria. A Reacao e o peso de cada um: 0 = o visual ignora.
     const DEMO_HITS = { drums: [40, 12000, 0.26], bass: [40, 250, 0.34], guitar: [300, 2600, 0.40] }; // Hz de, Hz ate, descanso
 
+    // REACAO AUTO (som do sistema) e MODO ENSAIO (microfone). Nao separa instrumentos nem procura BPM: acompanha
+    // a energia da banda, as batidas que passam por cima da massa de som e a entrada do peso (limpo -> fuzz).
+    // Tudo e medido em dB contra a propria musica, entao Sensibilidade, Ganho e Noise Gate nao fazem falta aqui.
+    // body: faixas do corpo do som. hits: faixas onde as batidas se destacam. k: quanto a batida precisa passar da media
+    const REACT_KIND = {
+      auto: { body: [[45, 180], [180, 2600], [2600, 11000]], hits: [[40, 140], [300, 2600], [5000, 12000]], k: [2.2, 2.0, 1.7], floor: -62, wake: 40, sleep: 46, calmMax: 10, memFall: 0.03 },
+      // Microfone de notebook pega pouco grave: o corpo comeca mais acima. A banda precisa soar perto do proprio volume para o visual acordar
+      room: { body: [[90, 350], [350, 2400], [2400, 7000]], hits: [[45, 160], [300, 2400], [3000, 7000]], k: [2.2, 2.2, 2.2], floor: -44, wake: 20, sleep: 25, calmMax: 12, memFall: 0.02 }
+    };
+    const clamp01 = (x) => Math.max(0, Math.min(1, x));
+    class AutoReact {
+      constructor(kind) {
+        this.cfg = REACT_KIND[kind]; this.kind = kind;
+        this.fast = this.short = this.long = this.top = this.mem = -120;
+        this.awake = false; this.quiet = 9; this.age = 0; this.level = 0; this.weight = 0; this.surge = 0; this.surgeWait = 0;
+        this.groups = [[0.34, 0.17], [0.30, 0.13], [0.24, 0.08]].map(([rest, fall], i) => ({ rest, fall, k: this.cfg.k[i], db: -120, top: -120, avg: -120, dev: 2, wait: 0, hit: 0, pulse: 0 }));
+        this.out = { bass: 0, mid: 0, treble: 0, total: 0, fuzz: 0 };
+      }
+      static power(freq, [lo, hi], hz) { // potencia media da faixa
+        const a = Math.max(1, Math.round(lo / hz)), b = Math.min(freq.length - 1, Math.max(a + 1, Math.round(hi / hz)));
+        let s = 0;
+        for (let i = a; i <= b; i++) s += Math.pow(10, Math.max(-140, freq[i]) / 10);
+        return [s, s / (b - a + 1)];
+      }
+      // teto que sobe logo e desce devagar; nos primeiros segundos de cada musica anda mais solto
+      static ceiling(top, now, dt, fresh) {
+        if (top < -119) return now;
+        if (now > top) return top + (now - top) * (1 - Math.exp(-dt / 0.6));
+        return fresh ? top + (now - top) * (1 - Math.exp(-dt / 3)) : Math.max(now, top - 0.15 * dt);
+      }
+      step(freq, wave, rate, gain, dt, calm = 0.45, smooth = 0.2) {
+        const c = this.cfg, hz = rate / wave.length, trim = 20 * Math.log10(Math.max(0.01, gain)), tau = (t) => 1 - Math.exp(-dt / t);
+        const sums = c.body.map(b => AutoReact.power(freq, b, hz)[0]);
+        const loud = 10 * Math.log10(sums[0] + sums[1] + sums[2] + 1e-12) - trim;
+        const ease = (a, b, up, down) => a < -119 ? b : a + (b - a) * tau(b > a ? up : down);
+        this.fast = ease(this.fast, loud, 0.05, 0.16);
+
+        // Dorme no silencio e, no ensaio, tambem com conversa e chiado: o som precisa chegar perto do volume da banda
+        const bar = Math.max(c.floor, this.mem - (this.awake ? c.sleep : c.wake));
+        if (this.fast > bar) {
+          if (!this.awake && this.quiet > 0.7) { this.age = 0; this.short = this.long = this.fast; }
+          this.awake = true; this.quiet = 0;
+        } else { this.quiet += dt; if (this.quiet > 0.5) this.awake = false; }
+
+        let entered = false; // o peso acabou de entrar
+        if (this.awake) {
+          this.age += dt; const fresh = this.age < 8;
+          this.short = ease(this.short, loud, 0.5, 0.7); this.long += (loud - this.long) * tau(this.age < 6 ? 2.5 : 9);
+          this.mem = Math.max(this.short, this.mem < -119 ? this.short : this.mem - c.memFall * dt);
+          // trecho calmo continua calmo: o teto nunca desce mais que calmMax abaixo do mais forte ja ouvido
+          this.top = Math.max(this.mem - c.calmMax, AutoReact.ceiling(this.top, this.short, dt, fresh));
+          this.weight += (0.25 + 0.75 * clamp01(1 + (this.short - this.top) / 16) - this.weight) * tau(0.35);
+          this.surgeWait = Math.max(0, this.surgeWait - dt);
+          if (this.short - this.long < 1.5) this.armed = true;
+          if (this.armed && this.age > 4 && this.surgeWait === 0 && this.short - this.long > 5) { this.armed = false; this.surge = 1; this.surgeWait = 6; entered = true; }
+        } else this.weight *= Math.exp(-dt / 0.4);
+        if (!entered) this.surge *= Math.exp(-dt / 1.6);
+        const lift = this.awake ? 1 : 0;
+        this.level = Math.max(0.3, clamp01(1 + (this.fast - this.top) / 20)) * lift;
+
+        // Batidas: o salto da faixa contra a media recente dela. Exige um salto claro: menos disparos, e mais certos
+        this.groups.forEach((g, i) => {
+          g.wait = Math.max(0, g.wait - dt); g.hit = 0;
+          g.db = ease(g.db, 10 * Math.log10(sums[i] + 1e-12) - trim, 0.04, 0.14);
+          if (this.awake) g.top = Math.max(this.top - 30, AutoReact.ceiling(g.top, g.db - 1, dt, this.age < 8));
+          const db = 10 * Math.log10(AutoReact.power(freq, c.hits[i], hz)[1] + 1e-12) - trim, rise = db - g.avg;
+          if (this.awake && g.avg > -119 && g.wait === 0 && db > this.top - 50 && rise > Math.max(2.4, g.dev * g.k)) {
+            g.hit = Math.max(0.4, Math.min(1, rise / 11)) * (0.45 + 0.55 * this.weight); g.wait = g.rest;
+          }
+          g.dev += (Math.abs(rise) - g.dev) * tau(1.5);
+          g.avg = g.avg < -119 ? db : g.avg + rise * tau(rise > 0 ? 0.2 : 0.3);
+          g.pulse = Math.max(g.hit, g.pulse * Math.exp(-dt / g.fall));
+        });
+        if (entered) this.groups[0].hit = this.groups[0].pulse = 1;
+
+        // Som continuo (parede de fuzz) segura um nivel medio; o que passa dele vem do ataque. E o que evita a tela branca
+        const [a, b, d] = this.groups, body = (g) => Math.max(0.3, clamp01(1 + (g.db - g.top) / 20)) * this.weight, o = this.out;
+        const goal = {
+          bass: 0.42 * body(a) + 0.42 * a.pulse, mid: 0.34 * body(b) + 0.30 * b.pulse, treble: 0.22 * body(d) + 0.22 * d.pulse,
+          total: 0.34 * this.level * (0.35 + 0.65 * this.weight) + 0.16 * Math.max(a.pulse, b.pulse) + 0.06 * this.surge, fuzz: 0.30 * this.weight * this.weight * body(b)
+        };
+        // Limite de velocidade da luz: acende em ~0,1 s e apaga devagar, para nao piscar. Anti-Flicker e Suavizacao freiam mais
+        const slow = 1 - 0.45 * smooth, up = (6 - 2.5 * calm) * slow * dt, down = (1.9 - 0.8 * calm) * slow * dt;
+        for (const k in o) {
+          const gap = goal[k] * lift - o[k];
+          o[k] += gap > 0 ? Math.min(up, gap) : Math.max(-down, gap * (1 - Math.exp(-dt / 0.12)));
+          if (!lift && o[k] < 0.003) o[k] = 0;
+        }
+        return o;
+      }
+    }
+
     class AudioEngine {
       constructor() {
         this.ctx = null; this.analyser = null; this.specAnalyser = null; this.gainNode = null; this.stream = null; this.source = null;
+        this.autoOn = false; this.roomOn = false; this.reactForce = 1; this.react = null; // Reacao AUTO / Modo Ensaio
         this.sourceMode = 'system'; this.activeSource = null; this.onEnded = null;
         this.demo = null; this.demoAsk = null; this.demoBuffers = null; this.demoVolume = 0.35;
         this.demoReact = { drums: 1, bass: 1, guitar: 1, tremolo: 0.1 };
@@ -4304,6 +4393,28 @@
         }
       }
       // life: 1 com som, 0 em silencio (sobe rapido, espera meio segundo e apaga). E o que liga e desliga os modos.
+      // AUTO so vale no som do sistema e Ensaio so no microfone. A demo tem a propria escuta e fica como esta
+      stepReact(dt) {
+        const kind = !this.isReady || this.isMuted || this.demo ? null : this.activeSource === 'system' && this.autoOn ? 'auto' : this.activeSource === 'mic' && this.roomOn ? 'room' : null;
+        if (!kind) { this.react = null; return; }
+        if (this.react?.kind !== kind) this.react = new AutoReact(kind);
+        this.reactWave ||= new Float32Array(this.hitAnalyser.fftSize);
+        this.hitAnalyser.getFloatFrequencyData(this.hitData); this.hitAnalyser.getFloatTimeDomainData(this.reactWave);
+        this.react.step(this.hitData, this.reactWave, this.ctx.sampleRate, this.gain, dt, Math.min(1, this.antiFlicker), this.getSmoothNorm());
+      }
+      updateReact(dt) {
+        const r = this.react, o = r.out, e = this.energy, f = this.reactForce, cap = (v, m) => Math.max(0, Math.min(m, v));
+        // Os pesos de Graves, Medios e Agudos continuam valendo como gosto, em volta do padrao de fabrica
+        e.bass = cap(o.bass * f * Math.min(1.4, this.bassAtt * this.bandBass / 1.425), 0.95);
+        e.mid = this.midBase = cap(o.mid * f * Math.min(1.4, this.bandMid / 1.4), 0.85);
+        e.treble = cap(o.treble * f * Math.min(1.4, this.bandTreb / 1.9), 0.6);
+        e.total = this.envelope = cap(o.total * f, 0.6); this.fuzzDrive = cap(o.fuzz * f, 0.45);
+        this.readTremolo(dt);
+        // A musica vai para o movimento: a entrada do peso empurra a animacao, nao o brilho
+        const speed = (1.15 - this.getSmoothNorm() * 0.72) * dt * this.life, push = r.groups[0].pulse * 1.2 + r.surge * 2.4;
+        this.waveStep += (1.2 + e.bass * 3.0 + this.fuzzDrive * 2.2 + push * f) * speed;
+        this.spinStep += (Math.min(1.6, e.mid * 1.3 + this.fuzzDrive * 1.2) + 0.12 + push * 0.5 * f) * speed;
+      }
       feelSound(dt) {
         let on = false;
         if (this.isReady && !this.isMuted && this.freqData) {
@@ -4311,6 +4422,7 @@
           for (let i = 0; i < SPEC_BINS; i++) { const v = this.freqData[i] / 255; if (v > top) top = v; sum += v * v; }
           // Microfone: respeita o Noise Gate. Audio do sistema: silencio e silencio mesmo, basta haver sinal
           on = Math.sqrt(sum / SPEC_BINS) * LEVEL_TRIM.rms > this.gate || (this.activeSource !== 'mic' && top > 0.10);
+          if (this.react?.kind === 'room') on = this.react.awake; // no ensaio, conversa e chiado nao acordam o visual
         }
         this.soundHold = on ? 0.5 : Math.max(0, (this.soundHold || 0) - dt);
         const goal = this.soundHold > 0 ? 1 : 0;
@@ -4326,6 +4438,12 @@
         for (const b of h.bands) { b.hit = 0; b.w = 1; b.wait = Math.max(0, b.wait - dt); }
         if (!this.isReady || this.isMuted || !this.hitAnalyser) { h.drive *= Math.exp(-dt / 0.8); return h; }
         if (this.demo) return this.readDemoHits(h, dt);
+        if (this.react) {
+          this.react.groups.forEach((g, i) => { h.bands[i].hit = Math.min(1, g.hit * Math.min(1.5, this.reactForce)); });
+          const goal = Math.min(1, this.react.weight * (0.5 + 0.5 * this.react.level) * Math.min(1.2, this.reactForce));
+          h.drive += (goal - h.drive) * (1 - Math.exp(-dt / (goal > h.drive ? 0.25 : 0.9)));
+          return h;
+        }
         this.hitAnalyser.getFloatFrequencyData(this.hitData);
         const hz = this.ctx.sampleRate / this.hitAnalyser.fftSize;
         let all = 0;
@@ -4403,7 +4521,7 @@
         this.stopDemo();
         if (this.stream) { this.stream.getTracks().forEach(t => { t.onended = null; t.stop(); }); this.stream = null; }
         if (this.source) { try { this.source.disconnect(); } catch (e) {} this.source = null; }
-        this.activeSource = null;
+        this.activeSource = null; this.react = null;
         this.isReady = false; this.isMuted = true; this.zeroAll();
       }
       zeroAll() { this.midBase = 0; this.envelope = 0; this.fuzzDrive = 0; this.energy.total = this.energy.bass = this.energy.mid = this.energy.treble = 0; }
@@ -4428,10 +4546,11 @@
         this.hitsFresh = false;
         this.waveStep = safeDt * 0.9;
         this.spinStep = safeDt * 0.35;
-        this.feelSound(safeDt);
+        this.stepReact(safeDt); this.feelSound(safeDt);
         if (activeStyle !== 3) { this.waveStep *= this.life; this.spinStep *= this.life; } // o Liquid segue calmo; os outros param
         if (!this.isReady || this.isMuted || !this.specAnalyser) { this.zeroAll(); return; }
         this.readSpectrum(safeDt);
+        if (this.react) { this.updateReact(safeDt); return; }
         const len = SPEC_BINS;
         const iStart = Math.max(0, Math.min(len - 1, Math.floor(this.specStart * len)));
         const iEnd = Math.max(iStart + 1, Math.min(len, Math.ceil(this.specEnd * len)));
@@ -5604,12 +5723,11 @@
       const saveCurrentModeProfile = (styleKey) => {
         const prof = perModeProfiles[styleKey];
         if (!prof) return;
-        const activePreset = drawer.querySelector('#audio-instrument-presets .preset-chip.active')?.dataset.inst || 'manual';
+
         prof.audio = {
           sens: audio.sens, gain: audio.gain, gate: audio.gate,
           smoothing: audio.smoothing, antiFlicker: audio.antiFlicker, bassAtt: audio.bassAtt,
           specStart: audio.specStart, specEnd: audio.specEnd,
-          presetKey: activePreset,
           bandBass: audio.bandBass, bandMid: audio.bandMid, bandTreb: audio.bandTreb
         };
         const hudOp = parseFloat(drawer.querySelector('#p-hud-opacity')?.value || '0');
@@ -5776,10 +5894,6 @@
         setValAll('p-band-mid', a.bandMid); setTxtAll('v-band-mid', a.bandMid.toFixed(2));
         setValAll('p-band-treb', a.bandTreb); setTxtAll('v-band-treb', a.bandTreb.toFixed(2));
 
-        for (const b of queryAllRoots('#audio-instrument-presets .preset-chip')) {
-          b.classList.toggle('active', b.dataset.inst === a.presetKey);
-        }
-        setTxtAll('v-spec-preset', `Destaque em: ${INST_PRESETS[a.presetKey]?.label || 'Manual'}`);
         updateSpecLabels();
 
         const h = prof.hud;
@@ -6275,8 +6389,7 @@
       const nudgeArea = (sx, sy) => {
         const dx = sx / (window.innerWidth || 1), dy = sy / (stageH() || 1), p = state.pick;
         if (state.tool === 'move') {
-          if (state.circleEnable && !state.disc.on) { state.circleCenter.x = Math.max(0.05, Math.min(0.95, state.circleCenter.x + dx)); state.circleCenter.y = Math.max(0.05, Math.min(0.95, state.circleCenter.y - dy)); storeFormat(); }
-          else { groupUndo(); slideArea(corners, getHandles(), dx, dy); }
+          groupUndo(); slideArea(corners, getHandles(), dx, dy); // a imagem inteira anda; o circulo fica sempre no centro dela e nunca e cortado
         } else {
           const pick = p && p.tool === state.tool ? p : (state.pick = { tool: state.tool, at: state.tool === 'corner' ? 0 : 'top' });
           groupUndo(); moveCornersSafely(pullPick(pick, getHandles(), dx, dy));
@@ -6434,11 +6547,7 @@
         draggingStage = true; stageLast = { x: e.clientX, y: e.clientY };
         stageStart = { x: e.clientX, y: e.clientY };
         handlesStart = getHandles();
-        if (state.circleEnable && !state.disc.on) {
-          cornersStart = [{ x: state.circleCenter.x, y: state.circleCenter.y }];
-        } else {
-          cornersStart = corners.map(c => ({ x: c.x, y: c.y }));
-        }
+        cornersStart = corners.map(c => ({ x: c.x, y: c.y }));
         projStage.setPointerCapture(e.pointerId);
       });
 
@@ -6483,16 +6592,9 @@
         const dy = (e.clientY - stageStart.y) / vh;
         if (state.moveArea) { shake.dx += e.clientX - stageLast.x; shake.dy += e.clientY - stageLast.y; }
         stageLast = { x: e.clientX, y: e.clientY };
-        if (state.circleEnable && !state.disc.on) {
-          state.circleCenter.x = Math.max(0.05, Math.min(0.95, cornersStart[0].x + dx));
-          state.circleCenter.y = Math.max(0.05, Math.min(0.95, cornersStart[0].y - dy));
-          storeFormatOfMode();
-          applyTransform();
-        } else {
-          // Limita o deslocamento, nao cada canto: assim a correcao de perspectiva nao se perde na beirada
-          slideArea(cornersStart, handlesStart, dx, dy);
-          applyTransform();
-        }
+        // Limita o deslocamento, nao cada canto: assim a correcao de perspectiva nao se perde na beirada
+        slideArea(cornersStart, handlesStart, dx, dy);
+        applyTransform();
       });
 
       const stopStageDrag = (e) => {
@@ -6526,30 +6628,17 @@
 
       const fillScreen = () => {
         commitWheel();
-        // Mover a area com o Circulo ligado desloca ele dentro da imagem, e a beirada o corta reto. Aqui ele volta ao centro, em todos os modos
-        const centers = Object.fromEntries(Object.entries(perModeFormat).map(([k, f]) => [k, { ...f.circleCenter }])); centers[state.style] = { ...state.circleCenter };
-        const before = Object.assign(cloneCorners(corners), { centers });
+        const before = cloneCorners(corners);
         corners = cloneCorners(FULL_BOX);
-        setCenters(Object.fromEntries(Object.keys(centers).map(k => [k, { x: 0.5, y: 0.5 }])));
-        if (before.some((c, i) => Math.hypot(c.x - corners[i].x, c.y - corners[i].y) > 1e-5) || Object.values(centers).some(c => Math.hypot(c.x - 0.5, c.y - 0.5) > 1e-5)) {
-          const stack = currentUndoStack(); stack.push(before); if (stack.length > 15) stack.shift();
-        }
+        pushUndoIfChanged(before);
         applyTransform();
-      };
-      const setCenters = (centers) => {
-        for (const [k, c] of Object.entries(centers)) {
-          if (perModeFormat[k]) perModeFormat[k].circleCenter = { ...c };
-          if (perModeProfiles[k]?.format) perModeProfiles[k].format.circleCenter = { ...c };
-        }
-        if (centers[state.style]) state.circleCenter = { ...centers[state.style] };
       };
 
       const undoCorner = () => {
         commitWheel();
         const stack = currentUndoStack();
         if (!stack.length) return;
-        const was = stack.pop();
-        corners = cloneCorners(was); if (was.centers) setCenters(was.centers);
+        corners = stack.pop();
         applyTransform();
       };
 
@@ -6821,10 +6910,6 @@
         for (const el of getByIdAllRoots('spec-handle-end')) el.style.left = `${ePct}%`;
       };
 
-      const markPresetCustom = () => {
-        for (const b of queryAllRoots('.preset-chip[data-inst]')) b.classList.remove('active');
-        setTxtAll('v-spec-preset', 'Destaque em: Manual');
-      };
 
 
       // --- Seletor customizado sincronizado com todos os <select> (inclui PiP) ---
@@ -7011,7 +7096,7 @@
             const span = Math.max(0.08, audio.specEnd - audio.specStart);
             audio.specStart = Math.max(0, Math.min(1 - span, pos - span * 0.5));
             audio.specEnd = Math.min(1, audio.specStart + span);
-            markPresetCustom(); updateSpecLabels();
+            updateSpecLabels();
             beginSpecDrag('move', e);
           });
           specWrap.addEventListener('pointermove', e => {
@@ -7027,7 +7112,7 @@
             } else if (specDragMode === 'end') {
               audio.specEnd = Math.min(1, Math.max(specStart0 + 0.05, specEnd0 + dx));
             }
-            markPresetCustom(); updateSpecLabels();
+            updateSpecLabels();
           });
           const endSpecDrag = e => {
             if (!specDragMode) return;
@@ -7037,23 +7122,6 @@
           specWrap.addEventListener('pointerup', endSpecDrag);
           specWrap.addEventListener('pointercancel', endSpecDrag);
         }
-
-        // Presets de instrumento
-        root.querySelectorAll('.preset-chip[data-inst]').forEach(btn => {
-          if (btn.dataset.bound) return;
-          btn.dataset.bound = '1';
-          btn.addEventListener('click', () => {
-            const p = INST_PRESETS[btn.dataset.inst]; if (!p) return;
-            audio.specStart=p.start; audio.specEnd=p.end; audio.bandBass=p.bass; audio.bandMid=p.mid; audio.bandTreb=p.treb;
-            setValAll('p-band-bass', p.bass); setTxtAll('v-band-bass', p.bass.toFixed(2));
-            setValAll('p-band-mid', p.mid); setTxtAll('v-band-mid', p.mid.toFixed(2));
-            setValAll('p-band-treb', p.treb); setTxtAll('v-band-treb', p.treb.toFixed(2));
-            for (const b of queryAllRoots('.preset-chip[data-inst]')) b.classList.remove('active');
-            for (const b of queryAllRoots(`.preset-chip[data-inst="${btn.dataset.inst}"]`)) b.classList.add('active');
-            setTxtAll('v-spec-preset', `Destaque em: ${p.label}`);
-            updateSpecLabels();
-          });
-        });
 
         const bindRRoot = (id, vid, fn, fmt = x => x.toFixed(2)) => {
           const el = root.getElementById(id);
@@ -7073,16 +7141,22 @@
         bindRRoot('p-audio-smooth', 'v-audio-smooth', v => audio.setSmoothing(v/100), x => Math.round(x)+'%');
         bindRRoot('p-anti-flicker', 'v-anti-flicker', v => audio.antiFlicker = v/100, x => Math.round(x)+'%');
         bindRRoot('p-bass-att', 'v-bass-att', v => audio.bassAtt = v);
-        bindRRoot('p-band-bass', 'v-band-bass', v => { audio.bandBass = v; markPresetCustom(); });
-        bindRRoot('p-band-mid', 'v-band-mid', v => { audio.bandMid = v; markPresetCustom(); });
-        bindRRoot('p-band-treb', 'v-band-treb', v => { audio.bandTreb = v; markPresetCustom(); });
+        bindRRoot('p-band-bass', 'v-band-bass', v => { audio.bandBass = v; });
+        bindRRoot('p-band-mid', 'v-band-mid', v => { audio.bandMid = v; });
+        bindRRoot('p-band-treb', 'v-band-treb', v => { audio.bandTreb = v; });
+
+        for (const [id, key] of [['p-react-auto', 'autoOn'], ['p-react-room', 'roomOn']]) {
+          const box = root.getElementById(id);
+          if (box && !box.dataset.bound) { box.dataset.bound = '1'; box.onchange = (e) => { audio[key] = e.target.checked; syncReact(); syncAudioButton(); }; }
+        }
+        bindRRoot('p-react-force', 'v-react-force', v => { audio.reactForce = v / 100; }, x => Math.round(x) + '%');
 
         const selSrcRoot = root.getElementById('select-audio-source');
         if (selSrcRoot && !selSrcRoot.dataset.bound) {
           selSrcRoot.dataset.bound = '1';
           selSrcRoot.onchange = (e) => {
             audio.sourceMode = e.target.value;
-            setValAll('select-audio-source', e.target.value);
+            setValAll('select-audio-source', e.target.value); syncReact();
             if (audioOn() && audio.activeSource !== e.target.value) startAudio(e.target.value);
           };
         }
@@ -7537,7 +7611,7 @@
       const currentSettings = () => {
         saveCurrentModeProfile(state.style);
         return {
-          style: state.style, resApplyAll: state.resApplyAll, source: audio.sourceMode,
+          style: state.style, resApplyAll: state.resApplyAll, source: audio.sourceMode, react: { auto: audio.autoOn, room: audio.roomOn, force: audio.reactForce },
           mobile: document.body.classList.contains('layout-mobile'), autoQuality: quality.on, perfMode: perfMode.on, auto: { ...state.auto, on: false }, liquidRev: 1, ferroRev: 1, formatRev: 1, oscRev: 1, disc: state.disc, tv: { ...tv }, tvRev: 1, toneAll, noise: smoothing.amount, profiles: perModeProfiles
         };
       };
@@ -7577,6 +7651,11 @@
         loadingArea = true;
         showStyle(style);
         loadingArea = false; state.resApplyAll = applyAll;
+        // Salvo de antes, com o circulo fora do centro da imagem (a beirada o cortava reto): ele fica no mesmo lugar da tela,
+        // mas quem passa a estar deslocada e a area inteira
+        const at = getHandles();
+        for (const f of [...Object.values(perModeFormat), ...Object.values(perModeProfiles).map(p => p.format), state]) f.circleCenter = { x: 0.5, y: 0.5 };
+        if (state.circleEnable || state.disc.on) { corners = cornersFrom(at) || corners; applyTransform(); }
         setCheckedAll('p-res-apply-all', applyAll);
       };
       const applySettings = (saved) => {
@@ -7603,6 +7682,9 @@
           audio.sourceMode = source;
           setValAll('select-audio-source', source);
         }
+        audio.autoOn = saved?.react?.auto === true; audio.roomOn = saved?.react?.room === true;
+        audio.reactForce = Number.isFinite(saved?.react?.force) ? Math.max(0.2, Math.min(1.5, saved.react.force)) : 1;
+        syncReact(); syncAudioButton();
         // A primeira versao do modo TV mexia em mais coisas: fica so o branco 30% abaixo do normal de cada modo
         if (saved?.tv && !(saved.tvRev >= 1)) {
           saved = { ...saved, tv: { on: saved.tv.on === true, square: saved.tv.on === true && saved.tv.square !== false }, profiles: Object.fromEntries(Object.entries(saved.profiles || {}).map(([k, p]) => {
@@ -7732,9 +7814,16 @@
       const btnMic = document.getElementById('btn-toggle-mic');
       const selSrc = document.getElementById('select-audio-source');
       const audioOn = () => audio.isReady && !audio.isMuted;
+      // Mostra so o que vale para a origem escolhida
+      const syncReact = () => {
+        const mic = audio.sourceMode === 'mic', on = mic ? audio.roomOn : audio.autoOn, show = (id, yes) => { for (const el of getByIdAllRoots(id)) el.style.display = yes ? '' : 'none'; };
+        show('row-react-auto', !mic); show('row-react-room', mic); show('react-panel', on);
+        setCheckedAll('p-react-auto', audio.autoOn); setCheckedAll('p-react-room', audio.roomOn);
+        setValAll('p-react-force', Math.round(audio.reactForce * 100)); setTxtAll('v-react-force', Math.round(audio.reactForce * 100) + '%');
+      };
       const syncAudioButton = () => {
         const on = audioOn() && !audio.demo; // o demo tem o proprio botao
-        btnMic.innerText = on ? (audio.activeSource === 'system' ? 'SISTEMA ON' : 'MIC ON') : 'ÁUDIO OFF';
+        btnMic.innerText = on ? (audio.activeSource === 'system' ? (audio.autoOn ? 'SISTEMA AUTO' : 'SISTEMA ON') : audio.roomOn ? 'MIC ENSAIO' : 'MIC ON') : 'ÁUDIO OFF';
         btnMic.classList.toggle('active', on);
         const demoOn = audio.demo?.bands || audio.demoAsk; // ligado ou abrindo
         setTxtAll('btn-demo', demoOn ? '♫ DEMO ON' : '♫ DEMO OFF');
@@ -7762,7 +7851,7 @@
           if (audioOn() && !audio.demo) { audio.sourceMode = audio.activeSource; setValAll('select-audio-source', audio.activeSource); }
         }
         audioStarting = false;
-        syncAudioButton();
+        syncReact(); syncAudioButton();
       };
       btnMic.onclick = () => {
         if (audioOn() && !audio.demo) { audio.disconnect(); syncAudioButton(); }
